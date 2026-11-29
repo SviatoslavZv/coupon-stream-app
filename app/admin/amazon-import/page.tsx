@@ -109,6 +109,13 @@ export default async function AmazonImportPage(props: PageProps<"/admin/amazon-i
     const hiddenSummary = HIDDEN_REASONS.filter((reason) => hidden[reason] > 0)
         .map((reason) => `${hidden[reason]} ${HIDDEN_REASON_LABELS[reason]}`)
         .join(" · ");
+    // Why PartnerBoost itself may return nothing (not our filters)
+    const emptySearchTips = [
+        filters.sub &&
+        `Subcategory matches part of the name: check the spelling of "${filters.sub}" or try a shorter word.`,
+        filters.coupon && `"Only with coupon" leaves few products: try without it.`,
+    ].filter((tip): tip is string => Boolean(tip));
+
     const brandLabels = brands.map((brand) => brand.label);
     const nextHref =
         result?.ok && result.page.nextCursor
@@ -369,7 +376,18 @@ export default async function AmazonImportPage(props: PageProps<"/admin/amazon-i
                             Not available in PartnerBoost: {missingAsins.join(", ")}
                         </p>
                     )}
-                    {models.length > 0 ? (
+                    {result.page.products.length === 0 && !byAsin ? (
+                        <div className="text-sm text-ink/70">
+                            <p>PartnerBoost found no products for this search.</p>
+                            {emptySearchTips.length > 0 && (
+                                <ul className="mt-1 list-disc pl-5">
+                                    {emptySearchTips.map((tip) => (
+                                        <li key={tip}>{tip}</li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    ) : models.length > 0 ? (
                         <AmazonProductTable
                             models={models}
                             filters={filters}
@@ -377,7 +395,9 @@ export default async function AmazonImportPage(props: PageProps<"/admin/amazon-i
                             imported={imported}
                         />
                     ) : (
-                        <p className="text-sm text-ink/70">No products match these filters on this page.</p>
+                        <p className="text-sm text-ink/70">
+                            Our filters hid everything on this page: lower them above or press Show more.
+                        </p>
                     )}
 
                     {(nextHref || firstPageHref) && (

@@ -34,6 +34,14 @@ export const MAX_PAGE_SIZE = 50;
 // PartnerBoost often takes 10–20 s for subcategory searches, so leave headroom
 const REQUEST_TIMEOUT_MS = 35_000;
 
+// Plain-language text for errors that happen before PartnerBoost answers
+function describeFetchError(error: unknown): string {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return `PartnerBoost did not answer in ${REQUEST_TIMEOUT_MS / 1000} seconds. This is on their side: press Search again or narrow the search.`;
+  }
+  return "Could not reach PartnerBoost (network error). Try again in a minute.";
+}
+
 // Флаги фильтров API: 1 — «да», 2 — «не важно»
 const FLAG_YES = 1;
 const FLAG_ANY = 2;
@@ -191,6 +199,8 @@ async function callApi(
     }),
     cache: "no-store",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  }).catch((error: unknown) => {
+    throw new Error(describeFetchError(error));
   });
 
   if (!response.ok) {
