@@ -159,7 +159,7 @@ export default function CouponItem({
                             src={coupon.imageUrl}
                             alt=""
                             loading="lazy"
-                            className="h-14 w-14 shrink-0 rounded-lg border border-line bg-white object-contain sm:h-16 sm:w-16"
+                            className="h-20 w-20 shrink-0 rounded-xl bg-white object-contain sm:h-28 sm:w-28"
                         />
                     )}
                     <div className="min-w-0 flex-1">
