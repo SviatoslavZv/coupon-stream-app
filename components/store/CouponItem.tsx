@@ -19,7 +19,7 @@ const LONG_WORD_CHARS = 6;
 
 function getDiscountLabelSizeClass(label: string): string {
     const longestWord = Math.max(0, ...label.split(/\s+/).map((word) => word.length));
-    return longestWord > LONG_WORD_CHARS ? "text-2xl" : "text-2xl sm:text-3xl";
+    return longestWord > LONG_WORD_CHARS ? "text-2xl" : "text-2xl sm:text-[28px]";
 }
 
 function formatVerifiedLabel(
