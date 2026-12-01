@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Coupon } from "@/types";
 import ShareButton from "@/components/ui/ShareButton";
 import { formatShortDate, isCouponExpired } from "@/lib/utils";
+import { hasImageFailed } from "@/lib/image";
 
 // 2. Форматирование метки верификации и статуса
 interface StatusLabel {
@@ -47,6 +48,8 @@ export default function CouponItem({
     const [justCopied, setJustCopied] = useState(false);
     const [showDetails, setShowDetails] = useState(false);
     const [isHighlighted, setIsHighlighted] = useState(false);
+    // The product photo comes from the store's site and may disappear (sold out, moved, blocked): then we hide it
+    const [photoFailed, setPhotoFailed] = useState(false);
 
     const anchorId = `coupon-${coupon.id}`;
     const affiliateUrl = `/api/go/${storeSlug}?coupon=${coupon.id}`;
@@ -152,13 +155,17 @@ export default function CouponItem({
 
                 {/* Coupon title with labels, and the product picture when there is one */}
                 <div className="flex flex-1 items-center gap-3 sm:gap-4">
-                    {coupon.imageUrl && (
+                    {coupon.imageUrl && !photoFailed && (
                         // Decorative: the title next to it already says what the product is, so alt is empty
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                             src={coupon.imageUrl}
                             alt=""
                             loading="lazy"
+                            ref={(img) => {
+                                if (hasImageFailed(img)) setPhotoFailed(true);
+                            }}
+                            onError={() => setPhotoFailed(true)}
                             className="h-20 w-20 shrink-0 rounded-xl bg-white object-contain sm:h-28 sm:w-28"
                         />
                     )}

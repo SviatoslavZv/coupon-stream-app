@@ -2,16 +2,10 @@
 
 import { useState } from "react";
 
+import { hasImageFailed } from "@/lib/image";
+
 /** Same box for the photo and the placeholder, so every card in a guide lines up */
 const BOX_CLASS = "h-32 w-full rounded-xl sm:h-28 sm:w-28 sm:shrink-0";
-
-/**
- * Guide pages are rendered on the server, so a picture may fail before React starts listening for onError.
- * When React gets the <img>, this checks whether the browser has already given up on it.
- */
-function hasFailed(img: HTMLImageElement | null): boolean {
-    return Boolean(img?.complete && img.naturalWidth === 0);
-}
 
 /**
  * Product photo of a guide card. Without a photo, or when the store blocks it on other sites,
@@ -39,7 +33,7 @@ export default function GuideItemImage({
                 alt={title}
                 loading="lazy"
                 ref={(img) => {
-                    if (hasFailed(img)) setPhotoFailed(true);
+                    if (hasImageFailed(img)) setPhotoFailed(true);
                 }}
                 onError={() => setPhotoFailed(true)}
                 className={`${BOX_CLASS} object-contain`}
@@ -57,7 +51,7 @@ export default function GuideItemImage({
                     alt=""
                     loading="lazy"
                     ref={(img) => {
-                        if (hasFailed(img)) setLogoFailed(true);
+                        if (hasImageFailed(img)) setLogoFailed(true);
                     }}
                     onError={() => setLogoFailed(true)}
                     className="h-12 w-12 object-contain"
