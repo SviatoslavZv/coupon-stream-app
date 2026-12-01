@@ -88,7 +88,7 @@ export default async function Image({
                             borderRadius: 999,
                         }}
                     >
-                        {bestOffer}
+                        {bestOffer.toUpperCase()}
                     </div>
                 )}
             </div>

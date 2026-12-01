@@ -146,7 +146,7 @@ export default async function BrandPage({
                                 </span>
                                 <h2 className="font-medium text-ink">{coupon.title}</h2>
                             </div>
-                            <span className="font-display text-lg font-black text-coupon-dark">
+                            <span className="font-display text-lg font-black uppercase text-coupon-dark">
                                 {coupon.discountLabel}
                             </span>
                         </Link>

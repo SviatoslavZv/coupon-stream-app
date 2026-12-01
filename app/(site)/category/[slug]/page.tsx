@@ -210,7 +210,7 @@ export default async function CategoryPage({
                                     </h2>
                                 </Link>
                             </div>
-                            <span className="font-display text-lg font-black text-coupon-dark">
+                            <span className="font-display text-lg font-black uppercase text-coupon-dark">
                                 {coupon.discountLabel}
                             </span>
                         </div>
