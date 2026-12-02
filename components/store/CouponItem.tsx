@@ -14,13 +14,6 @@ interface StatusLabel {
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const RECENT_DAYS = 3;
-// Labels with a long word ("SHIPPING", "EXCHANGES") use a smaller desktop size than short labels so they fit the label column
-const LONG_WORD_CHARS = 6;
-
-function getDiscountLabelSizeClass(label: string): string {
-    const longestWord = Math.max(0, ...label.split(/\s+/).map((word) => word.length));
-    return longestWord > LONG_WORD_CHARS ? "text-2xl" : "text-2xl sm:text-[26px]";
-}
 
 function formatVerifiedLabel(
     isoDate?: string | null,
@@ -142,7 +135,7 @@ export default function CouponItem({
             {/* Основной блок */}
             <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
                 <div className="flex items-center justify-between sm:w-36 sm:shrink-0 sm:flex-col sm:justify-center text-left sm:text-center">
-                    <span className={`font-display font-black uppercase leading-none ${getDiscountLabelSizeClass(coupon.discountLabel)} ${isExpired ? "text-ink/60" : "text-coupon-dark"}`}>
+                    <span className={`font-display text-2xl font-black uppercase leading-none ${isExpired ? "text-ink/60" : "text-coupon-dark"}`}>
                         {coupon.discountLabel}
                     </span>
 
