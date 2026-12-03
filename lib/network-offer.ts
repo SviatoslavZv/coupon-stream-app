@@ -5,8 +5,10 @@ import { escapeRegExp, isoDateInDays } from "@/lib/utils";
 /** What we could read from an offer card pasted from Rakuten or CJ. Every field may be missing. */
 export interface ParsedOffer {
   network: "rakuten" | "cj" | null;
-  /** First line of a Rakuten card: the advertiser name as Rakuten shows it */
+  /** The advertiser name as the network shows it (one CJ advertiser can cover several stores) */
   storeName: string | null;
+  /** The page the link leads to, shown on CJ cards: the surest way to tell the store */
+  destinationUrl: string | null;
   linkId: string | null;
   affiliateLink: string | null;
   /** The offer text, cleaned of "Ends 12/16." and shouting like "LIMITED TIME DEAL!" */
@@ -46,8 +48,14 @@ function decodeEntities(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
-/** "Dec 17, 2026 6:00 GMT" or "12/17/2026" → a UTC date, or null */
+/** "Dec 17, 2026 6:00 GMT", "31-Dec-2026" or "12/17/2026" → a UTC date, or null */
 function parseNetworkDate(value: string): Date | null {
+  const dashed = value.match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
+  if (dashed) {
+    const month = MONTHS[dashed[2].toLowerCase()];
+    if (month === undefined) return null;
+    return new Date(Date.UTC(Number(dashed[3]), month, Number(dashed[1])));
+  }
   const named = value.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})/);
   if (named) {
     const month = MONTHS[named[1].toLowerCase()];
@@ -77,14 +85,18 @@ function valueAfterLabel(lines: string[], label: RegExp): string | null {
 
 /** Drop the end date and the shouting networks add, so the text reads as a title */
 function cleanOfferText(text: string): string {
-  return text
-    .replace(/^(?:[A-Z][A-Z' ]+!\s*)+/, "")
-    .replace(
-      /\s*(?:Offer\s+)?(?:Ends|Valid (?:to|through|until))\s+[\d/]+\.?\s*$/i,
-      "",
-    )
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    text
+      .replace(/^(?:[A-Z][A-Z' ]+!\s*)+/, "")
+      .replace(
+        /\s*(?:Offer\s+)?(?:Ends|Valid (?:to|through|until))\s+[\d/]+\.?\s*$/i,
+        "",
+      )
+      // Our rule: the code never goes into the title or description
+      .replace(/\s*[,，;]?\s*(?:use|with|enter)\s+(?:promo\s+)?code\b.*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 /** "Take 25% off" → "25% OFF", "up to 60% off" → "UP TO 60% OFF", "$25 off" → "$25 OFF" */
@@ -135,6 +147,40 @@ export function findCouponCode(text: string): string | null {
     : null;
 }
 
+/**
+ * A CJ card starts with the link ID, then "Advertiser name (account ID)",
+ * then the link name, then (usually) the page the link leads to.
+ */
+function readCjCard(lines: string[]): {
+  linkId: string | null;
+  advertiser: string | null;
+  linkName: string | null;
+  destinationUrl: string | null;
+  code: string | null;
+  schedule: string | null;
+} {
+  const advertiserIndex = lines.findIndex((line) =>
+    /\(\d{5,}\)\s*$/.test(line),
+  );
+  const advertiser =
+    advertiserIndex >= 0
+      ? lines[advertiserIndex].replace(/\s*\(\d+\)\s*$/, "")
+      : null;
+  const linkName =
+    advertiserIndex >= 0 ? (lines[advertiserIndex + 1] ?? null) : null;
+  const destinationUrl =
+    lines.find((line) => /^https?:\/\/\S+$/.test(line)) ?? null;
+
+  return {
+    linkId: lines[0] && /^\d+$/.test(lines[0]) ? lines[0] : null,
+    advertiser,
+    linkName,
+    destinationUrl,
+    code: lines.join("\n").match(/^Coupon Code\s+(\S+)/im)?.[1] ?? null,
+    schedule: valueAfterLabel(lines, /^Schedule\b:?/i),
+  };
+}
+
 /** The longest brand name that appears in the text as a whole word, skipping the store's own name */
 export function findBrand(
   text: string,
@@ -180,9 +226,15 @@ export function parseNetworkOffer(
       ? "cj"
       : null;
 
-  const linkId = cardText.match(/Link ID:\s*(\d+)/i)?.[1] ?? null;
+  const cj = network === "cj" ? readCjCard(lines) : null;
+
+  const linkId = cj?.linkId ?? cardText.match(/Link ID:\s*(\d+)/i)?.[1] ?? null;
   const midIndex = lines.findIndex((line) => /^MID\s+\d+/i.test(line));
-  const storeName = midIndex > 0 ? lines[midIndex - 1] : null;
+  const storeName = cj
+    ? cj.advertiser
+    : midIndex > 0
+      ? lines[midIndex - 1]
+      : null;
 
   if (!affiliateLink) {
     warnings.push('No link found: paste the HTML from "Get link" as well.');
@@ -200,11 +252,16 @@ export function parseNetworkOffer(
     }
   }
 
-  const rawText = anchorText ? decodeEntities(anchorText) : null;
+  // CJ link text is often just "Get Up to 40% off": the link name on the card says more
+  const rawText =
+    cj?.linkName ?? (anchorText ? decodeEntities(anchorText) : null);
   const text = rawText ? cleanOfferText(rawText) : null;
 
-  const startValue = valueAfterLabel(lines, /^Start\b:?/i);
-  const endValue = valueAfterLabel(lines, /^(End|Expires|Valid to)\b:?/i);
+  // CJ: "Schedule 6-Nov-2026 to 31-Dec-2026"; Rakuten: "Start" and "End" lines
+  const [cjStart, cjEnd] = cj?.schedule?.split(/\s+to\s+/i) ?? [];
+  const startValue = cjStart ?? valueAfterLabel(lines, /^Start\b:?/i);
+  const endValue =
+    cjEnd ?? valueAfterLabel(lines, /^(End|Expires|Valid to)\b:?/i);
   const startDate = startValue ? parseNetworkDate(startValue) : null;
   const endDate = endValue ? parseNetworkDate(endValue) : null;
 
@@ -248,13 +305,14 @@ export function parseNetworkOffer(
   return {
     network,
     storeName,
+    destinationUrl: cj?.destinationUrl ?? null,
     linkId,
     affiliateLink,
     text,
     startsOn,
     expiresAt,
     discountLabel: label,
-    code: rawText ? findCouponCode(rawText) : null,
+    code: cj?.code ?? (rawText ? findCouponCode(rawText) : null),
     brand: text ? findBrand(text, brandLabels, storeName) : null,
     warnings,
   };

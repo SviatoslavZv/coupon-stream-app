@@ -14,11 +14,27 @@ function normalizeName(name: string): string {
     return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Which of our stores the offer is for. First the page the link leads to (CJ:
+ * one advertiser can cover several of our stores), then the offer text,
+ * then the advertiser name itself (Rakuten). The longest store name wins.
+ */
+function findStore(offer: ParsedOffer, storeOptions: StoreOption[]): StoreOption | undefined {
+    const host = offer.destinationUrl ? new URL(offer.destinationUrl).hostname : "";
+    const places = [host, offer.text ?? "", offer.storeName ?? ""].map(normalizeName);
+    const byLongestName = [...storeOptions].sort((a, b) => b.name.length - a.name.length);
+
+    for (const place of places) {
+        if (!place) continue;
+        const store = byLongestName.find((option) => place.includes(normalizeName(option.name)));
+        if (store) return store;
+    }
+    return undefined;
+}
+
 /** Turns a read offer into starting values for the coupon form */
 function toFormValues(offer: ParsedOffer, storeOptions: StoreOption[]): CouponFormValues {
-    const store = offer.storeName
-        ? storeOptions.find((option) => normalizeName(option.name) === normalizeName(offer.storeName ?? ""))
-        : undefined;
+    const store = findStore(offer, storeOptions);
 
     return {
         storeId: store?.id,
