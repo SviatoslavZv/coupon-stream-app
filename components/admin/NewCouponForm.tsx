@@ -4,6 +4,7 @@ import { useState } from "react";
 import CouponForm, { type CouponFormValues } from "@/components/admin/CouponForm";
 import NetworkOfferPaste from "@/components/admin/NetworkOfferPaste";
 import type { ParsedOffer } from "@/lib/network-offer";
+import type { AdminCouponRow } from "@/lib/coupons";
 import type { Brand } from "@/lib/brands";
 import type { StoreOption } from "@/lib/stores";
 import type { FormState } from "@/types";
@@ -37,10 +38,13 @@ export default function NewCouponForm({
     action,
     brands,
     storeOptions,
+    activeCoupons,
 }: {
     action: (prevState: FormState | null, formData: FormData) => Promise<FormState>;
     brands: Brand[];
     storeOptions: StoreOption[];
+    /** Live coupons of every store, for the duplicate hint */
+    activeCoupons: AdminCouponRow[];
 }) {
     const [values, setValues] = useState<CouponFormValues | undefined>(undefined);
     // A new key gives the form a fresh start with the new values
@@ -71,6 +75,7 @@ export default function NewCouponForm({
                 brands={brands}
                 storeOptions={storeOptions}
                 initialValues={values}
+                activeCoupons={activeCoupons}
             />
         </>
     );

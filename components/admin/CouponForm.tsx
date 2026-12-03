@@ -4,6 +4,9 @@ import { useActionState, useState } from "react";
 import { CATEGORIES, GENDERS, getSubcategories } from "@/lib/constants/taxonomy";
 import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
+import ActiveCouponsHint from "@/components/admin/ActiveCouponsHint";
+import type { AdminCouponRow } from "@/lib/coupons";
+import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
 import { DISCOUNT_LABEL_PRESETS, DESCRIPTION_PRESETS, buildTitleSuggestions } from "@/lib/constants/coupon-presets";
 
@@ -39,6 +42,7 @@ export default function CouponForm({
     storeOptions,
     initialValues,
     hiddenFields,
+    activeCoupons,
 }: {
     action: (
         prevState: FormState | null,
@@ -49,7 +53,12 @@ export default function CouponForm({
     storeOptions: StoreOption[];
     initialValues?: CouponFormValues;
     hiddenFields?: Record<string, string>;
+    /** Coupons of every store; when given, the store's live ones show under the store field */
+    activeCoupons?: AdminCouponRow[];
 }) {
+    const [storeId, setStoreId] = useState(
+        initialValues?.storeId ?? storeOptions[0]?.id ?? ""
+    );
     const [selectedCategory, setSelectedCategory] = useState(
         initialValues?.category ?? ""
     );
@@ -96,7 +105,8 @@ export default function CouponForm({
                         id="storeId"
                         name="storeId"
                         required
-                        defaultValue={initialValues?.storeId}
+                        value={storeId}
+                        onChange={(event) => setStoreId(event.target.value)}
                         className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
                     >
                         {storeOptions.map((store) => (
@@ -122,6 +132,16 @@ export default function CouponForm({
                         <option value="sale">Sale</option>
                     </select>
                 </div>
+
+                {activeCoupons && (
+                    <div className="col-span-2">
+                        <ActiveCouponsHint
+                            coupons={activeCoupons.filter(
+                                (coupon) => coupon.storeId === storeId && !isCouponExpired(coupon.expiresAt)
+                            )}
+                        />
+                    </div>
+                )}
 
                 <div>
                     <label htmlFor="discountLabel" className="mb-1 block text-sm font-medium text-ink">
