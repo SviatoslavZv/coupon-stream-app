@@ -1,7 +1,7 @@
 import { getStoreOptions } from "@/lib/stores";
 import { getBrands } from "@/lib/brands";
 import { createCoupon } from "@/lib/actions/coupons";
-import CouponForm from "@/components/admin/CouponForm";
+import NewCouponForm from "@/components/admin/NewCouponForm";
 
 export default async function NewCouponPage() {
     const [storeOptions, brands] = await Promise.all([getStoreOptions(), getBrands()]);
@@ -12,7 +12,7 @@ export default async function NewCouponPage() {
                 Add Coupon
             </h1>
 
-            <CouponForm action={createCoupon} brands={brands} storeOptions={storeOptions} />
+            <NewCouponForm action={createCoupon} brands={brands} storeOptions={storeOptions} />
         </div>
     );
 }
