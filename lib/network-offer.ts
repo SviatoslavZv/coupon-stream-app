@@ -92,8 +92,12 @@ export function guessDiscountLabel(text: string): string | null {
   const percent = text.match(
     /(up to\s+|additional\s+|extra\s+)?(\d{1,2})%(\s*off)?/i,
   );
-  // "30% back in rewards" is not a discount: we need "off", or "up to" / "extra" / "additional" before it
-  if (percent && (percent[1] || percent[3])) {
+  // "Save 30% on…" is a discount too
+  const savesPercent =
+    /\b(?:save|take|get|enjoy)\s+(?:an?\s+)?(?:up to\s+)?\d{1,2}%/i.test(text);
+  // "30% back in rewards" is points, not a discount
+  const isRewards = /\d{1,2}%\s*back\b/i.test(text);
+  if (percent && !isRewards && (percent[1] || percent[3] || savesPercent)) {
     const prefix = percent[1]?.trim().toLowerCase();
     if (prefix === "up to") return `UP TO ${percent[2]}% OFF`;
     if (prefix) return `EXTRA ${percent[2]}% OFF`;
