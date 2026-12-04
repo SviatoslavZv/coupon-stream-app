@@ -4,16 +4,16 @@ import SiteAnalytics from "@/components/layout/SiteAnalytics";
 
 /** Public site frame: header, footer and visitor analytics. The admin area has its own. */
 export default function SiteLayout({
-    children,
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-    return (
-        <>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <SiteAnalytics />
-        </>
-    );
+  return (
+    <>
+      <Header />
+      <main className="flex-1">{children}</main>
+      <Footer />
+      <SiteAnalytics />
+    </>
+  );
 }

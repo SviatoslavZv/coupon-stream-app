@@ -104,8 +104,7 @@ const RAKUTEN_DESTINATION_PARAM = "murl";
 const MARKETING_PARAM_PREFIX = "utm_";
 
 export type DeepLinkResult =
-  | { ok: true; url: string }
-  | { ok: false; error: string };
+  { ok: true; url: string } | { ok: false; error: string };
 
 function bareHost(hostname: string): string {
   return hostname.replace(/^www\./, "");

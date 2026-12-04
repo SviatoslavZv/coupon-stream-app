@@ -3,8 +3,6 @@ import Link from "next/link";
 import StoreGrid from "@/components/store/StoreGrid";
 import { getTopStores } from "@/lib/stores";
 
-
-
 export const metadata: Metadata = {
   title: "CouponCreek — Hand-Picked Promo Codes & Deals for Fashion Stores",
   description:
@@ -19,9 +17,7 @@ export default async function Home() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4 pb-6 animate-fade-in-up">
-      <h1 className="font-display text-3xl font-black text-ink">
-        Top Stores
-      </h1>
+      <h1 className="font-display text-3xl font-black text-ink">Top Stores</h1>
       <p className="mt-2 text-ink/70">
         Hand-picked promo codes and deals from top fashion stores.
       </p>
@@ -37,7 +33,6 @@ export default async function Home() {
           <span aria-hidden="true">→</span>
         </Link>
       </div>
-
     </div>
   );
 }

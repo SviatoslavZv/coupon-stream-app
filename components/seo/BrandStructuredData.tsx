@@ -2,51 +2,51 @@ import type { BrandCoupon } from "@/lib/coupons";
 import { SITE_URL } from "@/lib/constants/site";
 
 interface BrandStructuredDataProps {
-    brandName: string;
-    brandSlug: string;
-    coupons: BrandCoupon[];
+  brandName: string;
+  brandSlug: string;
+  coupons: BrandCoupon[];
 }
 
 function safeJsonLd(data: object): string {
-    return JSON.stringify(data).replace(/</g, "\\u003c");
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default function BrandStructuredData({
-    brandName,
-    brandSlug,
-    coupons,
+  brandName,
+  brandSlug,
+  coupons,
 }: BrandStructuredDataProps) {
-    const siteUrl = SITE_URL;
+  const siteUrl = SITE_URL;
 
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        name: `${brandName} Promo Codes & Deals`,
-        description: `Promo codes, discount codes, and special offers for ${brandName}.`,
-        url: `${siteUrl}/brand/${brandSlug.toLowerCase()}`,
-        mainEntity: {
-            "@type": "ItemList",
-            numberOfItems: coupons.length,
-            itemListElement: coupons.map((coupon, index) => ({
-                "@type": "ListItem",
-                position: index + 1,
-                item: {
-                    "@type": "Offer",
-                    name: coupon.title,
-                    description: coupon.discountLabel,
-                    offeredBy: {
-                        "@type": "Organization",
-                        name: coupon.storeName,
-                    },
-                },
-            })),
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${brandName} Promo Codes & Deals`,
+    description: `Promo codes, discount codes, and special offers for ${brandName}.`,
+    url: `${siteUrl}/brand/${brandSlug.toLowerCase()}`,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: coupons.length,
+      itemListElement: coupons.map((coupon, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Offer",
+          name: coupon.title,
+          description: coupon.discountLabel,
+          offeredBy: {
+            "@type": "Organization",
+            name: coupon.storeName,
+          },
         },
-    };
+      })),
+    },
+  };
 
-    return (
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
-        />
-    );
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+    />
+  );
 }

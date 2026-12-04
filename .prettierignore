@@ -1,0 +1,6 @@
+types/supabase.ts
+supabase/
+*.md
+package-lock.json
+.next/
+node_modules/

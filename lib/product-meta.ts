@@ -8,8 +8,7 @@ export interface ProductMeta {
 }
 
 export type ProductMetaResult =
-  | ({ ok: true } & ProductMeta)
-  | { ok: false; error: string };
+  ({ ok: true } & ProductMeta) | { ok: false; error: string };
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_HTML_LENGTH = 500_000;

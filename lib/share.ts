@@ -1,17 +1,12 @@
 // lib/share.ts
 
 export type SharePlatform =
-  | "telegram"
-  | "whatsapp"
-  | "viber"
-  | "facebook"
-  | "twitter"
-  | "pinterest";
+  "telegram" | "whatsapp" | "viber" | "facebook" | "twitter" | "pinterest";
 
 export function getSharePlatformUrl(
   platform: SharePlatform,
   url: string,
-  title: string
+  title: string,
 ): string {
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);

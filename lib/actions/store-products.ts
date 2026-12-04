@@ -26,8 +26,7 @@ import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
 type StoreLinkRow = Pick<Tables<"stores">, "affiliate_link" | "website_url">;
 
 type StoreLinksResult =
-  | { ok: true; store: StoreLinkRow }
-  | { ok: false; error: string };
+  { ok: true; store: StoreLinkRow } | { ok: false; error: string };
 
 async function loadStoreLinks(
   supabase: TypedSupabaseClient,

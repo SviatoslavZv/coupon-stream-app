@@ -11,8 +11,7 @@ import { NewBrandSchema } from "@/lib/schemas/brands";
 const UNIQUE_VIOLATION = "23505";
 
 export type CreateBrandResult =
-  | { ok: true; brand: Brand }
-  | { ok: false; error: string };
+  { ok: true; brand: Brand } | { ok: false; error: string };
 
 /** Adds a brand to the brands table, so forms can use it right away. */
 export async function createBrand(

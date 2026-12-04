@@ -43,7 +43,6 @@ body {
   animation: fadeInUp 0.8s ease-out forwards;
 }
 
-
 @keyframes slideInRight {
   from {
     opacity: 0;
