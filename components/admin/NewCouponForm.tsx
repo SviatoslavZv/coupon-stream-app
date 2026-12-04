@@ -5,52 +5,18 @@ import CouponForm, {
   type CouponFormValues,
 } from "@/components/admin/CouponForm";
 import NetworkOfferPaste from "@/components/admin/NetworkOfferPaste";
-import type { ParsedOffer } from "@/lib/network-offer";
+import { findOfferStore, type ParsedOffer } from "@/lib/network-offer";
 import type { AdminCouponRow } from "@/lib/coupons";
 import type { Brand } from "@/lib/brands";
-import type { StoreOption } from "@/lib/stores";
+import type { StoreSiteOption } from "@/lib/stores";
 import type { FormState } from "@/types";
-
-/** "Bloomingdale's" and "bloomingdales" are the same store */
-function normalizeName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-/**
- * Which of our stores the offer is for. First the page the link leads to (CJ:
- * one advertiser can cover several of our stores), then the offer text,
- * then the advertiser name itself (Rakuten). The longest store name wins.
- */
-function findStore(
-  offer: ParsedOffer,
-  storeOptions: StoreOption[],
-): StoreOption | undefined {
-  const host = offer.destinationUrl
-    ? new URL(offer.destinationUrl).hostname
-    : "";
-  const places = [host, offer.text ?? "", offer.storeName ?? ""].map(
-    normalizeName,
-  );
-  const byLongestName = [...storeOptions].sort(
-    (a, b) => b.name.length - a.name.length,
-  );
-
-  for (const place of places) {
-    if (!place) continue;
-    const store = byLongestName.find((option) =>
-      place.includes(normalizeName(option.name)),
-    );
-    if (store) return store;
-  }
-  return undefined;
-}
 
 /** Turns a read offer into starting values for the coupon form */
 function toFormValues(
   offer: ParsedOffer,
-  storeOptions: StoreOption[],
+  storeOptions: StoreSiteOption[]
 ): CouponFormValues {
-  const store = findStore(offer, storeOptions);
+  const store = findOfferStore(offer, storeOptions);
 
   return {
     storeId: store?.id,
@@ -77,7 +43,8 @@ export default function NewCouponForm({
     formData: FormData,
   ) => Promise<FormState>;
   brands: Brand[];
-  storeOptions: StoreOption[];
+  /** Stores with their sites: the site tells which store an offer is for */
+  storeOptions: StoreSiteOption[];
   /** Live coupons of every store, for the duplicate hint */
   activeCoupons: AdminCouponRow[];
 }) {

@@ -23,7 +23,7 @@ export function extractNetworkLinkId(url: string): string | null {
 
   const cjMatch = parsed.pathname.match(CJ_CLICK_PATTERN);
   if (cjMatch) {
-    // Глубокая ссылка: AID общий для всех товаров, ID конкретной ссылки нет
+    // A deep link: the ID is shared by every product, there is no ID of one link
     if (parsed.searchParams.has(CJ_DEEP_LINK_PARAM)) return null;
     return cjMatch[1];
   }
@@ -39,7 +39,7 @@ export function extractAmazonAsin(url: string): string | null {
   const parsed = parseUrl(url);
   if (!parsed) return null;
 
-  // У глубокой ссылки CJ настоящий адрес лежит в параметре url=
+  // A CJ deep link keeps the real address in the url= parameter
   const target = parsed.searchParams.get(CJ_DEEP_LINK_PARAM);
   const page = target ? parseUrl(target) : parsed;
   if (!page || !page.hostname.endsWith(AMAZON_HOST_SUFFIX)) return null;
@@ -47,11 +47,11 @@ export function extractAmazonAsin(url: string): string | null {
   return page.pathname.match(AMAZON_ASIN_PATTERN)?.[1] ?? null;
 }
 
-// Параметр, в котором сеть передаёт конечный адрес: CJ, Rakuten, Impact, Awin, ShareASale
+// The parameter that carries the final address: CJ, Rakuten, Impact, Awin, ShareASale
 const DESTINATION_PARAMS = ["url", "murl", "u", "ued", "urllink"] as const;
 const WEB_PROTOCOLS = new Set(["https:", "http:"]);
 
-/** Конечный адрес внутри партнёрской глубокой ссылки, без перехода по ней. */
+/** The final address inside an affiliate deep link, read without opening the link. */
 export function extractDestinationUrl(url: string): string | null {
   const parsed = parseUrl(url);
   if (!parsed) return null;
@@ -73,7 +73,7 @@ const RAKUTEN_TRACKING_PARAM = "u1";
 const IMPACT_TRACKING_PARAM = "subId1";
 const TRACKING_ID_MAX_LENGTH = 50;
 
-/** Метка гайда для отчётов сетей: guide-<slug>, в пределах лимита длины. */
+/** The guide label for network reports: guide-<slug>, within the length limit. */
 export function guideTrackingId(slug: string): string {
   return `guide-${slug}`.slice(0, TRACKING_ID_MAX_LENGTH);
 }
@@ -121,6 +121,28 @@ export function isPageOfSite(pageUrl: string, websiteUrl: string): boolean {
   const page = parseUrl(pageUrl);
   const website = parseUrl(websiteUrl);
   return page !== null && website !== null && belongsToSite(page, website);
+}
+/** Any store we know the site of: a store row, a dropdown option, etc. */
+export interface StoreWithSite {
+  websiteUrl: string | null;
+}
+
+function siteHostLength(websiteUrl: string | null): number {
+  const website = websiteUrl ? parseUrl(websiteUrl) : null;
+  return website?.hostname.length ?? 0;
+}
+
+/** The store the page belongs to. The most specific site wins: shop.example.com before example.com. */
+export function findStoreByPage<T extends StoreWithSite>(
+  pageUrl: string,
+  stores: readonly T[],
+): T | undefined {
+  return [...stores]
+    .sort((a, b) => siteHostLength(b.websiteUrl) - siteHostLength(a.websiteUrl))
+    .find(
+      (store) =>
+        store.websiteUrl !== null && isPageOfSite(pageUrl, store.websiteUrl),
+    );
 }
 
 /** Drops the #anchor and utm_* tags: the network adds its own tracking. */

@@ -96,6 +96,30 @@ export async function getStoreOptions(): Promise<StoreOption[]> {
   return data;
 }
 
+/** A store with its site, to tell which store a pasted offer is for by the page it leads to. */
+export interface StoreSiteOption extends StoreOption {
+  websiteUrl: string | null;
+}
+
+export async function getStoreSiteOptions(): Promise<StoreSiteOption[]> {
+  const supabase = await requireAdmin();
+
+  const { data, error } = await supabase
+    .from("stores")
+    .select("id, name, website_url")
+    .order("name");
+
+  if (error) {
+    throw new Error(`Failed to fetch store options: ${error.message}`);
+  }
+
+  return data.map(({ id, name, website_url }) => ({
+    id,
+    name,
+    websiteUrl: website_url,
+  }));
+}
+
 export interface AdminStoreRow {
   id: string;
   slug: string;

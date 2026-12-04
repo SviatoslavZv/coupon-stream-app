@@ -1,4 +1,4 @@
-import { getStoreOptions } from "@/lib/stores";
+import { getStoreSiteOptions } from "@/lib/stores";
 import { getBrands } from "@/lib/brands";
 import { getAllCouponsForAdmin } from "@/lib/coupons";
 import { createCoupon } from "@/lib/actions/coupons";
@@ -6,7 +6,7 @@ import NewCouponForm from "@/components/admin/NewCouponForm";
 
 export default async function NewCouponPage() {
   const [storeOptions, brands, coupons] = await Promise.all([
-    getStoreOptions(),
+    getStoreSiteOptions(),
     getBrands(),
     getAllCouponsForAdmin(),
   ]);

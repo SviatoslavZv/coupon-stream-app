@@ -2,7 +2,7 @@
 
 import { ADMIN_ROUTES, withQuery } from "@/lib/constants/admin";
 import { ASIN_PATTERN } from "@/lib/constants/amazon";
-import { extractAmazonAsin, isPageOfSite } from "@/lib/network-links";
+import { extractAmazonAsin, findStoreByPage } from "@/lib/network-links";
 import { STORE_PRODUCT_PREFILL_PARAMS } from "@/lib/schemas/store-products";
 import type { DeepLinkStore } from "@/lib/stores";
 
@@ -27,10 +27,6 @@ function parseWebUrl(value: string): URL | null {
   } catch {
     return null;
   }
-}
-
-function siteHostLength(websiteUrl: string): number {
-  return parseWebUrl(websiteUrl)?.hostname.length ?? 0;
 }
 
 function isAmazonHost(hostname: string): boolean {
@@ -89,10 +85,7 @@ export function resolveQuickAdd(
   // Store pages are linked over https only, like buildDeepLink requires
   url.protocol = "https:";
 
-  // The most specific site wins: shop.example.com before example.com
-  const store = [...stores]
-    .sort((a, b) => siteHostLength(b.websiteUrl) - siteHostLength(a.websiteUrl))
-    .find((candidate) => isPageOfSite(url.toString(), candidate.websiteUrl));
+  const store = findStoreByPage(url.toString(), stores);
 
   return store
     ? { kind: "store", store, productUrl: url.toString() }
