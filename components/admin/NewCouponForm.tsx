@@ -14,7 +14,7 @@ import type { FormState } from "@/types";
 /** Turns a read offer into starting values for the coupon form */
 function toFormValues(
   offer: ParsedOffer,
-  storeOptions: StoreSiteOption[]
+  storeOptions: StoreSiteOption[],
 ): CouponFormValues {
   const store = findOfferStore(offer, storeOptions);
 
