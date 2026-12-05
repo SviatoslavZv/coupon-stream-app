@@ -37,6 +37,7 @@ export default function NewCouponForm({
   brands,
   storeOptions,
   activeCoupons,
+  initialValues,
 }: {
   action: (
     prevState: FormState | null,
@@ -47,8 +48,10 @@ export default function NewCouponForm({
   storeOptions: StoreSiteOption[];
   /** Live coupons of every store, for the duplicate hint */
   activeCoupons: AdminCouponRow[];
+  /** Starting values, e.g. the coupon being duplicated */
+  initialValues?: CouponFormValues;
 }) {
-  const [values, setValues] = useState<CouponFormValues | undefined>(undefined);
+  const [values, setValues] = useState(initialValues);
   // A new key gives the form a fresh start with the new values
   const [formKey, setFormKey] = useState(0);
   const [storeMissing, setStoreMissing] = useState<string | null>(null);

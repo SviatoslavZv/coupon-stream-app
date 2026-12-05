@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { getCouponById } from "@/lib/coupons";
 import { getStoreOptions } from "@/lib/stores";
 import { getBrands } from "@/lib/brands";
-import { updateCoupon } from "@/lib/actions/coupons";
+import { deleteCoupon, updateCoupon } from "@/lib/actions/coupons";
+import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import {
   ADMIN_ROUTES,
   RETURN_TO_PARAM,
@@ -56,6 +57,25 @@ export default async function EditCouponPage(
           imageUrl: coupon.image_url,
         }}
       />
+
+      {/* Outside the coupon form: a form cannot hold another form */}
+      <form
+        action={deleteCoupon}
+        className="mt-10 rounded-xl border border-coupon/30 p-4"
+      >
+        <input type="hidden" name="id" value={coupon.id} />
+        <p className="mb-3 text-xs text-ink/60">
+          Delete only duplicates and mistakes. A finished offer should expire
+          instead: it stays on the store page as expired and goes away by itself
+          after 60 days.
+        </p>
+        <ConfirmSubmitButton
+          message={`Delete the coupon "${coupon.title}"? This cannot be undone.`}
+          className="text-xs font-semibold text-coupon hover:text-coupon/70"
+        >
+          Delete coupon
+        </ConfirmSubmitButton>
+      </form>
     </div>
   );
 }

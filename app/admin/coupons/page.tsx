@@ -9,7 +9,7 @@ import {
   parseAdminCouponFilters,
 } from "@/lib/schemas/admin-filters";
 import { isCouponExpired } from "@/lib/utils";
-import { deleteCoupon, markCouponVerified } from "@/lib/actions/coupons";
+import { expireCoupon, markCouponVerified } from "@/lib/actions/coupons";
 import {
   ADMIN_ROUTES,
   RETURN_TO_PARAM,
@@ -99,7 +99,7 @@ export default async function AdminCouponsPage(
                   {coupon.storeName}
                 </td>
                 <td className="px-5 py-3 text-ink/80">{coupon.title}</td>
-                <td className="px-5 py-3 font-mono text-ink/60">
+                <td className="whitespace-nowrap px-5 py-3 font-mono text-ink/60">
                   {coupon.expiresAt}
                   {isCouponExpired(coupon.expiresAt) && (
                     <span className="ml-2 font-sans text-xs font-medium text-coupon">
@@ -124,15 +124,23 @@ export default async function AdminCouponsPage(
                     >
                       Edit
                     </Link>
-                    <form action={deleteCoupon}>
-                      <input type="hidden" name="id" value={coupon.id} />
-                      <ConfirmSubmitButton
-                        message={`Delete the coupon "${coupon.title}"? This cannot be undone.`}
-                        className="text-xs font-medium text-coupon hover:text-coupon/70"
-                      >
-                        Delete
-                      </ConfirmSubmitButton>
-                    </form>
+                    <Link
+                      href={ADMIN_ROUTES.couponDuplicate(coupon.id)}
+                      className="text-xs font-medium text-ink/60 hover:text-ink"
+                    >
+                      Duplicate
+                    </Link>
+                    {!isCouponExpired(coupon.expiresAt) && (
+                      <form action={expireCoupon}>
+                        <input type="hidden" name="id" value={coupon.id} />
+                        <ConfirmSubmitButton
+                          message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
+                          className="whitespace-nowrap text-xs font-medium text-coupon hover:text-coupon/70"
+                        >
+                          Expire now
+                        </ConfirmSubmitButton>
+                      </form>
+                    )}
                   </div>
                 </td>
               </tr>

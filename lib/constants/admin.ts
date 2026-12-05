@@ -8,7 +8,8 @@ const ADMIN_ROOT = "/admin";
 export const EXPIRING_SOON_DAYS = 3;
 /** Dashboard: how many rows each "Needs attention" list shows before "+N more". */
 export const ATTENTION_LIST_LIMIT = 8;
-
+/** The coupon a new one is copied from: /admin/coupons/new?from=<id> */
+export const DUPLICATE_PARAM = "from";
 /** Every admin address in one place: pages, redirects and revalidation use these. */
 export const ADMIN_ROUTES = {
   dashboard: ADMIN_ROOT,
@@ -22,6 +23,9 @@ export const ADMIN_ROUTES = {
   coupons: `${ADMIN_ROOT}/coupons`,
   couponNew: `${ADMIN_ROOT}/coupons/new`,
   couponEdit: (id: string) => `${ADMIN_ROOT}/coupons/${id}/edit`,
+  /** Add Coupon filled from an existing coupon: the weekly refresh of product deals */
+  couponDuplicate: (id: string) =>
+    `${ADMIN_ROOT}/coupons/new?${DUPLICATE_PARAM}=${id}`,
   shopLinks: `${ADMIN_ROOT}/shop-links`,
   shopLinkNew: `${ADMIN_ROOT}/shop-links/new`,
   shopLinkEdit: (id: string) => `${ADMIN_ROOT}/shop-links/${id}/edit`,
@@ -60,6 +64,7 @@ export const ADMIN_NOTICES = {
   saved: "Saved ✓",
   created: "Created ✓",
   added: "Added ✓",
+  deleted: "Deleted ✓",
 } as const;
 
 export type AdminNotice = keyof typeof ADMIN_NOTICES;

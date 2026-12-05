@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
+import { isoDateInDays } from "@/lib/utils";
 import { CouponSchema, type CouponInput } from "@/lib/schemas/coupons";
 import {
   ADMIN_ROUTES,
@@ -102,6 +103,31 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
   const { error } = await supabase.from("coupons").delete().eq("id", id.data);
   if (error) {
     throw new Error(`Failed to delete coupon: ${error.message}`);
+  }
+
+  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  // Delete lives on the edit page, which no longer exists after this
+  redirect(withNotice(ADMIN_ROUTES.coupons, "deleted"));
+}
+
+/**
+ * Ends a coupon today instead of deleting it: it moves to "Recently expired"
+ * on the store page and is removed by the 60-day cleanup, like any expired coupon.
+ */
+export async function expireCoupon(formData: FormData): Promise<void> {
+  const supabase = await requireAdmin();
+
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) {
+    throw new Error("Coupon not found.");
+  }
+
+  const { error } = await supabase
+    .from("coupons")
+    .update({ expires_at: isoDateInDays(-1) })
+    .eq("id", id.data);
+  if (error) {
+    throw new Error(`Failed to expire coupon: ${error.message}`);
   }
 
   revalidatePath(ADMIN_ROUTES.dashboard, "layout");
