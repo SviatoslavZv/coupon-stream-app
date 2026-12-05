@@ -12,11 +12,12 @@ import ActiveCouponsHint from "@/components/admin/ActiveCouponsHint";
 import type { AdminCouponRow } from "@/lib/coupons";
 import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
+import { DISCOUNT_LABEL_PRESETS } from "@/lib/constants/coupon-presets";
 import {
-  DISCOUNT_LABEL_PRESETS,
-  DESCRIPTION_PRESETS,
-  buildTitleSuggestions,
-} from "@/lib/constants/coupon-presets";
+  COUPON_TEMPLATES,
+  buildCouponText,
+  type CouponTemplate,
+} from "@/lib/coupon-templates";
 
 interface StoreOption {
   id: string;
@@ -73,9 +74,12 @@ export default function CouponForm({
 
   const [code, setCode] = useState(initialValues?.code ?? "");
 
+  const [title, setTitle] = useState(initialValues?.title ?? "");
   const [description, setDescription] = useState(
     initialValues?.description ?? "",
   );
+  const [brand, setBrand] = useState(initialValues?.brand ?? "");
+  const [templateError, setTemplateError] = useState<string | null>(null);
 
   const [imageUrl, setImageUrl] = useState(initialValues?.imageUrl ?? "");
   const showImagePreview = imageUrl.trim().startsWith("https://");
@@ -84,7 +88,22 @@ export default function CouponForm({
 
   const subcategories = getSubcategories(selectedCategory);
 
-  const titleSuggestions = buildTitleSuggestions(discountLabel);
+  /** Fills the title and the description from the label, the store and the brand */
+  function applyTemplate(template: CouponTemplate) {
+    const storeName =
+      storeOptions.find((store) => store.id === storeId)?.name ?? "";
+    const result = buildCouponText(template, discountLabel, {
+      storeName,
+      brand,
+    });
+    if (!result.ok) {
+      setTemplateError(result.error);
+      return;
+    }
+    setTemplateError(null);
+    setTitle(result.text.title);
+    setDescription(result.text.description);
+  }
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -213,17 +232,28 @@ export default function CouponForm({
             name="title"
             type="text"
             required
-            placeholder="25% Off Your Next Order"
-            list="title-options"
+            placeholder="25% Off Select Styles"
             autoComplete="off"
-            defaultValue={initialValues?.title}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
           />
-          <datalist id="title-options">
-            {titleSuggestions.map((suggestion) => (
-              <option key={suggestion} value={suggestion} />
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <span className="text-xs text-ink/50">Templates:</span>
+            {COUPON_TEMPLATES.map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => applyTemplate(template)}
+                className="rounded-full border border-line px-2 py-0.5 text-xs text-ink/80 transition hover:border-coupon hover:text-coupon"
+              >
+                {template.name}
+              </button>
             ))}
-          </datalist>
+          </div>
+          {templateError && (
+            <p className="mt-1 text-xs text-coupon">{templateError}</p>
+          )}
         </div>
 
         <div className="col-span-2">
@@ -242,18 +272,6 @@ export default function CouponForm({
             onChange={(e) => setDescription(e.target.value)}
             className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
           />
-          <div className="mt-1 flex flex-wrap gap-1">
-            {DESCRIPTION_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setDescription(preset)}
-                className="rounded-full border border-line px-2 py-0.5 text-xs text-ink/80 transition hover:border-coupon hover:text-coupon"
-              >
-                {preset.length > 30 ? `${preset.slice(0, 30)}…` : preset}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div>
@@ -400,7 +418,8 @@ export default function CouponForm({
             </label>
             <BrandSelect
               brands={brands}
-              defaultValue={initialValues?.brand ?? ""}
+              value={brand}
+              onChange={setBrand}
               className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
             />
           </div>
