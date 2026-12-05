@@ -27,8 +27,11 @@ export function filterAdminCoupons(
     if (store && coupon.storeId !== store) return false;
 
     const expired = isCouponExpired(coupon.expiresAt);
-    if (status === "active" && expired) return false;
     if (status === "expired" && !expired) return false;
+    // "Active" and both "gap" filters show only live coupons
+    if (status !== "all" && status !== "expired" && expired) return false;
+    if (status === "no-image" && coupon.imageUrl) return false;
+    if (status === "no-category" && coupon.category) return false;
 
     return matchesText(q, [
       coupon.title,

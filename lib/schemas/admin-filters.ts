@@ -9,13 +9,22 @@ import {
 
 const SEARCH_MAX_LENGTH = 100;
 
-export const COUPON_STATUS_FILTERS = ["all", "active", "expired"] as const;
+export const COUPON_STATUS_FILTERS = [
+  "all",
+  "active",
+  "expired",
+  "no-image",
+  "no-category",
+] as const;
 export type CouponStatusFilter = (typeof COUPON_STATUS_FILTERS)[number];
 
 export const COUPON_STATUS_LABELS: Record<CouponStatusFilter, string> = {
   all: "All coupons",
   active: "Active",
   expired: "Expired",
+  // Gaps worth filling: only live coupons, an expired one is not worth the work
+  "no-image": "Active, no photo",
+  "no-category": "Active, no category",
 };
 
 // .catch(): a broken or hand-edited address falls back to "no filter" instead of an error page

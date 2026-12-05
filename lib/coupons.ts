@@ -92,6 +92,10 @@ export interface AdminCouponRow {
   expiresAt: string;
   storeId: string;
   storeName: string;
+  /** For the list's photo column and the "no photo" filter */
+  imageUrl: string | null;
+  /** For the "no category" filter */
+  category: string | null;
 }
 
 export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
@@ -100,7 +104,7 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
   const { data, error } = await supabase
     .from("coupons")
     .select(
-      "id, type, discount_label, title, code, description, expires_at, store_id, stores(name)",
+      "id, type, discount_label, title, code, description, expires_at, store_id, image_url, category, stores(name)",
     )
     .order("expires_at");
 
@@ -118,6 +122,8 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
     expiresAt: row.expires_at,
     storeId: row.store_id,
     storeName: row.stores?.name ?? "Unknown store",
+    imageUrl: row.image_url,
+    category: row.category,
   }));
 }
 

@@ -53,7 +53,7 @@ export default async function AdminCouponsPage(
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-10">
       <AdminPageHeader title="Coupons" count={allCoupons.length}>
         <Link
           href={ADMIN_ROUTES.couponNew}
@@ -83,10 +83,12 @@ export default async function AdminCouponsPage(
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line bg-paper">
             <tr>
+              <th className="w-14 px-3 py-3 font-medium text-ink/60">
+                <span className="sr-only">Photo</span>
+              </th>
               <th className="px-5 py-3 font-medium text-ink/60">Store</th>
+              <th className="px-5 py-3 font-medium text-ink/60">Label</th>
               <th className="px-5 py-3 font-medium text-ink/60">Title</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Expires</th>
-              <th className="px-5 py-3 font-medium text-ink/60"></th>
             </tr>
           </thead>
           <tbody>
@@ -95,8 +97,27 @@ export default async function AdminCouponsPage(
                 key={coupon.id}
                 className="border-b border-line last:border-0"
               >
+                <td className="px-3 py-2">
+                  {coupon.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- any store's picture, outside next/image domains
+                    <img
+                      src={coupon.imageUrl}
+                      alt=""
+                      loading="lazy"
+                      className="h-10 w-10 rounded border border-line object-contain"
+                    />
+                  ) : (
+                    <span
+                      className="block h-10 w-10 rounded border border-dashed border-line"
+                      title="No photo"
+                    />
+                  )}
+                </td>
                 <td className="px-5 py-3 font-medium text-ink">
                   {coupon.storeName}
+                </td>
+                <td className="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase text-coupon-dark">
+                  {coupon.discountLabel}
                 </td>
                 <td className="px-5 py-3 text-ink/80">{coupon.title}</td>
                 <td className="whitespace-nowrap px-5 py-3 font-mono text-ink/60">
@@ -147,7 +168,7 @@ export default async function AdminCouponsPage(
             ))}
             {coupons.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-ink/60">
+                <td colSpan={6} className="px-5 py-8 text-center text-ink/60">
                   No coupons match these filters.
                 </td>
               </tr>
