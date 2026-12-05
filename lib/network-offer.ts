@@ -111,6 +111,11 @@ function cleanOfferText(text: string): string {
 
 /** "Take 25% off" → "25% OFF", "up to 60% off" → "UP TO 60% OFF", "up to $150 off" → "UP TO $150 OFF" */
 export function guessDiscountLabel(text: string): string | null {
+  // "Buy one, get one 50% off" is 50% off the second item only, not 50% off everything
+  if (/buy one,? get one|\bbogo\b/i.test(text)) {
+    const second = text.match(/(\d{1,2})%\s*off/i)?.[1];
+    return second ? `BOGO ${second}% OFF` : "BOGO";
+  }
   const percent = text.match(
     /(up to\s+|additional\s+|extra\s+)?(\d{1,2})%(\s*off)?/i,
   );
@@ -130,7 +135,6 @@ export function guessDiscountLabel(text: string): string | null {
     return amount[1] ? `UP TO $${amount[2]} OFF` : `$${amount[2]} OFF`;
   }
   if (/free shipping/i.test(text)) return "FREE SHIPPING";
-  if (/buy one,? get one|\bbogo\b/i.test(text)) return "BOGO";
   return null;
 }
 
