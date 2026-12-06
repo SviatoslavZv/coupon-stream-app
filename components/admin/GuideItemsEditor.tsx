@@ -70,6 +70,7 @@ export default async function GuideItemsEditor({
               key={item.id}
               item={item}
               position={index + 1}
+              count={items.length}
               isFirst={index === 0}
               isLast={index === items.length - 1}
             />

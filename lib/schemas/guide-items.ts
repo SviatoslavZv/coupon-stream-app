@@ -27,3 +27,8 @@ export const MoveGuideItemSchema = z.object({
   id: z.uuid("Item not found"),
   direction: z.enum(GUIDE_ITEM_MOVE_DIRECTIONS),
 });
+
+export const MoveGuideItemToSchema = z.object({
+  id: z.uuid("Item not found"),
+  position: z.coerce.number().int().min(1),
+});

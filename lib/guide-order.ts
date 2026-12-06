@@ -46,3 +46,22 @@ export function planInsert(
 
   return { sortOrder: index * SORT_ORDER_STEP, moves };
 }
+
+/**
+ * New sort_order values to put an existing item at position N (1 = first).
+ * The same plan as inserting it anew: take it out, then insert it at N.
+ */
+export function planMove(
+  items: readonly OrderedItem[],
+  id: string,
+  position: number,
+): OrderedItem[] {
+  const moving = items.find((item) => item.id === id);
+  if (!moving) return [];
+
+  const others = items.filter((item) => item.id !== id);
+  const plan = planInsert(others, position);
+  return plan.sortOrder === moving.sortOrder
+    ? plan.moves
+    : [...plan.moves, { id, sortOrder: plan.sortOrder }];
+}

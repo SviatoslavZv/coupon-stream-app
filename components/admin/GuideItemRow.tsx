@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import {
   moveGuideItem,
+  moveGuideItemTo,
   removeGuideItem,
   updateGuideItemComment,
 } from "@/lib/actions/guide-items";
@@ -22,11 +23,14 @@ const SMALL_BUTTON_CLASS =
 export default function GuideItemRow({
   item,
   position,
+  count,
   isFirst,
   isLast,
 }: {
   item: AdminGuideItem;
   position: number;
+  /** How many items the guide has: the highest position */
+  count: number;
   isFirst: boolean;
   isLast: boolean;
 }) {
@@ -96,6 +100,24 @@ export default function GuideItemRow({
               ↓
             </button>
           </form>
+
+          <form action={moveGuideItemTo} className="flex items-center gap-1">
+            <input type="hidden" name="id" value={item.id} />
+            <input
+              name="position"
+              type="number"
+              min={1}
+              max={count}
+              required
+              placeholder={String(position)}
+              aria-label="New position"
+              className="w-12 rounded border border-line px-1 py-0.5 text-xs text-ink focus:border-coupon focus:outline-none"
+            />
+            <button type="submit" className={SMALL_BUTTON_CLASS}>
+              Move
+            </button>
+          </form>
+
           <form action={removeGuideItem}>
             <input type="hidden" name="id" value={item.id} />
             <ConfirmSubmitButton

@@ -5,10 +5,12 @@
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { appendGuideItem, revalidateGuidePages } from "@/lib/guide-items";
+import { planMove } from "@/lib/guide-order";
 import {
   AddGuideItemSchema,
   MoveGuideItemSchema,
   UpdateGuideItemSchema,
+  MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
 import type { FormState } from "@/types";
 
@@ -112,6 +114,47 @@ export async function moveGuideItem(formData: FormData) {
     .from("guide_items")
     .update({ sort_order: item.sort_order })
     .eq("id", neighbor.id);
+
+  await revalidateGuidePages(supabase, item.guide_id);
+}
+
+/** Puts an item at position N (1 = first); the items in between shift by one. */
+export async function moveGuideItemTo(formData: FormData) {
+  const supabase = await requireAdmin();
+
+  const parsed = MoveGuideItemToSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return;
+  }
+
+  const { data: item } = await supabase
+    .from("guide_items")
+    .select("guide_id")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (!item) {
+    return;
+  }
+
+  const { data: siblings, error } = await supabase
+    .from("guide_items")
+    .select("id, sort_order")
+    .eq("guide_id", item.guide_id);
+  if (error) {
+    throw new Error(`Failed to read the guide: ${error.message}`);
+  }
+
+  const moves = planMove(
+    siblings.map((row) => ({ id: row.id, sortOrder: row.sort_order })),
+    parsed.data.id,
+    parsed.data.position,
+  );
+  for (const move of moves) {
+    await supabase
+      .from("guide_items")
+      .update({ sort_order: move.sortOrder })
+      .eq("id", move.id);
+  }
 
   await revalidateGuidePages(supabase, item.guide_id);
 }

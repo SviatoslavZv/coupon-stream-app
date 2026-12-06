@@ -1,7 +1,7 @@
 // lib/guide-order.test.ts
 
 import { describe, expect, it } from "vitest";
-import { planInsert } from "@/lib/guide-order";
+import { planInsert, planMove } from "@/lib/guide-order";
 
 const GUIDE = [
   { id: "a", sortOrder: 0 },
@@ -49,5 +49,30 @@ describe("planInsert", () => {
         { id: "b", sortOrder: 20 },
       ],
     });
+  });
+});
+
+describe("planMove", () => {
+  it("moves the last item to the top", () => {
+    expect(planMove(GUIDE, "c", 1)).toEqual([
+      { id: "a", sortOrder: 10 },
+      { id: "b", sortOrder: 20 },
+      { id: "c", sortOrder: 0 },
+    ]);
+  });
+
+  it("moves the first item to the middle", () => {
+    expect(planMove(GUIDE, "a", 2)).toEqual([
+      { id: "b", sortOrder: 0 },
+      { id: "a", sortOrder: 10 },
+    ]);
+  });
+
+  it("changes nothing when the item is already there", () => {
+    expect(planMove(GUIDE, "b", 2)).toEqual([]);
+  });
+
+  it("ignores an unknown item", () => {
+    expect(planMove(GUIDE, "x", 1)).toEqual([]);
   });
 });
