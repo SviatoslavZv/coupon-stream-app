@@ -237,6 +237,8 @@ export function buildProductTitle(
     (brand): brand is string => Boolean(brand),
   );
   const name = shortProductName(product.name, brandNames);
+  // Without a brand from our table, Amazon's own name already starts with the brand.
+  // The PartnerBoost brand is not added: it can be misspelled ("JOUSNE" for Jousen).
   return [suggestion.brand, name].filter(Boolean).join(" ");
 }
 

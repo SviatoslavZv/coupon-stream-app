@@ -175,6 +175,7 @@ export async function importAmazonProductLink(
       source: "shop_link",
       itemId: shopLinkId,
       comment: input.comment ?? "",
+      position: input.position,
     });
     if (guideError) {
       return { error: guideError };

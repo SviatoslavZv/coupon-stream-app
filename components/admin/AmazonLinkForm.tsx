@@ -3,12 +3,14 @@
 import { useActionState, useState } from "react";
 import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
+import { replaceBrandPrefix } from "@/lib/product-title";
 import type { FormState } from "@/types";
 
 interface GuideOption {
   id: string;
   title: string;
   isPublished: boolean;
+  itemCount: number;
 }
 
 const FIELD_CLASS =
@@ -34,8 +36,17 @@ export default function AmazonLinkForm({
 }) {
   const [state, formAction, isPending] = useActionState(action, null);
   const [title, setTitle] = useState(initialValues.title);
+  const [brand, setBrand] = useState(initialValues.brand ?? "");
   const [guideId, setGuideId] = useState(initialValues.guideId ?? "");
   const [comment, setComment] = useState("");
+  const [position, setPosition] = useState("");
+  const selectedGuide = guideOptions.find((option) => option.id === guideId);
+
+  // The title starts with the brand, so a new brand replaces the old one in it
+  function changeBrand(next: string) {
+    setTitle((current) => replaceBrandPrefix(current, brand, next));
+    setBrand(next);
+  }
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -70,7 +81,8 @@ export default function AmazonLinkForm({
         </label>
         <BrandSelect
           brands={brands}
-          defaultValue={initialValues.brand ?? ""}
+          value={brand}
+          onChange={changeBrand}
           className={FIELD_CLASS}
         />
       </div>
@@ -89,12 +101,34 @@ export default function AmazonLinkForm({
           <option value="">Catalog only (no guide)</option>
           {guideOptions.map((guide) => (
             <option key={guide.id} value={guide.id}>
-              {guide.title}
+              {guide.title} · {guide.itemCount} items
               {guide.isPublished ? "" : " (draft)"}
             </option>
           ))}
         </select>
       </div>
+
+      {selectedGuide && (
+        <div>
+          <label htmlFor="position" className={LABEL_CLASS}>
+            Position in the guide
+          </label>
+          <input
+            id="position"
+            name="position"
+            type="number"
+            min={1}
+            max={selectedGuide.itemCount + 1}
+            value={position}
+            onChange={(e) => setPosition(e.target.value)}
+            placeholder={`Empty = at the end (${selectedGuide.itemCount + 1})`}
+            className={FIELD_CLASS}
+          />
+          <p className="mt-1 text-xs text-ink/60">
+            1 puts the product first; the items below move down by one.
+          </p>
+        </div>
+      )}
 
       {guideId && (
         <div>

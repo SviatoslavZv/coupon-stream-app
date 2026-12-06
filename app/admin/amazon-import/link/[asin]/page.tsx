@@ -82,10 +82,11 @@ export default async function ImportAmazonLinkPage(
   ]);
   const { product } = preparation;
   const inCatalog = imported.links.has(asin);
-  const guideOptions = guides.map(({ id, title, isPublished }) => ({
+  const guideOptions = guides.map(({ id, title, isPublished, itemCount }) => ({
     id,
     title,
     isPublished,
+    itemCount,
   }));
   // Preselect the target guide from the import page, if it still exists
   const targetGuideId = guideOptions.find(

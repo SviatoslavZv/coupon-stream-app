@@ -139,6 +139,11 @@ export const AmazonLinkSchema = z
     ),
     guideId: z.preprocess(emptyToNull, z.uuid().nullable()),
     comment: optionalText,
+    // Place in the guide, 1 = first; empty = at the end
+    position: z.preprocess(
+      emptyToNull,
+      z.coerce.number().int().min(1, "Position starts at 1.").nullable(),
+    ),
     returnTo: z
       .string()
       .startsWith(AMAZON_IMPORT_PATH)
