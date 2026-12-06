@@ -6,14 +6,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/types";
-import {
-  appendGuideItem,
-  revalidateGuidePages,
-  UNIQUE_VIOLATION,
-} from "@/lib/guide-items";
-import type { TypedSupabaseClient } from "@/lib/supabase/types";
-import type { Tables } from "@/types/supabase";
+import { appendGuideItem, revalidateGuidePages } from "@/lib/guide-items";
 import { buildDeepLink } from "@/lib/network-links";
+import {
+  findOrCreateProductLink,
+  loadStoreLinks,
+} from "@/lib/store-product-links";
 import { fetchProductMeta, type ProductMetaResult } from "@/lib/product-meta";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import {
@@ -21,31 +19,6 @@ import {
   StoreProductSchema,
 } from "@/lib/schemas/store-products";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
-
-/** Exactly the columns loadStoreLinks selects; the type follows the select text. */
-type StoreLinkRow = Pick<Tables<"stores">, "affiliate_link" | "website_url">;
-
-type StoreLinksResult =
-  { ok: true; store: StoreLinkRow } | { ok: false; error: string };
-
-async function loadStoreLinks(
-  supabase: TypedSupabaseClient,
-  storeId: string,
-): Promise<StoreLinksResult> {
-  const { data, error } = await supabase
-    .from("stores")
-    .select("affiliate_link, website_url")
-    .eq("id", storeId)
-    .maybeSingle();
-
-  if (error) {
-    return { ok: false, error: "Could not load the store. Please try again." };
-  }
-  if (!data) {
-    return { ok: false, error: "Store not found." };
-  }
-  return { ok: true, store: data };
-}
 
 /** Reads the title and image from a product page of the chosen store. */
 export async function fetchStoreProductDetails(
@@ -93,67 +66,22 @@ export async function addStoreProduct(
   }
   const input = parsed.data;
 
-  const loaded = await loadStoreLinks(supabase, input.storeId);
-  if (!loaded.ok) {
-    return { error: loaded.error };
-  }
-
-  const { affiliate_link, website_url } = loaded.store;
-
-  const deepLink = buildDeepLink(affiliate_link, website_url, input.productUrl);
-  if (!deepLink.ok) {
-    return { error: deepLink.error };
-  }
-
-  // Same page of the same store gives the same deep link: reuse it
-  const { data: existing, error: lookupError } = await supabase
-    .from("shop_links")
-    .select("id")
-    .eq("store_id", input.storeId)
-    .eq("url", deepLink.url)
-    .maybeSingle();
-
-  if (lookupError) {
-    return { error: "Could not check the catalog. Please try again." };
-  }
-
-  let shopLinkId = existing?.id ?? null;
-
-  if (!shopLinkId) {
-    const { data: created, error: insertError } = await supabase
-      .from("shop_links")
-      .insert({
-        store_id: input.storeId,
-        kind: "product",
-        title: input.title,
-        url: deepLink.url,
-        brand: input.brand,
-        asin: null,
-        image_url: input.imageUrl,
-        network_link_id: null,
-        last_checked_at: new Date().toISOString(),
-        check_status: "ok",
-        is_active: true,
-      })
-      .select("id")
-      .single();
-
-    if (insertError) {
-      return {
-        error:
-          insertError.code === UNIQUE_VIOLATION
-            ? "This product is already in the catalog."
-            : "Could not save the product. Please try again.",
-      };
-    }
-    shopLinkId = created.id;
+  const link = await findOrCreateProductLink(supabase, {
+    storeId: input.storeId,
+    productUrl: input.productUrl,
+    title: input.title,
+    brand: input.brand,
+    imageUrl: input.imageUrl,
+  });
+  if (!link.ok) {
+    return { error: link.error };
   }
 
   if (input.guideId) {
     const guideError = await appendGuideItem(supabase, {
       guideId: input.guideId,
       source: "shop_link",
-      itemId: shopLinkId,
+      itemId: link.id,
       comment: input.comment ?? "",
     });
     if (guideError) {

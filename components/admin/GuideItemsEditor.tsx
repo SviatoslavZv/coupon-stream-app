@@ -3,6 +3,7 @@ import { getShopLinksForAdmin } from "@/lib/shop-links";
 import { getAllCouponsForAdmin } from "@/lib/coupons";
 import { isCouponExpired } from "@/lib/utils";
 import GuideItemRow from "@/components/admin/GuideItemRow";
+import BulkProductLinksForm from "@/components/admin/BulkProductLinksForm";
 import AddGuideItemForm, {
   type GuideItemOption,
 } from "@/components/admin/AddGuideItemForm";
@@ -83,6 +84,7 @@ export default async function GuideItemsEditor({
       )}
 
       <AddGuideItemForm guideId={guideId} options={options} />
+      <BulkProductLinksForm guideId={guideId} count={items.length} />
     </section>
   );
 }
