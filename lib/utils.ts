@@ -120,3 +120,8 @@ export function isOneOf<T extends string>(
 ): value is T {
   return allowed.some((item) => item === value);
 }
+
+/** Words separated by spaces or line breaks */
+export function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}

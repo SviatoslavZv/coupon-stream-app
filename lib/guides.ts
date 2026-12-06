@@ -298,6 +298,7 @@ export interface AdminGuideItem {
   detail: AdminItemDetail | null;
   checkLinks: AdminCheckLink[];
   isVisible: boolean;
+  hasImage: boolean;
 }
 
 // Row types of the admin guide items query
@@ -313,11 +314,18 @@ type AdminShopLinkDbRow = Pick<
   | "is_active"
   | "check_status"
   | "last_checked_at"
+  | "image_url"
 > & { stores: AdminStoreRef | null };
 
 type AdminCouponDbRow = Pick<
   Tables<"coupons">,
-  "id" | "title" | "discount_label" | "expires_at" | "affiliate_link" | "asin"
+  | "id"
+  | "title"
+  | "discount_label"
+  | "expires_at"
+  | "affiliate_link"
+  | "asin"
+  | "image_url"
 > & { stores: AdminStoreRef | null };
 
 type AdminGuideItemDbRow = Pick<
@@ -408,6 +416,7 @@ function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
       isVisible:
         link.is_active &&
         !isHiddenByCheck(toShopLinkCheckStatus(link.check_status)),
+      hasImage: Boolean(link.image_url),
     };
   }
 
@@ -440,16 +449,15 @@ function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
       : null,
     checkLinks,
     isVisible: Boolean(coupon) && !isExpired,
+    hasImage: Boolean(coupon?.image_url),
   };
 }
 
 const ADMIN_STORE_SELECT = "stores(name, slug, website_url)";
 
-// "as const" keeps the exact text of the select, so Supabase can read the columns from it
 const ADMIN_GUIDE_ITEMS_SELECT = `id, sort_order, comment,
-       shop_links(id, title, url, asin, is_active, check_status, last_checked_at, ${ADMIN_STORE_SELECT}),
-       coupons(id, title, discount_label, expires_at, affiliate_link, asin, ${ADMIN_STORE_SELECT})` as const;
-
+       shop_links(id, title, url, asin, is_active, check_status, last_checked_at, image_url, ${ADMIN_STORE_SELECT}),
+       coupons(id, title, discount_label, expires_at, affiliate_link, asin, image_url, ${ADMIN_STORE_SELECT})` as const;
 export async function getGuideItemsForAdmin(
   guideId: string,
 ): Promise<AdminGuideItem[]> {

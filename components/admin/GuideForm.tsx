@@ -9,15 +9,11 @@ import {
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
 import type { GuideFormValues } from "@/lib/guides";
-import { slugify } from "@/lib/utils";
+import { countWords, slugify } from "@/lib/utils";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
 const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
-
-function countWords(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
 
 export default function GuideForm({
   action,

@@ -3,6 +3,11 @@ import { getShopLinksForAdmin } from "@/lib/shop-links";
 import { getAllCouponsForAdmin } from "@/lib/coupons";
 import { isCouponExpired } from "@/lib/utils";
 import GuideItemRow from "@/components/admin/GuideItemRow";
+import GuideChecklist from "@/components/admin/GuideChecklist";
+import {
+  buildGuideChecklist,
+  type ChecklistGuide,
+} from "@/lib/guide-checklist";
 import BulkProductLinksForm from "@/components/admin/BulkProductLinksForm";
 import AddGuideItemForm, {
   type GuideItemOption,
@@ -10,8 +15,11 @@ import AddGuideItemForm, {
 
 export default async function GuideItemsEditor({
   guideId,
+  guide,
 }: {
   guideId: string;
+  /** The saved intro and meta description, for the checklist */
+  guide: ChecklistGuide;
 }) {
   const [items, shopLinks, coupons] = await Promise.all([
     getGuideItemsForAdmin(guideId),
@@ -63,6 +71,8 @@ export default async function GuideItemsEditor({
           ({items.length})
         </span>
       </h2>
+
+      <GuideChecklist results={buildGuideChecklist(guide, items)} />
 
       {items.length > 0 ? (
         <ol className="mb-6 flex flex-col gap-3">

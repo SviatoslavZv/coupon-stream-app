@@ -32,7 +32,10 @@ export default async function EditGuidePage(
         )}
       </div>
       <GuideForm action={updateGuide} initialValues={guide} />
-      <GuideItemsEditor guideId={guide.id} />
+      <GuideItemsEditor
+        guideId={guide.id}
+        guide={{ intro: guide.intro, metaDescription: guide.metaDescription }}
+      />
     </div>
   );
 }
