@@ -23,14 +23,14 @@ export default function StoreSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Фокус на инпут при открытии мобильного оверлея
+  // Focus the input when the mobile overlay opens
   useEffect(() => {
     if (isMobileOverlay && inputRef.current) {
       inputRef.current.focus();
     }
   }, [isMobileOverlay]);
 
-  // Фильтрация с оптимизацией transition
+  // Filtering inside a transition so typing stays responsive
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setQuery(val);
@@ -45,7 +45,7 @@ export default function StoreSearch({
       const matches = stores.filter((store) =>
         store.name.toLowerCase().includes(val.toLowerCase()),
       );
-      setFilteredStores(matches.slice(0, 8)); // Ограничиваем выдачу 8 элементами
+      setFilteredStores(matches.slice(0, 8)); // Show at most 8 results
       setIsOpen(true);
     });
   };
@@ -72,7 +72,7 @@ export default function StoreSearch({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isMobileOverlay]);
 
-  // Топ популярные магазины для быстрого выбора — сортируем по количеству офферов
+  // Most popular stores for a quick pick, sorted by number of offers
   const popularStores = [...stores]
     .sort((a, b) => b.offerCount - a.offerCount)
     .slice(0, 5);
@@ -82,7 +82,7 @@ export default function StoreSearch({
       ref={containerRef}
       className={`relative w-full ${isMobileOverlay ? "h-full" : ""}`}
     >
-      {/* Поисковая строка */}
+      {/* Search input */}
 
       <div className="relative flex items-center">
         <input
@@ -122,7 +122,7 @@ export default function StoreSearch({
         )}
       </div>
 
-      {/* Выпадающие результаты (для Десктопа или Мобильного оверлея) */}
+      {/* Dropdown results (desktop dropdown or mobile overlay) */}
       {(isOpen || isMobileOverlay) && (
         <div
           className={`${
@@ -131,7 +131,7 @@ export default function StoreSearch({
               : "absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-xl"
           }`}
         >
-          {/* Если пользователь ничего не ввел — показываем популярное */}
+          {/* Nothing typed yet: show popular stores */}
           {!query.trim() && isMobileOverlay && (
             <div className="p-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink/40 mb-3">
@@ -152,7 +152,7 @@ export default function StoreSearch({
             </div>
           )}
 
-          {/* Результаты поиска */}
+          {/* Search results */}
           {query.trim() && filteredStores.length > 0 && (
             <div className="flex flex-col gap-1">
               {filteredStores.map((store) => (
@@ -188,7 +188,7 @@ export default function StoreSearch({
             </div>
           )}
 
-          {/* Если ничего не найдено */}
+          {/* Nothing found */}
           {query.trim() && filteredStores.length === 0 && !isPending && (
             <div className="p-4 text-center text-xs text-ink/60">
               No stores found for &quot;{query}&quot;

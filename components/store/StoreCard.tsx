@@ -8,7 +8,7 @@ import type { Store } from "@/types";
 export default function StoreCard({ store }: { store: Store }) {
   const [imgError, setImgError] = useState(false);
 
-  // Берём первую букву названия магазина для заглушки
+  // First letter of the store name, for the placeholder logo
   const firstLetter = store.name ? store.name.charAt(0).toUpperCase() : "S";
 
   return (
@@ -28,7 +28,7 @@ export default function StoreCard({ store }: { store: Store }) {
               onError={() => setImgError(true)}
             />
           ) : (
-            /* 🔥 Красивый фоллбэк с первой буквой магазина */
+            /* Placeholder logo with the store's first letter */
             <span className="font-display text-lg font-bold text-ink/60">
               {firstLetter}
             </span>

@@ -6,7 +6,7 @@ import ShareButton from "@/components/ui/ShareButton";
 import { formatShortDate, isCouponExpired } from "@/lib/utils";
 import { hasImageFailed } from "@/lib/image";
 
-// 2. Форматирование метки верификации и статуса
+// Verification label and status shown on the coupon
 interface StatusLabel {
   text: string;
   isExpired: boolean;
@@ -116,7 +116,7 @@ export default function CouponItem({
   const status = formatVerifiedLabel(coupon.lastVerifiedAt, coupon.expiresAt);
   const hasValidCode = Boolean(coupon.code && coupon.code.trim().length > 0);
 
-  // Купон считается кодом, только если он не просрочен и код физически существует
+  // A coupon counts as a code only if it has not expired and the code actually exists
   const isCodeType = (coupon.type === "code" || hasValidCode) && !isExpired;
 
   return (
@@ -130,7 +130,7 @@ export default function CouponItem({
             : "border-line"
       }`}
     >
-      {/* Основной блок */}
+      {/* Main block */}
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <div className="flex items-center justify-between sm:w-36 sm:shrink-0 sm:flex-col sm:justify-center text-left sm:text-center">
           <span
@@ -197,7 +197,7 @@ export default function CouponItem({
           </div>
         </div>
 
-        {/* Кнопка действия */}
+        {/* Action button */}
         <div className="w-full shrink-0 sm:w-auto">
           {isCodeType ? (
             isRevealed ? (
@@ -273,7 +273,7 @@ export default function CouponItem({
         </div>
       </div>
 
-      {/* Нижняя панель */}
+      {/* Bottom bar */}
       <div className="flex items-center justify-between border-t border-line px-4 py-2.5 sm:px-5">
         <button
           type="button"
@@ -292,7 +292,7 @@ export default function CouponItem({
         </ShareButton>
       </div>
 
-      {/* Аккордеон деталей */}
+      {/* Details accordion */}
       {
         <div
           className={`grid transition-all duration-300 ease-in-out ${

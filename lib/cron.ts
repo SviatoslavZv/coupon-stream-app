@@ -4,8 +4,8 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 
 /**
- * Пускает только запросы от Vercel Cron: заголовок Authorization: Bearer <CRON_SECRET>.
- * Если CRON_SECRET не задан — не пускает никого.
+ * Lets in only requests from Vercel Cron: header Authorization: Bearer <CRON_SECRET>.
+ * If CRON_SECRET is not set, nobody gets in.
  */
 export function isAuthorizedCronRequest(request: Request): boolean {
   const secret = process.env.CRON_SECRET;

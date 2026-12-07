@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAuthorizedCronRequest } from "@/lib/cron";
 
 export async function GET(request: Request) {
-  // Проверяем авторизацию запроса от Vercel Cron (для защиты от спама)
+  // Only Vercel Cron may call this route (protection from outside requests)
   if (!isAuthorizedCronRequest(request)) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   try {
     const supabase = await createClient();
 
-    // Простейший быстрый запрос для "пробуждения" БД
+    // A tiny, fast query that keeps the database awake
     const { error } = await supabase.from("stores").select("id").limit(1);
 
     if (error) {

@@ -11,8 +11,8 @@ const AdminEnvSchema = z.object({
 });
 
 /**
- * Клиент с секретным ключом: обходит RLS.
- * Только для серверных задач без входа админа (cron). Никогда в браузер.
+ * Client with the secret key: bypasses RLS.
+ * Only for server tasks without an admin login (cron). Never in the browser.
  */
 export function createAdminClient() {
   const env = AdminEnvSchema.parse(process.env);

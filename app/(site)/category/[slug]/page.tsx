@@ -45,7 +45,7 @@ function buildFilterUrl(
     if (v && k !== key) params.set(k, v);
   }
 
-  // Toggle: если фильтр уже выбран — при повторном клике сбрасываем его
+  // Toggle: clicking an already selected filter again clears it
   if (currentFilters[key] !== value) {
     params.set(key, value);
   }
@@ -77,7 +77,7 @@ export default async function CategoryPage({
   const allCategoryCoupons = await getCouponsByCategory(slug, {});
   const filterOptions = extractFilterOptions(allCategoryCoupons);
 
-  // Проверяем, активен ли хотя бы один фильтр
+  // Is at least one filter active?
   const hasActiveFilters = Boolean(
     filters.subcategory || filters.gender || filters.brand,
   );
@@ -113,7 +113,7 @@ export default async function CategoryPage({
           </p>
         </div>
 
-        {/* 👈 Кнопка сброса появляется только при активных фильтрах */}
+        {/* The reset button appears only when a filter is active */}
         {hasActiveFilters && (
           <Link
             href={`/category/${slug}`}
@@ -124,7 +124,7 @@ export default async function CategoryPage({
         )}
       </div>
 
-      {/* Панель фильтров */}
+      {/* Filter bar */}
       <div className="mt-6 flex flex-col gap-3">
         {filterOptions.subcategories.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export default async function CategoryPage({
         )}
       </div>
 
-      {/* Список карточек купонов */}
+      {/* Coupon cards */}
       <div className="mt-8 flex flex-col gap-3">
         {displayedCoupons.length > 0 ? (
           displayedCoupons.map((coupon) => (

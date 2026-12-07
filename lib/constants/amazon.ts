@@ -1,6 +1,6 @@
 // lib/constants/amazon.ts
 
-// Категории Amazon, в которых мы ищем товары (совпадают с разделами нашего сайта)
+// Amazon categories we search for products (they match the sections of our site)
 export const AMAZON_CATEGORIES = [
   "Clothing, Shoes & Jewelry",
   "Beauty & Personal Care",
@@ -56,16 +56,16 @@ export function amazonProductUrl(asin: string): string {
   return `https://www.amazon.com/dp/${asin}`;
 }
 
-// Магазин, к которому привязываются все купоны и товары Amazon
+// The store that all Amazon coupons and products belong to
 export const AMAZON_STORE_SLUG = "amazon";
 
-// Купоны Amazon пропадают без предупреждения — короткий срок и перепроверка
+// Amazon coupons disappear without notice: short lifetime and regular rechecks
 export const AMAZON_COUPON_TTL_DAYS = 14;
 
-// Метка в отчётах CJ: откуда пришла продажа
+// Label in CJ reports: where the sale came from
 export const AMAZON_STORE_SID = "store-amazon";
 
-// Сколько слов названия товара оставлять в заголовке купона
+// How many words of the product name to keep in the coupon title
 export const AMAZON_TITLE_MAX_WORDS = 6;
 
 export const AMAZON_IMPORT_PATH = "/admin/amazon-import";
@@ -85,5 +85,5 @@ export const PARTNERBOOST_PORTAL_URL =
 // CJ advertiser ID of "PartnerBoost - Amazon Marketplace"
 export const PARTNERBOOST_CJ_AID = "15841657";
 
-// SID для ссылок, добавленных в каталог без гайда
+// SID for links added to the catalog without a guide
 export const AMAZON_PICKS_SID = "amazon-picks";

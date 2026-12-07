@@ -28,7 +28,7 @@ export default async function BrandsPage() {
         Discover hand-picked promo codes and sales for leading fashion brands.
       </p>
 
-      {/* Сетка брендов: 2 колонки на мобилках */}
+      {/* Brand grid: 2 columns on phones */}
       <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {brands.map((brand) => (
           <div key={brand.slug} className="animate-fade-in-up">

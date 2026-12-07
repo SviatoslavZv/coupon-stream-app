@@ -29,7 +29,7 @@ function validCouponPercent(value: number | null): number | null {
   return value !== null && value > 0 && value < 100 ? value : null;
 }
 
-/** Чистая функция: по ответу PartnerBoost решает, что записать в ссылку. */
+/** Pure function: decides from the PartnerBoost response what to write into the link. */
 export function decideCheck(
   product: AmazonProduct | undefined,
   checkedAt: string,

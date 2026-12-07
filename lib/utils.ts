@@ -30,10 +30,10 @@ export function faviconUrl(domain: string): string {
 export function isCouponExpired(expiresAt?: string | null): boolean {
   if (!expiresAt) return false;
 
-  // Дата хранится без времени, поэтому по умолчанию JS интерпретирует её
-  // как начало суток (00:00 UTC). Купон должен оставаться действующим
-  // весь указанный день — переключаем точку отсчёта на конец суток
-  // (23:59:59.999 UTC), а не на начало.
+  // The date is stored without a time, so by default JS reads it
+  // as the start of the day (00:00 UTC). The coupon must stay valid
+  // for the whole day, so we move the cutoff to the end of the day
+  // (23:59:59.999 UTC) instead of its start.
   const expiryDate = new Date(expiresAt);
   if (isNaN(expiryDate.getTime())) return false;
 

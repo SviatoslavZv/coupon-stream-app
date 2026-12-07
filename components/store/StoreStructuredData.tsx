@@ -17,7 +17,7 @@ export default function StoreStructuredData({
   const baseUrl = SITE_URL;
   const storeUrl = `${baseUrl}/store/${store.slug}`;
 
-  // 1. Список промокодов (ItemList из Offer)
+  // 1. List of promo codes (ItemList of Offer)
   const couponsSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -42,7 +42,7 @@ export default function StoreStructuredData({
         try {
           offerData.validThrough = new Date(coupon.expiresAt).toISOString();
         } catch {
-          // Игнорируем некорректную дату
+          // Ignore an invalid date
         }
       }
 
@@ -50,7 +50,7 @@ export default function StoreStructuredData({
     }),
   };
 
-  // 2. Организация / Бренд (Organization)
+  // 2. Organization / brand (Organization)
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",

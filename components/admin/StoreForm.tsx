@@ -51,8 +51,8 @@ export default function StoreForm({
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as HTMLElement;
 
-      // Не схлопываем поля, если клик пришёлся на кнопку отправки формы —
-      // пусть форма отправится с уже введённым значением сразу, за один клик
+      // Don't collapse the fields when the click lands on the submit button:
+      // let the form submit with the value already typed, in a single click
       if (target.closest('button[type="submit"]')) {
         return;
       }

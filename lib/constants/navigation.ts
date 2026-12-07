@@ -1,7 +1,7 @@
 export interface NavLink {
   href: string;
   label: string;
-  // Префикс детальных страниц раздела: на них пункт меню тоже подсвечивается
+  // Prefix of the section's detail pages: the menu item is highlighted on them too
   activePrefix?: string;
 }
 

@@ -36,7 +36,7 @@ export async function importAmazonCoupon(
   }
   const input = parsed.data;
 
-  // Защита от дублей: активный купон на этот ASIN уже есть?
+  // Duplicate guard: is there already a live coupon for this ASIN?
   const { data: existing, error: lookupError } = await supabase
     .from("coupons")
     .select("expires_at")
@@ -111,7 +111,7 @@ export async function importAmazonProductLink(
     };
   }
 
-  // Товар уже в каталоге? Тогда новую ссылку не создаём
+  // Product already in the catalog? Then don't create a new link
   const { data: existing, error: lookupError } = await supabase
     .from("shop_links")
     .select("id")

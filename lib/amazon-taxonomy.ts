@@ -17,7 +17,7 @@ interface SubcategoryRule {
   keywords: readonly string[];
 }
 
-// Порядок важен: правила проверяются сверху вниз, побеждает первое совпадение
+// Order matters: rules are checked top to bottom, the first match wins
 const SUBCATEGORY_RULES: readonly SubcategoryRule[] = [
   // Shoes
   {
@@ -168,7 +168,7 @@ const KIDS_PATTERN = /\b(girls?|boys?|kids?|toddlers?|baby|infants?|youth)\b/i;
 const WOMEN_PATTERN = /\b(women['’]?s?|ladies)\b/i;
 const MEN_PATTERN = /\bmen['’]?s?\b/i;
 const UNISEX_PATTERN = /\bunisex\b/i;
-// Если в названии явно обувь — правила одежды и аксессуаров не применяем
+// If the title is clearly about shoes, the clothing and accessory rules are skipped
 const FOOTWEAR_PATTERN =
   /\b(shoes?|sneakers?|boots?|booties|sandals?|heels|pumps|loafers?|flats|slippers?|cleats?|oxfords?)\b/i;
 
@@ -234,7 +234,7 @@ function suggestBrand(
     brandLabels.map((label) => [normalizeBrand(label), label]),
   );
 
-  // Сначала бренд из начала названия: самый длинный вариант побеждает
+  // First the brand at the start of the title: the longest match wins
   const words = productName.trim().split(/\s+/);
   for (
     let count = Math.min(MAX_BRAND_WORDS, words.length);
@@ -247,7 +247,7 @@ function suggestBrand(
     if (match) return match;
   }
 
-  // Потом бренд продавца из API — только если он упомянут в названии товара
+  // Then the seller's brand from the API, but only if the product title mentions it
   const seller = normalizeBrand(sellerBrand);
   if (seller && normalizeBrand(productName).includes(seller)) {
     return byNormalized.get(seller) ?? null;

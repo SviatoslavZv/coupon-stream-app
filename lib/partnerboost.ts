@@ -7,7 +7,7 @@ import {
   PARTNERBOOST_PORTAL_URL,
 } from "@/lib/constants/amazon";
 
-// ── Настройки ───────────────────────────────────────────
+// ── Settings ───────────────────────────────────────────
 
 const ConfigSchema = z.object({
   PARTNERBOOST_API_URL: z.url(),
@@ -29,7 +29,7 @@ function getConfig(): PartnerBoostConfig {
 
 const REQUEST_SOURCE = "cj";
 const COUNTRY_CODE = "US";
-// API не отдаёт больше 50 товаров за один запрос
+// The API returns at most 50 products per request
 export const MAX_PAGE_SIZE = 50;
 // PartnerBoost often takes 10–20 s for subcategory searches, so leave headroom
 const REQUEST_TIMEOUT_MS = 35_000;
@@ -42,11 +42,11 @@ function describeFetchError(error: unknown): string {
   return "Could not reach PartnerBoost (network error). Try again in a minute.";
 }
 
-// Флаги фильтров API: 1 — «да», 2 — «не важно»
+// API filter flags: 1 = "yes", 2 = "any"
 const FLAG_YES = 1;
 const FLAG_ANY = 2;
 
-// ── Формат ответов API ──────────────────────────────────
+// ── API response format ────────────────────────────────
 
 const ResponseSchema = z.object({
   code: z.number(),
@@ -90,7 +90,7 @@ const LinksDataSchema = z.array(
   }),
 );
 
-// ── Типы для остального приложения ──────────────────────
+// ── Types for the rest of the app ──────────────────────
 
 export interface AmazonProduct {
   productId: string;
@@ -129,7 +129,7 @@ export interface AmazonProductPage {
   skipped: number;
 }
 
-// ── Помощники ───────────────────────────────────────────
+// ── Helpers ────────────────────────────────────────────
 
 function textOrNull(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
@@ -177,7 +177,7 @@ function mapProduct(raw: RawProduct): AmazonProduct {
   };
 }
 
-// ── Запрос к API ────────────────────────────────────────
+// ── API request ────────────────────────────────────────
 
 async function callApi(
   path: string,
@@ -219,7 +219,7 @@ async function callApi(
   return parsed.data.data;
 }
 
-// ── Публичные функции ───────────────────────────────────
+// ── Public functions ───────────────────────────────────
 
 export async function searchAmazonProducts(
   search: AmazonProductSearch,

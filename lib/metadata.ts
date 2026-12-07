@@ -26,7 +26,7 @@ export function buildPageMetadata({
     openGraph: {
       title,
       description,
-      url: absoluteUrl, // Важно: здесь тоже должен быть абсолютный URL
+      url: absoluteUrl, // This must be an absolute URL too
       siteName: "CouponCreek",
       type: "website",
     },

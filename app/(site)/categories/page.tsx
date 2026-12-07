@@ -28,7 +28,7 @@ export default async function CategoriesPage() {
         Browse hand-picked promo codes and deals by product category.
       </p>
 
-      {/* Мобильная адаптивная сетка: 2 колонки на смартфонах, 3 на планшетах/десктопе */}
+      {/* Responsive grid: 2 columns on phones, 3 on tablets and desktop */}
       <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {categories.map((category) => (
           <div key={category.slug} className="animate-fade-in-up">

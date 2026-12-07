@@ -94,7 +94,7 @@ export default async function StorePage({
 
       <FaqStructuredData items={faqItems} />
 
-      {/* Шапка магазина */}
+      {/* Store header */}
       <div className="mb-6 sm:mb-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 sm:gap-4">
           <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-white border border-line/60 p-2 shadow-xs">
@@ -126,7 +126,7 @@ export default async function StorePage({
         />
       </div>
 
-      {/* Баннер магазина — только на десктопе, опционально */}
+      {/* Store banner: desktop only, optional */}
       {store.bannerUrl && store.bannerLink && (
         <a
           href={store.bannerLink}
@@ -143,9 +143,9 @@ export default async function StorePage({
         </a>
       )}
 
-      {/* Список купонов */}
+      {/* Coupon list */}
       <div className="flex flex-col gap-8">
-        {/* 1. СЕКЦИЯ: Активные купоны */}
+        {/* 1. Active coupons */}
         <section className="flex flex-col gap-4">
           {activeCoupons.length > 0 ? (
             activeCoupons.map((coupon) => (
@@ -163,7 +163,7 @@ export default async function StorePage({
           )}
         </section>
 
-        {/* 2. СЕКЦИЯ: Архив просроченных купонов (SEO & Trust) */}
+        {/* 2. Expired coupons archive (SEO and trust) */}
         {expiredCoupons.length > 0 && (
           <section className="mt-4 flex flex-col gap-4 border-t border-line/60 pt-6">
             <div>
@@ -185,7 +185,7 @@ export default async function StorePage({
         )}
       </div>
 
-      {/* FAQ Секция */}
+      {/* FAQ section */}
       <div className="mt-10 sm:mt-12">
         <FaqSection
           title={`Frequently Asked Questions about ${store.name} Promo Codes`}

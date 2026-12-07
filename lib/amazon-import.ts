@@ -19,7 +19,7 @@ export interface AmazonModel {
   variantAsins: string[];
 }
 
-// Лучший вариант модели: больше купон → в наличии → больше отзывов
+// Best variant of a model: bigger coupon → in stock → more reviews
 function isBetterVariant(
   candidate: AmazonProduct,
   current: AmazonProduct,
@@ -205,7 +205,7 @@ export function buildImportHref(
   return `${AMAZON_IMPORT_PATH}?${params.toString()}`;
 }
 
-// Слова о поле убираем из заголовка: пол уже указан в фильтрах купона
+// Gender words are removed from the title: the coupon's filters already state the gender
 const GENDER_WORDS =
   /(?:\bfor\s+)?\b(?:women['’]?s?|men['’]?s?|ladies|unisex|girls['’]?|boys['’]?|kids['’]?|toddlers?)(?=\s|$)/gi;
 
@@ -213,7 +213,7 @@ export function shortProductName(
   name: string,
   brandNames: readonly string[],
 ): string {
-  // Всё после первой запятой, скобки или черты — обычно размер, цвет или перечень свойств
+  // Everything after the first comma, bracket or dash is usually size, color or a feature list
   let text = name.split(/[,|(]/)[0] ?? name;
 
   for (const brand of brandNames) {
