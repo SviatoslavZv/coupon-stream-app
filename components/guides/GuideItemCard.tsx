@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { GuideItem } from "@/types";
 import { formatShortDate } from "@/lib/utils";
 import GuideItemImage from "@/components/guides/GuideItemImage";
+import ShopLinkButton from "@/components/guides/ShopLinkButton";
 
 const ACTION_LABEL = {
   product: "View product",
@@ -65,14 +66,13 @@ export default function GuideItemCard({
 
         <div className="mt-1">
           {item.source === "shop_link" ? (
-            <a
-              href={item.link.url}
-              target="_blank"
-              rel="noopener noreferrer sponsored nofollow"
-              className="inline-flex items-center justify-center rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon"
-            >
-              {ACTION_LABEL[item.link.kind]} at {storeName}
-            </a>
+            <ShopLinkButton
+              url={item.link.url}
+              label={`${ACTION_LABEL[item.link.kind]} at ${storeName}`}
+              linkId={item.link.id}
+              storeName={storeName}
+              productTitle={title}
+            />
           ) : (
             <Link
               href={`/store/${item.coupon.store.slug}#coupon-${item.coupon.id}`}

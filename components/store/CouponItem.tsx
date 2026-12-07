@@ -5,6 +5,7 @@ import type { Coupon } from "@/types";
 import ShareButton from "@/components/ui/ShareButton";
 import { formatShortDate, isCouponExpired } from "@/lib/utils";
 import { hasImageFailed } from "@/lib/image";
+import { openInNewTab } from "@/lib/open-in-new-tab";
 
 // Verification label and status shown on the coupon
 interface StatusLabel {
@@ -90,11 +91,18 @@ export default function CouponItem({
     }
 
     setIsRevealed(true);
+    openInNewTab(affiliateUrl);
+  };
 
-    const newTab = window.open(affiliateUrl, "_blank");
-    if (newTab) {
-      newTab.opener = null;
-    }
+  const handleGetDeal = () => {
+    sendGAEvent("event", "coupon_click", {
+      event_category: "Coupon",
+      event_label: coupon.title,
+      store_slug: storeSlug,
+      coupon_id: coupon.id,
+      coupon_type: "deal",
+    });
+    openInNewTab(affiliateUrl);
   };
 
   const handleCopyAgain = () => {
@@ -248,27 +256,17 @@ export default function CouponItem({
               </button>
             )
           ) : (
-            <a
-              href={affiliateUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                sendGAEvent("event", "coupon_click", {
-                  event_category: "Coupon",
-                  event_label: coupon.title,
-                  store_slug: storeSlug,
-                  coupon_id: coupon.id,
-                  coupon_type: "deal",
-                });
-              }}
-              className={`inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white transition active:scale-95 whitespace-nowrap sm:w-auto sm:min-w-30 sm:py-2.5 ${
+            <button
+              type="button"
+              onClick={handleGetDeal}
+              className={`inline-flex w-full cursor-pointer items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-white transition active:scale-95 whitespace-nowrap sm:w-auto sm:min-w-30 sm:py-2.5 ${
                 isExpired
                   ? "bg-ink/10 text-ink/70 hover:bg-ink/15"
                   : "bg-coupon-dark hover:bg-coupon"
               }`}
             >
               {isExpired ? "Expired Deal" : "Get Deal"}
-            </a>
+            </button>
           )}
         </div>
       </div>
