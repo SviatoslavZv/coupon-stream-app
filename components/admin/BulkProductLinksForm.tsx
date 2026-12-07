@@ -8,9 +8,7 @@ import {
   type ProductLinkPreview,
 } from "@/lib/actions/guide-items";
 import { MAX_PRODUCT_URLS } from "@/lib/product-urls";
-
-const INPUT_CLASS =
-  "w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
+import { FIELD_CLASS } from "@/components/admin/form-styles";
 
 /** A read product the admin is checking before it goes into the guide */
 interface DraftProduct {
@@ -118,7 +116,7 @@ export default function BulkProductLinksForm({
           onChange={(e) => setText(e.target.value)}
           placeholder={`Product pages from our stores, one per line (up to ${MAX_PRODUCT_URLS})`}
           aria-label="Product links"
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
         <button
           type="button"
@@ -178,7 +176,7 @@ export default function BulkProductLinksForm({
                     required
                     placeholder="Product title"
                     aria-label="Title"
-                    className={INPUT_CLASS}
+                    className={FIELD_CLASS}
                   />
                   <input
                     value={draft.imageUrl ?? ""}
@@ -187,7 +185,7 @@ export default function BulkProductLinksForm({
                     }
                     placeholder="https://… photo (optional)"
                     aria-label="Image URL"
-                    className={INPUT_CLASS}
+                    className={FIELD_CLASS}
                   />
                   <textarea
                     rows={2}
@@ -196,7 +194,7 @@ export default function BulkProductLinksForm({
                     required
                     placeholder="Why this product is worth a look, in one or two sentences."
                     aria-label="Comment"
-                    className={INPUT_CLASS}
+                    className={FIELD_CLASS}
                   />
                 </div>
                 <button

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { quickAdd } from "@/lib/actions/quick-add";
+import { FIELD_CLASS } from "@/components/admin/form-styles";
 
 /** "Paste anything" box: an Amazon link or ASIN, or a product page of one of our stores. */
 export default function QuickAddForm() {
@@ -30,7 +31,7 @@ export default function QuickAddForm() {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder="Paste a product link from Amazon or any of our stores, or an ASIN"
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
         <button
           type="submit"

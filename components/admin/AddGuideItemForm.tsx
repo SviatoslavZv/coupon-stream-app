@@ -9,6 +9,7 @@ import {
 } from "@/lib/constants/guides";
 import { matchesAllWords } from "@/lib/utils";
 import type { FormState } from "@/types";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/admin/form-styles";
 
 /** One catalog entry that can go into the guide: a shop link or a coupon. */
 export interface GuideItemOption {
@@ -23,9 +24,6 @@ export interface GuideItemOption {
 
 type SourceFilter = GuideItemSource | "all";
 
-const INPUT_CLASS =
-  "w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
-const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
 const CHIP_CLASS =
   "rounded-full border px-3 py-1 text-xs font-semibold transition";
 
@@ -125,7 +123,7 @@ export default function AddGuideItemForm({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Store, product or discount, e.g. zulily sneaker"
             autoComplete="off"
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           />
 
           <div className="flex flex-wrap gap-2">
@@ -182,7 +180,7 @@ export default function AddGuideItemForm({
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="Who it suits and how it differs from the other picks"
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
       </div>
 

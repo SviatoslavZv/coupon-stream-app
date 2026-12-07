@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
+import { FIELD_CLASS, LABEL_CLASS } from "@/components/admin/form-styles";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -39,10 +40,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label
-          htmlFor="email"
-          className="mb-1 block text-sm font-medium text-ink"
-        >
+        <label htmlFor="email" className={LABEL_CLASS}>
           Email
         </label>
         <input
@@ -51,15 +49,12 @@ export default function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div>
-        <label
-          htmlFor="password"
-          className="mb-1 block text-sm font-medium text-ink"
-        >
+        <label htmlFor="password" className={LABEL_CLASS}>
           Password
         </label>
         <input
@@ -68,7 +63,7 @@ export default function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 

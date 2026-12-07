@@ -11,6 +11,11 @@ import { fetchStoreProductDetails } from "@/lib/actions/store-products";
 import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
 import type { StoreOption } from "@/lib/stores";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
 interface GuideOption {
   id: string;
@@ -18,9 +23,6 @@ interface GuideOption {
   isPublished: boolean;
 }
 
-const FIELD_CLASS =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
-const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
 const HINT_CLASS = "mt-1 text-xs text-ink/50";
 
 const EMPTY_VALUES = {
@@ -129,11 +131,7 @@ export default function StoreProductForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      {state?.error && (
-        <div className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {state.error}
-        </div>
-      )}
+      {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
 
       <div>
         <label htmlFor="storeId" className={LABEL_CLASS}>

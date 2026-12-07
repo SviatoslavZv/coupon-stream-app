@@ -5,7 +5,7 @@ import type { AdminGuideRow } from "@/lib/guides";
 import type { AdminShopLink } from "@/lib/shop-links";
 import type { Store } from "@/types";
 import { EXPIRING_SOON_DAYS } from "@/lib/constants/admin";
-import { isCouponExpired } from "@/lib/utils";
+import { isCouponExpired, isoDateInDays } from "@/lib/utils";
 
 export interface DashboardCounts {
   stores: number;
@@ -24,13 +24,6 @@ export interface DashboardSummary {
   draftGuides: AdminGuideRow[];
 }
 
-/** YYYY-MM-DD of the day `days` after `now`, in UTC: the same format as expires_at. */
-function isoDayAfter(now: Date, days: number): string {
-  const day = new Date(now);
-  day.setUTCDate(day.getUTCDate() + days);
-  return day.toISOString().slice(0, 10);
-}
-
 /** Everything the dashboard shows, computed from the admin lists. Pure function. */
 export function buildDashboardSummary(
   data: {
@@ -44,7 +37,7 @@ export function buildDashboardSummary(
   const activeCoupons = data.coupons.filter(
     (coupon) => !isCouponExpired(coupon.expiresAt),
   );
-  const lastSoonDay = isoDayAfter(now, EXPIRING_SOON_DAYS);
+  const lastSoonDay = isoDateInDays(EXPIRING_SOON_DAYS, now);
   const draftGuides = data.guides.filter((guide) => !guide.isPublished);
 
   return {

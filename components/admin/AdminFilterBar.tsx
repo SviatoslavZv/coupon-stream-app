@@ -1,9 +1,8 @@
 import Form from "next/form";
 import Link from "next/link";
 import type { StoreOption } from "@/lib/stores";
+import { FIELD_CLASS } from "@/components/admin/form-styles";
 
-const FIELD_CLASS =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
 const LABEL_CLASS = "mb-1 block text-xs font-medium text-ink/60";
 
 export interface FilterSelect {

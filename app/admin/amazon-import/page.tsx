@@ -33,10 +33,12 @@ import {
   AMAZON_IMPORT_SORT_LABELS,
   AMAZON_SUBCATEGORY_HINTS,
 } from "@/lib/constants/amazon";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
-const FIELD_CLASS =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
-const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
 const SUBCATEGORY_LIST_ID = "subcategory-hints";
 
 const HIDDEN_REASON_LABELS: Record<HiddenReason, string> = {
@@ -376,7 +378,7 @@ export default async function AmazonImportPage(
       )}
 
       {result && !result.ok && (
-        <p className="mt-6 rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
+        <p className={`mt-6 ${FORM_ERROR_CLASS}`}>
           Could not load products: {result.message}
         </p>
       )}

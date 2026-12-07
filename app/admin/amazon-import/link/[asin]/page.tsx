@@ -10,6 +10,7 @@ import { importAmazonProductLink } from "@/lib/actions/amazon-import";
 import { ASIN_PATTERN, amazonProductUrl } from "@/lib/constants/amazon";
 import { getBrands } from "@/lib/brands";
 import AmazonLinkForm from "@/components/admin/AmazonLinkForm";
+import { FORM_ERROR_CLASS } from "@/components/admin/form-styles";
 
 type Preparation =
   | { ok: true; product: AmazonProduct; title: string; brand: string | null }
@@ -169,9 +170,7 @@ export default async function ImportAmazonLinkPage(
           }}
         />
       ) : (
-        <p className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {preparation.message}
-        </p>
+        <p className={FORM_ERROR_CLASS}>{preparation.message}</p>
       )}
     </div>
   );

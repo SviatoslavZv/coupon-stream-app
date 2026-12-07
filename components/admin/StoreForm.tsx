@@ -3,6 +3,11 @@
 import { useActionState, useState, useRef, useEffect } from "react";
 import type { FormState } from "@/types";
 import { slugify, extractDomain, faviconUrl } from "@/lib/utils";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
 interface StoreFormValues {
   id?: string;
@@ -95,17 +100,10 @@ export default function StoreForm({
         <input type="hidden" name="id" value={initialValues.id} />
       )}
 
-      {state?.error && (
-        <div className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {state.error}
-        </div>
-      )}
+      {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
 
       <div>
-        <label
-          htmlFor="name"
-          className="mb-1 block text-sm font-medium text-ink"
-        >
+        <label htmlFor="name" className={LABEL_CLASS}>
           Name
         </label>
         <input
@@ -116,17 +114,14 @@ export default function StoreForm({
           placeholder="Nike"
           value={name}
           onChange={(e) => handleNameChange(e.target.value)}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 
       <div ref={slugFieldRef}>
         {showSlugField ? (
           <div>
-            <label
-              htmlFor="slug"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="slug" className={LABEL_CLASS}>
               URL Slug
             </label>
             <input
@@ -139,7 +134,7 @@ export default function StoreForm({
                 setSlug(e.target.value);
                 setIsSlugTouched(true);
               }}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
         ) : (
@@ -157,10 +152,7 @@ export default function StoreForm({
       </div>
 
       <div>
-        <label
-          htmlFor="websiteUrl"
-          className="mb-1 block text-sm font-medium text-ink"
-        >
+        <label htmlFor="websiteUrl" className={LABEL_CLASS}>
           Website URL
         </label>
         <input
@@ -170,7 +162,7 @@ export default function StoreForm({
           placeholder="https://www.nike.com"
           value={websiteUrl ?? ""}
           onChange={(e) => handleWebsiteUrlChange(e.target.value)}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 
@@ -209,7 +201,7 @@ export default function StoreForm({
                   setLogoUrl(e.target.value);
                   setIsLogoTouched(true);
                 }}
-                className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+                className={`mt-2 ${FIELD_CLASS}`}
               />
               <button
                 type="button"
@@ -242,10 +234,7 @@ export default function StoreForm({
       </div>
 
       <div>
-        <label
-          htmlFor="affiliateLink"
-          className="mb-1 block text-sm font-medium text-ink"
-        >
+        <label htmlFor="affiliateLink" className={LABEL_CLASS}>
           Affiliate Link (leave empty until approved)
         </label>
         <input
@@ -254,7 +243,7 @@ export default function StoreForm({
           type="text"
           placeholder="https://www.awin1.com/..."
           defaultValue={initialValues?.affiliateLink ?? ""}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 
@@ -265,10 +254,7 @@ export default function StoreForm({
 
         <div className="flex flex-col gap-4">
           <div>
-            <label
-              htmlFor="bannerUrl"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="bannerUrl" className={LABEL_CLASS}>
               Banner Image URL
             </label>
             <input
@@ -277,15 +263,12 @@ export default function StoreForm({
               type="text"
               placeholder="https://www.awltovhc.com/image-..."
               defaultValue={initialValues?.bannerUrl ?? ""}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
 
           <div>
-            <label
-              htmlFor="bannerLink"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="bannerLink" className={LABEL_CLASS}>
               Banner Click-Through Link
             </label>
             <input
@@ -294,7 +277,7 @@ export default function StoreForm({
               type="text"
               placeholder="https://www.tkqlhce.com/click-..."
               defaultValue={initialValues?.bannerLink ?? ""}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
         </div>

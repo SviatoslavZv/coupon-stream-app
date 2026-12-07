@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { parseNetworkOffer, type ParsedOffer } from "@/lib/network-offer";
+import { LABEL_CLASS } from "@/components/admin/form-styles";
 
 const NETWORK_NAMES: Record<NonNullable<ParsedOffer["network"]>, string> = {
   rakuten: "Rakuten",
@@ -30,10 +31,7 @@ export default function NetworkOfferPaste({
 
   return (
     <div className="mb-6 rounded-xl border border-line bg-paper p-4">
-      <label
-        htmlFor="networkOffer"
-        className="mb-1 block text-sm font-medium text-ink"
-      >
+      <label htmlFor="networkOffer" className={LABEL_CLASS}>
         Paste from Rakuten or CJ (optional)
       </label>
       <p className="mb-2 text-xs text-ink/50">

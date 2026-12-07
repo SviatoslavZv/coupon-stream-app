@@ -12,10 +12,11 @@ import BrandSelect from "@/components/admin/BrandSelect";
 import { extractNetworkLinkId } from "@/lib/network-links";
 import type { AdminShopLink } from "@/lib/shop-links";
 import type { StoreOption } from "@/lib/stores";
-
-const INPUT_CLASS =
-  "w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
-const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
 export default function ShopLinkForm({
   action,
@@ -73,11 +74,7 @@ export default function ShopLinkForm({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
 
-      {state?.error && (
-        <div className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {state.error}
-        </div>
-      )}
+      {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
 
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -89,7 +86,7 @@ export default function ShopLinkForm({
             name="storeId"
             required
             defaultValue={initialValues?.storeId ?? ""}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           >
             <option value="" disabled>
               Choose a store…
@@ -112,7 +109,7 @@ export default function ShopLinkForm({
             required
             value={kind}
             onChange={(e) => setKind(e.target.value as ShopLinkKind)}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           >
             {SHOP_LINK_KINDS.map((option) => (
               <option key={option} value={option}>
@@ -134,7 +131,7 @@ export default function ShopLinkForm({
           required
           placeholder="Women's Boots Sale"
           defaultValue={initialValues?.title}
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
       </div>
 
@@ -150,7 +147,7 @@ export default function ShopLinkForm({
           placeholder="https://click.linksynergy.com/deeplink?…"
           defaultValue={initialValues?.url}
           onChange={(e) => handleUrlChange(e.target.value)}
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
         {detectedLinkId && (
           <p className="mt-1 text-xs text-green-700">
@@ -170,7 +167,7 @@ export default function ShopLinkForm({
             brands={brands}
             defaultValue={initialValues?.brand ?? ""}
             emptyLabel="No brand"
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           />
         </div>
 
@@ -186,7 +183,7 @@ export default function ShopLinkForm({
               maxLength={10}
               placeholder="B0CXXXXXXX"
               defaultValue={initialValues?.asin ?? ""}
-              className={INPUT_CLASS}
+              className={FIELD_CLASS}
             />
           </div>
         )}
@@ -211,7 +208,7 @@ export default function ShopLinkForm({
               type="url"
               placeholder="https://…"
               defaultValue={initialValues?.imageUrl ?? ""}
-              className={INPUT_CLASS}
+              className={FIELD_CLASS}
             />
           </div>
 
@@ -226,7 +223,7 @@ export default function ShopLinkForm({
                 type="text"
                 value={networkLinkId}
                 onChange={(e) => setNetworkLinkId(e.target.value)}
-                className={INPUT_CLASS}
+                className={FIELD_CLASS}
               />
             </div>
 
@@ -242,7 +239,7 @@ export default function ShopLinkForm({
                 max={100}
                 step={0.01}
                 defaultValue={initialValues?.commissionRate ?? ""}
-                className={INPUT_CLASS}
+                className={FIELD_CLASS}
               />
             </div>
           </div>

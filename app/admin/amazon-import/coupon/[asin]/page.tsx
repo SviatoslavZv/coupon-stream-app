@@ -22,6 +22,7 @@ import {
 } from "@/lib/constants/amazon";
 import { getBrands } from "@/lib/brands";
 import CouponForm from "@/components/admin/CouponForm";
+import { FORM_ERROR_CLASS } from "@/components/admin/form-styles";
 
 type Preparation =
   | { ok: true; product: AmazonProduct; draft: AmazonCouponDraft }
@@ -189,9 +190,7 @@ export default async function ImportAmazonCouponPage(
           />
         </>
       ) : (
-        <p className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {preparation.message}
-        </p>
+        <p className={FORM_ERROR_CLASS}>{preparation.message}</p>
       )}
     </div>
   );

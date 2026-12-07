@@ -10,6 +10,7 @@ import {
 import { GUIDE_ITEM_SOURCE_LABELS } from "@/lib/constants/guides";
 import type { AdminDetailTone, AdminGuideItem } from "@/lib/guides";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import { FIELD_CLASS } from "@/components/admin/form-styles";
 
 const DETAIL_TONE_CLASS: Record<AdminDetailTone, string> = {
   success: "text-green-700",
@@ -139,7 +140,7 @@ export default function GuideItemRow({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           aria-label="Comment"
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+          className={FIELD_CLASS}
         />
         <div className="flex items-center gap-3">
           <button

@@ -10,10 +10,11 @@ import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
 import type { GuideFormValues } from "@/lib/guides";
 import { countWords, slugify } from "@/lib/utils";
-
-const INPUT_CLASS =
-  "w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none";
-const LABEL_CLASS = "mb-1 block text-sm font-medium text-ink";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
 export default function GuideForm({
   action,
@@ -54,11 +55,7 @@ export default function GuideForm({
         <input type="hidden" name="id" value={initialValues.id} />
       )}
 
-      {state?.error && (
-        <div className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {state.error}
-        </div>
-      )}
+      {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
 
       <div>
         <label htmlFor="title" className={LABEL_CLASS}>
@@ -72,7 +69,7 @@ export default function GuideForm({
           placeholder="Men's Winter Boots Under $80"
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
       </div>
 
@@ -91,7 +88,7 @@ export default function GuideForm({
               setSlug(e.target.value);
               setIsSlugTouched(true);
             }}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           />
         </div>
         {initialValues?.isPublished && slug !== initialValues.slug && (
@@ -113,7 +110,7 @@ export default function GuideForm({
           placeholder="Who this guide is for, how the picks were chosen, what to look for…"
           value={intro}
           onChange={(e) => setIntro(e.target.value)}
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
         <p
           className={`mt-1 text-xs ${isIntroInRange ? "text-green-700" : "text-ink/50"}`}
@@ -134,7 +131,7 @@ export default function GuideForm({
           placeholder="Leave empty to use the start of the intro"
           value={metaDescription}
           onChange={(e) => setMetaDescription(e.target.value)}
-          className={INPUT_CLASS}
+          className={FIELD_CLASS}
         />
         <p
           className={`mt-1 text-xs ${isMetaTooLong ? "text-coupon" : "text-ink/50"}`}
@@ -152,7 +149,7 @@ export default function GuideForm({
             id="category"
             name="category"
             defaultValue={initialValues?.category ?? ""}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           >
             <option value="">None</option>
             {CATEGORIES.map((category) => (
@@ -171,7 +168,7 @@ export default function GuideForm({
             id="gender"
             name="gender"
             defaultValue={initialValues?.gender ?? ""}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           >
             <option value="">None</option>
             {GENDERS.map((gender) => (
@@ -190,7 +187,7 @@ export default function GuideForm({
             id="eventSlug"
             name="eventSlug"
             defaultValue={initialValues?.eventSlug ?? ""}
-            className={INPUT_CLASS}
+            className={FIELD_CLASS}
           >
             <option value="">None</option>
             {SALES_CALENDAR.map((event) => (

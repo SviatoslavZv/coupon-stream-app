@@ -18,6 +18,11 @@ import {
   buildCouponText,
   type CouponTemplate,
 } from "@/lib/coupon-templates";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_ERROR_CLASS,
+} from "@/components/admin/form-styles";
 
 interface StoreOption {
   id: string;
@@ -116,18 +121,11 @@ export default function CouponForm({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
 
-      {state?.error && (
-        <div className="rounded-lg border border-coupon bg-coupon/5 px-3 py-2 text-sm text-coupon">
-          {state.error}
-        </div>
-      )}
+      {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label
-            htmlFor="storeId"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="storeId" className={LABEL_CLASS}>
             Store
           </label>
           <select
@@ -136,7 +134,7 @@ export default function CouponForm({
             required
             value={storeId}
             onChange={(event) => setStoreId(event.target.value)}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           >
             {storeOptions.map((store) => (
               <option key={store.id} value={store.id}>
@@ -147,10 +145,7 @@ export default function CouponForm({
         </div>
 
         <div>
-          <label
-            htmlFor="type"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="type" className={LABEL_CLASS}>
             Type
           </label>
           <select
@@ -158,7 +153,7 @@ export default function CouponForm({
             name="type"
             required
             defaultValue={initialValues?.type ?? "code"}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           >
             <option value="code">Code</option>
             <option value="sale">Sale</option>
@@ -178,10 +173,7 @@ export default function CouponForm({
         )}
 
         <div>
-          <label
-            htmlFor="discountLabel"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="discountLabel" className={LABEL_CLASS}>
             Discount Label
           </label>
           <input
@@ -194,7 +186,7 @@ export default function CouponForm({
             autoComplete="off"
             value={discountLabel}
             onChange={(e) => setDiscountLabel(e.target.value)}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
           <datalist id="discount-label-options">
             {DISCOUNT_LABEL_PRESETS.map((preset) => (
@@ -204,10 +196,7 @@ export default function CouponForm({
         </div>
 
         <div>
-          <label
-            htmlFor="code"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="code" className={LABEL_CLASS}>
             Code (optional)
           </label>
           <input
@@ -217,14 +206,11 @@ export default function CouponForm({
             placeholder="NIKE20"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
         <div className="col-span-2">
-          <label
-            htmlFor="title"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="title" className={LABEL_CLASS}>
             Title
           </label>
           <input
@@ -236,7 +222,7 @@ export default function CouponForm({
             autoComplete="off"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
           <div className="mt-1 flex flex-wrap items-center gap-1">
             <span className="text-xs text-ink/50">Templates:</span>
@@ -257,10 +243,7 @@ export default function CouponForm({
         </div>
 
         <div className="col-span-2">
-          <label
-            htmlFor="description"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="description" className={LABEL_CLASS}>
             Description
           </label>
           <textarea
@@ -270,15 +253,12 @@ export default function CouponForm({
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
         <div>
-          <label
-            htmlFor="expiresAt"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="expiresAt" className={LABEL_CLASS}>
             Expires At
           </label>
           <input
@@ -287,15 +267,12 @@ export default function CouponForm({
             type="date"
             required
             defaultValue={initialValues?.expiresAt}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
         <div className="col-span-2">
-          <label
-            htmlFor="affiliateLink"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="affiliateLink" className={LABEL_CLASS}>
             Affiliate Link (optional — overrides store`s default link)
           </label>
           <input
@@ -304,15 +281,12 @@ export default function CouponForm({
             type="text"
             placeholder="https://www.example.com/click-..."
             defaultValue={initialValues?.affiliateLink ?? ""}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
 
         <div className="col-span-2">
-          <label
-            htmlFor="imageUrl"
-            className="mb-1 block text-sm font-medium text-ink"
-          >
+          <label htmlFor="imageUrl" className={LABEL_CLASS}>
             Image URL (optional — product photo for guides and the store page)
           </label>
           <input
@@ -322,7 +296,7 @@ export default function CouponForm({
             placeholder="https://cdn.shopify.com/…"
             value={imageUrl}
             onChange={(event) => setImageUrl(event.target.value)}
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+            className={FIELD_CLASS}
           />
           {showImagePreview && (
             // eslint-disable-next-line @next/next/no-img-element -- any store's picture, outside next/image domains
@@ -342,10 +316,7 @@ export default function CouponForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label
-              htmlFor="category"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="category" className={LABEL_CLASS}>
               Category
             </label>
             <select
@@ -353,7 +324,7 @@ export default function CouponForm({
               name="category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">None</option>
               {CATEGORIES.map((cat) => (
@@ -365,10 +336,7 @@ export default function CouponForm({
           </div>
 
           <div>
-            <label
-              htmlFor="subcategory"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="subcategory" className={LABEL_CLASS}>
               Subcategory
             </label>
             <select
@@ -376,7 +344,7 @@ export default function CouponForm({
               name="subcategory"
               defaultValue={initialValues?.subcategory ?? ""}
               disabled={subcategories.length === 0}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none disabled:bg-paper disabled:text-ink/30"
+              className={`${FIELD_CLASS} disabled:bg-paper disabled:text-ink/30`}
             >
               <option value="">None</option>
               {subcategories.map((sub) => (
@@ -388,17 +356,14 @@ export default function CouponForm({
           </div>
 
           <div>
-            <label
-              htmlFor="gender"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="gender" className={LABEL_CLASS}>
               Gender
             </label>
             <select
               id="gender"
               name="gender"
               defaultValue={initialValues?.gender ?? ""}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">None</option>
               {GENDERS.map((g) => (
@@ -410,17 +375,14 @@ export default function CouponForm({
           </div>
 
           <div>
-            <label
-              htmlFor="brand"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
+            <label htmlFor="brand" className={LABEL_CLASS}>
               Brand
             </label>
             <BrandSelect
               brands={brands}
               value={brand}
               onChange={setBrand}
-              className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-coupon focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
         </div>
