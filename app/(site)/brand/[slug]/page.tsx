@@ -6,13 +6,17 @@ import { getCouponsByBrand, extractCategoryOptions } from "@/lib/coupons";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BrandStructuredData from "@/components/seo/BrandStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
+import FilterButton from "@/components/ui/FilterButton";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const query = await searchParams;
   const brand = await getBrandBySlug(slug);
 
   if (!brand) {
@@ -35,6 +39,8 @@ export async function generateMetadata({
     title: `${brand.label} Coupons & Deals ${shortMonthYear}`,
     description: `${allCoupons.length} active ${brand.label} deals across top department stores for ${monthYear}. Compare ${brand.label} offers in one place on CouponCreek.`,
     path: `/brand/${brand.slug}`,
+    // Filtered versions repeat the main page: keep only the main one in search
+    noindex: Object.keys(query).length > 0,
   });
 }
 
@@ -125,17 +131,13 @@ export default async function BrandPage({
             Category
           </span>
           {categoryOptions.map(({ value, count }) => (
-            <Link
+            <FilterButton
               key={value}
               href={buildFilterUrl(slug, category, value)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                category === value
-                  ? "border-coupon-dark bg-coupon-dark text-white"
-                  : "border-line text-ink/70 hover:border-ink"
-              }`}
+              active={category === value}
             >
               {value} ({count})
-            </Link>
+            </FilterButton>
           ))}
         </div>
       )}

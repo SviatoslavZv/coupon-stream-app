@@ -7,10 +7,13 @@ export function buildPageMetadata({
   title,
   description,
   path,
+  noindex = false,
 }: {
   title: string;
   description: string;
   path: string;
+  /** Ask search engines not to index this version of the page; they still follow its links. */
+  noindex?: boolean;
 }): Metadata {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const absoluteUrl = `${SITE_URL}${cleanPath}`;
@@ -22,6 +25,8 @@ export function buildPageMetadata({
     alternates: {
       canonical: absoluteUrl,
     },
+
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
 
     openGraph: {
       title,

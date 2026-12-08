@@ -59,16 +59,21 @@ export function withQuery(
   return query ? `${path}?${query}` : path;
 }
 
-/** Short confirmations shown after a save. The key travels in the address: ?notice=saved */
+/**
+ * Short messages shown after an action. The key travels in the address: ?notice=saved
+ * Confirmations disappear by themselves; errors (sticky) stay until closed, so they can't be missed.
+ */
 export const ADMIN_NOTICES = {
-  saved: "Saved ✓",
-  created: "Created ✓",
-  added: "Added ✓",
-  deleted: "Deleted ✓",
-  indexnowSent: "Pages sent to search engines ✓",
-  indexnowFailed:
-    "IndexNow did not accept the pages. Check INDEXNOW_KEY in Vercel.",
-} as const;
+  saved: { text: "Saved ✓", sticky: false },
+  created: { text: "Created ✓", sticky: false },
+  added: { text: "Added ✓", sticky: false },
+  deleted: { text: "Deleted ✓", sticky: false },
+  indexnowSent: { text: "Pages sent to search engines ✓", sticky: false },
+  indexnowFailed: {
+    text: "IndexNow did not accept the pages. Check INDEXNOW_KEY in Vercel.",
+    sticky: true,
+  },
+} as const satisfies Record<string, { text: string; sticky: boolean }>;
 
 export type AdminNotice = keyof typeof ADMIN_NOTICES;
 

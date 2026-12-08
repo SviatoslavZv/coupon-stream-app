@@ -6,13 +6,17 @@ import { getCouponsByCategory, extractFilterOptions } from "@/lib/coupons";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CategoryStructuredData from "@/components/seo/CategoryStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
+import FilterButton from "@/components/ui/FilterButton";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const query = await searchParams;
   const lowerSlug = slug.toLowerCase();
   const category = CATEGORIES.find((c) => c.slug === lowerSlug);
 
@@ -30,6 +34,8 @@ export async function generateMetadata({
     title: `${category.label} Deals & Promo Codes — ${monthYear}`,
     description: `${allCoupons.length} active ${category.label.toLowerCase()} deals and coupons across top department stores for ${monthYear}. Compare offers on CouponCreek.`,
     path: `/category/${lowerSlug}`,
+    // Filtered versions repeat the main page: keep only the main one in search
+    noindex: Object.keys(query).length > 0,
   });
 }
 
@@ -132,17 +138,13 @@ export default async function CategoryPage({
               Subcategory
             </span>
             {filterOptions.subcategories.map(({ value, count }) => (
-              <Link
+              <FilterButton
                 key={value}
                 href={buildFilterUrl(slug, filters, "subcategory", value)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  filters.subcategory === value
-                    ? "border-coupon-dark bg-coupon-dark text-white"
-                    : "border-line text-ink/70 hover:border-ink"
-                }`}
+                active={filters.subcategory === value}
               >
                 {value} ({count})
-              </Link>
+              </FilterButton>
             ))}
           </div>
         )}
@@ -153,17 +155,13 @@ export default async function CategoryPage({
               Gender
             </span>
             {filterOptions.genders.map(({ value, count }) => (
-              <Link
+              <FilterButton
                 key={value}
                 href={buildFilterUrl(slug, filters, "gender", value)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  filters.gender === value
-                    ? "border-coupon-dark bg-coupon-dark text-white"
-                    : "border-line text-ink/70 hover:border-ink"
-                }`}
+                active={filters.gender === value}
               >
                 {value} ({count})
-              </Link>
+              </FilterButton>
             ))}
           </div>
         )}
@@ -174,17 +172,13 @@ export default async function CategoryPage({
               Brand
             </span>
             {filterOptions.brands.map(({ value, count }) => (
-              <Link
+              <FilterButton
                 key={value}
                 href={buildFilterUrl(slug, filters, "brand", value)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  filters.brand === value
-                    ? "border-coupon-dark bg-coupon-dark text-white"
-                    : "border-line text-ink/70 hover:border-ink"
-                }`}
+                active={filters.brand === value}
               >
                 {value} ({count})
-              </Link>
+              </FilterButton>
             ))}
           </div>
         )}
