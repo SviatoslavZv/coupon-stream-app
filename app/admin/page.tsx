@@ -16,6 +16,7 @@ import AttentionList, {
 } from "@/components/admin/AttentionList";
 import QuickAddForm from "@/components/admin/QuickAddForm";
 import BookmarkletCard from "@/components/admin/BookmarkletCard";
+import IndexNowCard from "@/components/admin/IndexNowCard";
 
 const QUICK_ACTIONS = [
   { label: "Amazon Import", href: ADMIN_ROUTES.amazonImport },
@@ -94,6 +95,7 @@ export default async function AdminDashboard() {
       <div className="mb-8 flex flex-col gap-3">
         <QuickAddForm />
         <BookmarkletCard />
+        <IndexNowCard />
       </div>
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

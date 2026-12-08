@@ -65,6 +65,9 @@ export const ADMIN_NOTICES = {
   created: "Created ✓",
   added: "Added ✓",
   deleted: "Deleted ✓",
+  indexnowSent: "Pages sent to search engines ✓",
+  indexnowFailed:
+    "IndexNow did not accept the pages. Check INDEXNOW_KEY in Vercel.",
 } as const;
 
 export type AdminNotice = keyof typeof ADMIN_NOTICES;
