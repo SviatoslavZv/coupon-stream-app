@@ -88,4 +88,45 @@ describe("buildProductCouponDraft", () => {
     expect(draft.title).toBe("Nova Cozy Slipper for $20");
     expect(draft.brand).toBeNull();
   });
+
+  it("uses the store's name when the product brand is a licensee we don't know", () => {
+    const draft = buildProductCouponDraft({
+      product: {
+        title: "The Classic ECKO Fleece Hoodie",
+        brand: "ThreadC",
+        price: 49,
+        was: 98,
+      },
+      storeId: "store-1",
+      storeName: "Ecko Unltd",
+      affiliateLink: null,
+      knownBrands: ["Ecko Unltd", "Brixton"],
+    });
+
+    expect(draft.brand).toBe("Ecko Unltd");
+    expect(draft.title).toBe(
+      "Ecko Unltd The Classic ECKO Fleece Hoodie for $49",
+    );
+  });
+
+  it("keeps the product brand at a store that sells many brands", () => {
+    const draft = buildProductCouponDraft({
+      product: {
+        title: "Women's Adrenaline GTS 25 Running Shoe",
+        brand: "Brooks",
+        price: 109.99,
+        was: 154.99,
+      },
+      storeId: "store-2",
+      storeName: "Famous Footwear",
+      affiliateLink: null,
+      knownBrands: ["Brooks"],
+    });
+
+    expect(draft.brand).toBe("Brooks");
+    expect(draft.title).toBe(
+      "Brooks Women's Adrenaline GTS 25 Running Shoe for $109.99",
+    );
+    expect(draft.discountLabel).toBe("29% OFF");
+  });
 });

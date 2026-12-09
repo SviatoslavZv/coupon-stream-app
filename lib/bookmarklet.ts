@@ -13,6 +13,8 @@ import { SITE_URL } from "@/lib/constants/site";
  * - on Shopify stores: the product from /products/<handle>.js — title, brand (vendor),
  *   price and compare-at price of the chosen size or color, and the currency the page shows;
  * - on other stores: the Product block of the page's ld+json (name, brand, price, list price).
+ *   A ProductGroup (one model in several colors, like Famous Footwear) gives the name and brand,
+ *   and the price comes from the variant whose address is the page you are on.
  */
 export function bookmarkletHref(): string {
   const target = `${SITE_URL}${ADMIN_ROUTES.quickAdd}`;
@@ -63,8 +65,13 @@ export function bookmarkletHref(): string {
       document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
         try { collect(JSON.parse(script.textContent)); } catch (error) {}
       });
-      const product = items.find((item) => [].concat(item["@type"]).includes("Product"));
-      const offer = product ? [].concat(product.offers || [])[0] : null;
+      const product = items.find((item) =>
+        [].concat(item["@type"]).some((type) => type === "Product" || type === "ProductGroup"));
+      const variant = [].concat(product?.hasVariant || []).find((item) => {
+        const offerUrl = [].concat(item.offers || [])[0]?.url;
+        return offerUrl && new URL(offerUrl, location.href).pathname === location.pathname;
+      });
+      const offer = product ? [].concat((variant || product).offers || [])[0] : null;
       if (product) {
         found.${PARAMS.title} = product.name || found.${PARAMS.title};
         found.${PARAMS.brand} = typeof product.brand === "string" ? product.brand : product.brand?.name || "";

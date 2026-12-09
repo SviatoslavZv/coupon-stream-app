@@ -59,10 +59,14 @@ export function matchKnownBrand(
  * title "Brixton Wheaton Hoodie for $34.95", label "49% OFF",
  * description "On sale for $34.95, down from $69.", a week to live.
  * Everything stays editable in the form; the admin checks the prices against the page.
+ *
+ * Brand: the product's own brand when we know it; otherwise the store's name when the store
+ * is a brand itself (Ecko's Shopify says "ThreadC", the licensee; the store is "Ecko Unltd").
  */
 export function buildProductCouponDraft({
   product,
   storeId,
+  storeName,
   affiliateLink,
   imageUrl,
   knownBrands,
@@ -70,12 +74,15 @@ export function buildProductCouponDraft({
 }: {
   product: ProductOnSale;
   storeId: string;
+  storeName?: string;
   affiliateLink: string | null;
   imageUrl?: string;
   knownBrands: readonly string[];
   today?: Date;
 }): CouponFormValues {
-  const brand = matchKnownBrand(product.brand, knownBrands);
+  const brand =
+    matchKnownBrand(product.brand, knownBrands) ??
+    matchKnownBrand(storeName, knownBrands);
   const name = replaceBrandPrefix(
     product.title,
     "",

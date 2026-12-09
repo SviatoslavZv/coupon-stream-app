@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { getStoreProductDeepLink, getStoreSiteOptions } from "@/lib/stores";
+import {
+  getStoreProductDeepLink,
+  getStoreSiteOptions,
+  type StoreOption,
+} from "@/lib/stores";
 import { getBrands, type Brand } from "@/lib/brands";
 import { getAllCouponsForAdmin, getCouponById } from "@/lib/coupons";
 import { createCoupon } from "@/lib/actions/coupons";
@@ -48,6 +52,7 @@ async function duplicateValues(
 async function productSaleValues(
   prefill: StoreProductPrefill,
   brands: Brand[],
+  stores: StoreOption[],
 ): Promise<CouponFormValues | undefined> {
   const { store, url, title, image, brand, price, was, currency } = prefill;
   const product = { title: title ?? "", brand, price, was, currency };
@@ -56,6 +61,7 @@ async function productSaleValues(
   return buildProductCouponDraft({
     product,
     storeId: store,
+    storeName: stores.find((option) => option.id === store)?.name,
     affiliateLink: await getStoreProductDeepLink(store, url),
     imageUrl: image,
     knownBrands: brands.map((item) => item.label),
@@ -74,7 +80,11 @@ export default async function NewCouponPage(
   ]);
   const productSale = copied
     ? undefined
-    : await productSaleValues(parseStoreProductPrefill(searchParams), brands);
+    : await productSaleValues(
+        parseStoreProductPrefill(searchParams),
+        brands,
+        storeOptions,
+      );
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
