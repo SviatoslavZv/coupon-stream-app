@@ -20,7 +20,12 @@ export default function BookmarkletCard() {
       <p className="text-ink/70">
         Then, on a product page of any of our stores or Amazon, click the
         bookmark. This admin opens in a new tab with the store, the address, the
-        title and the picture already filled in.
+        title and the picture already filled in. If the product is on sale in US
+        dollars, you can also open a ready sale coupon for it.
+      </p>
+      <p className="mt-2 text-ink/70">
+        When the button gets new features, delete the old bookmark and drag this
+        one again: a bookmark keeps the code it was created with.
       </p>
     </details>
   );

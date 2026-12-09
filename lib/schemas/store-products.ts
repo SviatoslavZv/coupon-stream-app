@@ -35,15 +35,35 @@ export const StoreProductLookupSchema = z.object({
   productUrl: httpsUrl("Paste a product URL that starts with https://"),
 });
 
-/** Address parameters that open "Add from store" already filled in: ?store=<id>&url=<product page> */
+/**
+ * Address parameters that open "Add from store" or a sale coupon already filled in:
+ * ?store=<id>&url=<product page>&title=…&image=…&brand=…&price=…&was=…&currency=…
+ */
 export const STORE_PRODUCT_PREFILL_PARAMS = {
   store: "store",
   url: "url",
   title: "title",
   image: "image",
+  brand: "brand",
+  /** Current price, in dollars */
+  price: "price",
+  /** Price before the discount (Shopify compare_at_price or the list price), in dollars */
+  was: "was",
+  /** Currency the page showed the prices in: prices are used only when it is USD */
+  currency: "currency",
 } as const;
 
 const PREFILL_TITLE_MAX_LENGTH = 300;
+const PREFILL_BRAND_MAX_LENGTH = 100;
+const PREFILL_PRICE_MAX = 100_000;
+
+/** A price from the address: a positive number of dollars, anything else is ignored */
+const prefillPrice = z.coerce
+  .number()
+  .positive()
+  .max(PREFILL_PRICE_MAX)
+  .optional()
+  .catch(undefined);
 
 // Title and image come from the bookmarklet, which reads them in your own browser
 const StoreProductPrefillSchema = z.object({
@@ -61,6 +81,19 @@ const StoreProductPrefillSchema = z.object({
     .catch(undefined),
   [STORE_PRODUCT_PREFILL_PARAMS.image]: z
     .url({ protocol: /^https$/ })
+    .optional()
+    .catch(undefined),
+  [STORE_PRODUCT_PREFILL_PARAMS.brand]: z
+    .preprocess(
+      blankToUndefined,
+      z.string().trim().max(PREFILL_BRAND_MAX_LENGTH).optional(),
+    )
+    .catch(undefined),
+  [STORE_PRODUCT_PREFILL_PARAMS.price]: prefillPrice,
+  [STORE_PRODUCT_PREFILL_PARAMS.was]: prefillPrice,
+  [STORE_PRODUCT_PREFILL_PARAMS.currency]: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
     .optional()
     .catch(undefined),
 });

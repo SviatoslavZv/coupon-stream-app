@@ -204,6 +204,31 @@ export async function getDeepLinkStores(): Promise<DeepLinkStore[]> {
   );
 }
 
+/**
+ * Deep link to a product page of one store, or null when the store or its links are not set up.
+ * Used to prefill a sale coupon for a product the bookmarklet sent.
+ */
+export async function getStoreProductDeepLink(
+  storeId: string,
+  productUrl: string,
+): Promise<string | null> {
+  const supabase = await requireAdmin();
+
+  const { data, error } = await supabase
+    .from("stores")
+    .select("affiliate_link, website_url")
+    .eq("id", storeId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch store links: ${error.message}`);
+  }
+  if (!data) return null;
+
+  const link = buildDeepLink(data.affiliate_link, data.website_url, productUrl);
+  return link.ok ? link.url : null;
+}
+
 /** The same stores for a dropdown: id and name only. */
 export async function getDeepLinkStoreOptions(): Promise<StoreOption[]> {
   return (await getDeepLinkStores()).map(({ id, name }) => ({ id, name }));

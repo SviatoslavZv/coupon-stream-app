@@ -1,11 +1,16 @@
 import { z } from "zod";
-import { getStoreSiteOptions } from "@/lib/stores";
-import { getBrands } from "@/lib/brands";
+import { getStoreProductDeepLink, getStoreSiteOptions } from "@/lib/stores";
+import { getBrands, type Brand } from "@/lib/brands";
 import { getAllCouponsForAdmin, getCouponById } from "@/lib/coupons";
 import { createCoupon } from "@/lib/actions/coupons";
 import { DUPLICATE_PARAM } from "@/lib/constants/admin";
 import NewCouponForm from "@/components/admin/NewCouponForm";
 import type { CouponFormValues } from "@/components/admin/CouponForm";
+import {
+  parseStoreProductPrefill,
+  type StoreProductPrefill,
+} from "@/lib/schemas/store-products";
+import { buildProductCouponDraft, isUsdSale } from "@/lib/product-coupon";
 
 /**
  * The fields of the coupon to copy, without its id and expiry date:
@@ -36,21 +41,49 @@ async function duplicateValues(
   };
 }
 
+/**
+ * A sale coupon for one product, filled in from what the bookmarklet read on the product page
+ * (Quick add → "Sale coupon"). The link goes to that product page, not the store's homepage.
+ */
+async function productSaleValues(
+  prefill: StoreProductPrefill,
+  brands: Brand[],
+): Promise<CouponFormValues | undefined> {
+  const { store, url, title, image, brand, price, was, currency } = prefill;
+  const product = { title: title ?? "", brand, price, was, currency };
+  if (!store || !url || !title || !isUsdSale(product)) return undefined;
+
+  return buildProductCouponDraft({
+    product,
+    storeId: store,
+    affiliateLink: await getStoreProductDeepLink(store, url),
+    imageUrl: image,
+    knownBrands: brands.map((item) => item.label),
+  });
+}
+
 export default async function NewCouponPage(
   props: PageProps<"/admin/coupons/new">,
 ) {
-  const from = (await props.searchParams)[DUPLICATE_PARAM];
+  const searchParams = await props.searchParams;
   const [storeOptions, brands, coupons, copied] = await Promise.all([
     getStoreSiteOptions(),
     getBrands(),
     getAllCouponsForAdmin(),
-    duplicateValues(from),
+    duplicateValues(searchParams[DUPLICATE_PARAM]),
   ]);
+  const productSale = copied
+    ? undefined
+    : await productSaleValues(parseStoreProductPrefill(searchParams), brands);
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
       <h1 className="mb-6 font-display text-2xl font-black text-ink">
-        {copied ? "Duplicate Coupon" : "Add Coupon"}
+        {copied
+          ? "Duplicate Coupon"
+          : productSale
+            ? "Product Sale Coupon"
+            : "Add Coupon"}
       </h1>
 
       <NewCouponForm
@@ -58,7 +91,7 @@ export default async function NewCouponPage(
         brands={brands}
         storeOptions={storeOptions}
         activeCoupons={coupons}
-        initialValues={copied}
+        initialValues={copied ?? productSale}
       />
     </div>
   );
