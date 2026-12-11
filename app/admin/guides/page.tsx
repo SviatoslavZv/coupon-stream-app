@@ -35,7 +35,7 @@ export default async function AdminGuidesPage() {
               <th>Title</th>
               <th>Items</th>
               <th>Status</th>
-              <th></th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>

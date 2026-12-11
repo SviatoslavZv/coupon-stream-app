@@ -91,7 +91,7 @@ export default async function AdminShopLinksPage(
               <th>Title</th>
               <th>Type</th>
               <th>Status</th>
-              <th></th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>

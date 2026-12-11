@@ -36,7 +36,7 @@ export default async function AdminStoresPage() {
               <th>Store</th>
               <th>Offers</th>
               <th>Best Offer</th>
-              <th></th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>

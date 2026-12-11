@@ -92,12 +92,12 @@ export default async function AdminCouponsPage(
         <table>
           <thead>
             <tr>
-              <th className="w-14 px-3!">
-                <span className="sr-only">Photo</span>
-              </th>
+              <th className="w-14 px-3!">Photo</th>
               <th>Store</th>
               <th>Label</th>
               <th>Title</th>
+              <th>Expires</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
