@@ -122,19 +122,22 @@ export default async function AdminCouponsPage(
                   {coupon.discountLabel}
                 </td>
                 <td className="text-ink/80">{coupon.title}</td>
-                <td className="whitespace-nowrap font-mono text-ink/60">
-                  {coupon.expiresAt}
-                  {isCouponExpired(coupon.expiresAt) ? (
-                    <span className={pillClass("red", "mt-1 block")}>
-                      Expired
+                <td className="whitespace-nowrap">
+                  {/* Date on top, its status pill under it: a narrow column */}
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="font-mono text-ink/60">
+                      {coupon.expiresAt}
                     </span>
-                  ) : (
-                    !isCouponStarted(coupon.startsAt) && (
-                      <span className={pillClass("amber", "mt-1 block")}>
-                        Starts {coupon.startsAt}
-                      </span>
-                    )
-                  )}
+                    {isCouponExpired(coupon.expiresAt) ? (
+                      <span className={pillClass("red")}>Expired</span>
+                    ) : (
+                      !isCouponStarted(coupon.startsAt) && (
+                        <span className={pillClass("amber")}>
+                          Starts {coupon.startsAt}
+                        </span>
+                      )
+                    )}
+                  </div>
                 </td>
                 <td>
                   {/* Two short rows instead of one long one: the table fits without scrolling sideways */}
