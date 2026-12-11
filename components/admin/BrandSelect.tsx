@@ -3,9 +3,10 @@
 import { useState, useTransition, type KeyboardEvent } from "react";
 import type { Brand } from "@/lib/brands";
 import { createBrand } from "@/lib/actions/brands";
+import { buttonClass } from "@/components/ui/button-styles";
+import { FIELD_ERROR_CLASS } from "@/components/admin/form-styles";
 
-const SMALL_BUTTON_CLASS =
-  "rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-coupon disabled:opacity-50";
+const SMALL_BUTTON_CLASS = buttonClass("outline", "sm");
 
 /**
  * Brand dropdown with "+ Add brand": a missing brand is added to the database
@@ -132,7 +133,7 @@ export default function BrandSelect({
         </div>
       )}
 
-      {error && <p className="mt-1 text-xs text-coupon">{error}</p>}
+      {error && <p className={FIELD_ERROR_CLASS}>{error}</p>}
     </div>
   );
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import StoreGrid from "@/components/store/StoreGrid";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getStores } from "@/lib/stores";
+import PageTitle, { PageLead } from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
 
 export const metadata: Metadata = {
   title: "All Stores & Promo Codes",
@@ -16,17 +18,15 @@ export default async function StoresPage() {
   const stores = await getStores();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-4 pb-10 animate-fade-in-up">
+    <SitePage width="grid">
       <Breadcrumbs
         items={[{ label: "Home", href: "/" }, { label: "Stores" }]}
       />
 
-      <h1 className="font-display text-3xl font-black text-ink">All Stores</h1>
-      <p className="mt-2 text-ink/70">
-        Browse every store with active promo codes and deals.
-      </p>
+      <PageTitle>All Stores</PageTitle>
+      <PageLead>Browse every store with active promo codes and deals.</PageLead>
 
       <StoreGrid stores={stores} />
-    </div>
+    </SitePage>
   );
 }

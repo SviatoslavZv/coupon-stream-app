@@ -37,7 +37,11 @@ import {
   FIELD_CLASS,
   LABEL_CLASS,
   FORM_ERROR_CLASS,
+  CHECKBOX_LABEL_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass, chipClass } from "@/components/ui/button-styles";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPage from "@/components/admin/AdminPage";
 
 const SUBCATEGORY_LIST_ID = "subcategory-hints";
 
@@ -147,10 +151,8 @@ export default async function AmazonImportPage(
     : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="mb-6 font-display text-2xl font-black text-ink">
-        Amazon Import
-      </h1>
+    <AdminPage width="full">
+      <AdminPageHeader title="Amazon Import" />
 
       <Form
         key={buildImportHref(filters)}
@@ -312,7 +314,7 @@ export default async function AmazonImportPage(
         </div>
 
         <div className="flex items-end gap-4">
-          <label className="flex items-center gap-2 text-sm text-ink">
+          <label className={CHECKBOX_LABEL_CLASS}>
             <input
               type="checkbox"
               name="coupon"
@@ -321,7 +323,7 @@ export default async function AmazonImportPage(
             />
             Only with coupon
           </label>
-          <label className="flex items-center gap-2 text-sm text-ink">
+          <label className={CHECKBOX_LABEL_CLASS}>
             <input
               type="checkbox"
               name="hideImported"
@@ -353,17 +355,14 @@ export default async function AmazonImportPage(
         </div>
 
         <div className="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-3">
-          <button
-            type="submit"
-            className="rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon"
-          >
+          <button type="submit" className={buttonClass("primary", "lg")}>
             Search
           </button>
           <a
             href={partnerBoostPortalUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-coupon"
+            className={buttonClass("outline", "lg")}
           >
             Search by keyword in PartnerBoost ↗
           </a>
@@ -404,11 +403,7 @@ export default async function AmazonImportPage(
                     cursor: undefined,
                   })}
                   prefetch={false}
-                  className={
-                    subcategory.name === filters.sub
-                      ? "rounded-full bg-coupon-dark px-3 py-1 text-xs font-semibold text-white"
-                      : "rounded-full border border-line px-3 py-1 text-xs text-ink transition hover:border-coupon"
-                  }
+                  className={chipClass(subcategory.name === filters.sub)}
                 >
                   {subcategory.name} · {subcategory.count}
                 </Link>
@@ -452,7 +447,7 @@ export default async function AmazonImportPage(
                 <Link
                   href={firstPageHref}
                   prefetch={false}
-                  className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-coupon"
+                  className={buttonClass("outline", "lg")}
                 >
                   ← First page
                 </Link>
@@ -461,7 +456,7 @@ export default async function AmazonImportPage(
                 <Link
                   href={nextHref}
                   prefetch={false}
-                  className="rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon"
+                  className={buttonClass("primary", "lg")}
                 >
                   Show more →
                 </Link>
@@ -470,6 +465,6 @@ export default async function AmazonImportPage(
           )}
         </div>
       )}
-    </div>
+    </AdminPage>
   );
 }

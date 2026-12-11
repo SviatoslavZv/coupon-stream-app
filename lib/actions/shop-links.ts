@@ -2,10 +2,9 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { readFormId, revalidateAdmin } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { ShopLinkSchema, type ShopLinkInput } from "@/lib/schemas/shop-links";
 import { extractAmazonAsin, extractNetworkLinkId } from "@/lib/network-links";
@@ -59,7 +58,7 @@ export async function createShopLink(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, "created"));
 }
 
@@ -69,8 +68,8 @@ export async function updateShopLink(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return { error: "Link not found." };
   }
 
@@ -82,12 +81,12 @@ export async function updateShopLink(
   const { error } = await supabase
     .from("shop_links")
     .update(toRow(parsed.data))
-    .eq("id", id.data);
+    .eq("id", id);
   if (error) {
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.shopLinks,
@@ -103,15 +102,12 @@ export async function deleteShopLink(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return { error: "Link not found." };
   }
 
-  const { error } = await supabase
-    .from("shop_links")
-    .delete()
-    .eq("id", id.data);
+  const { error } = await supabase.from("shop_links").delete().eq("id", id);
   if (error) {
     if (error.code === FOREIGN_KEY_VIOLATION) {
       return {
@@ -122,6 +118,6 @@ export async function deleteShopLink(
     return { error: "Could not delete the link. Please try again." };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   return {};
 }

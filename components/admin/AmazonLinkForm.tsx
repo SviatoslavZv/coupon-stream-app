@@ -10,6 +10,7 @@ import {
   LABEL_CLASS,
   FORM_ERROR_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 interface GuideOption {
   id: string;
@@ -148,7 +149,7 @@ export default function AmazonLinkForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending ? "Saving…" : guideId ? "Add to guide" : "Add to catalog"}
       </button>

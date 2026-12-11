@@ -19,6 +19,14 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFilterBar from "@/components/admin/AdminFilterBar";
 import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
+import {
+  buttonClass,
+  QUIET_ACTION_CLASS,
+  DANGER_ACTION_CLASS,
+} from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
+import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
+import AdminPage from "@/components/admin/AdminPage";
 
 export const metadata: Metadata = {
   title: "Coupons",
@@ -53,12 +61,9 @@ export default async function AdminCouponsPage(
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <AdminPage width="wide">
       <AdminPageHeader title="Coupons" count={allCoupons.length}>
-        <Link
-          href={ADMIN_ROUTES.couponNew}
-          className="rounded-full bg-coupon px-4 py-2 text-sm font-semibold text-white transition hover:bg-coupon/90"
-        >
+        <Link href={ADMIN_ROUTES.couponNew} className={buttonClass("primary")}>
           + Add Coupon
         </Link>
       </AdminPageHeader>
@@ -80,30 +85,25 @@ export default async function AdminCouponsPage(
       />
 
       <AdminTableFrame>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-paper">
+        <table>
+          <thead>
             <tr>
-              <th className="w-14 px-3 py-3 font-medium text-ink/60">
+              <th className="w-14 px-3!">
                 <span className="sr-only">Photo</span>
               </th>
-              <th className="px-5 py-3 font-medium text-ink/60">Store</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Label</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Title</th>
+              <th>Store</th>
+              <th>Label</th>
+              <th>Title</th>
             </tr>
           </thead>
           <tbody>
             {coupons.map((coupon) => (
-              <tr
-                key={coupon.id}
-                className="border-b border-line last:border-0"
-              >
-                <td className="px-3 py-2">
+              <tr key={coupon.id}>
+                <td className="px-3! py-2!">
                   {coupon.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- any store's picture, outside next/image domains
-                    <img
+                    <ExternalImage
                       src={coupon.imageUrl}
                       alt=""
-                      loading="lazy"
                       className="h-10 w-10 rounded border border-line object-contain"
                     />
                   ) : (
@@ -113,14 +113,12 @@ export default async function AdminCouponsPage(
                     />
                   )}
                 </td>
-                <td className="px-5 py-3 font-medium text-ink">
-                  {coupon.storeName}
-                </td>
-                <td className="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase text-coupon-dark">
+                <td className="font-medium text-ink">{coupon.storeName}</td>
+                <td className="whitespace-nowrap text-xs font-semibold uppercase text-coupon-dark">
                   {coupon.discountLabel}
                 </td>
-                <td className="px-5 py-3 text-ink/80">{coupon.title}</td>
-                <td className="whitespace-nowrap px-5 py-3 font-mono text-ink/60">
+                <td className="text-ink/80">{coupon.title}</td>
+                <td className="whitespace-nowrap font-mono text-ink/60">
                   {coupon.expiresAt}
                   {isCouponExpired(coupon.expiresAt) && (
                     <span className="ml-2 font-sans text-xs font-medium text-coupon">
@@ -128,8 +126,11 @@ export default async function AdminCouponsPage(
                     </span>
                   )}
                 </td>
-                <td className="px-5 py-3">
+                <td>
                   <div className="flex items-center justify-end gap-3">
+                    {coupon.checkLink && (
+                      <CheckLinkAnchor link={coupon.checkLink} compact />
+                    )}
                     <form action={markCouponVerified}>
                       <input type="hidden" name="id" value={coupon.id} />
                       <button
@@ -141,13 +142,13 @@ export default async function AdminCouponsPage(
                     </form>
                     <Link
                       href={editHref(coupon.id)}
-                      className="text-xs font-medium text-ink/60 hover:text-ink"
+                      className={QUIET_ACTION_CLASS}
                     >
                       Edit
                     </Link>
                     <Link
                       href={ADMIN_ROUTES.couponDuplicate(coupon.id)}
-                      className="text-xs font-medium text-ink/60 hover:text-ink"
+                      className={QUIET_ACTION_CLASS}
                     >
                       Duplicate
                     </Link>
@@ -156,7 +157,7 @@ export default async function AdminCouponsPage(
                         <input type="hidden" name="id" value={coupon.id} />
                         <ConfirmSubmitButton
                           message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
-                          className="whitespace-nowrap text-xs font-medium text-coupon hover:text-coupon/70"
+                          className={`whitespace-nowrap ${DANGER_ACTION_CLASS}`}
                         >
                           Expire now
                         </ConfirmSubmitButton>
@@ -168,7 +169,7 @@ export default async function AdminCouponsPage(
             ))}
             {coupons.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-ink/60">
+                <td colSpan={6} className="py-8! text-center text-ink/60">
                   No coupons match these filters.
                 </td>
               </tr>
@@ -176,6 +177,6 @@ export default async function AdminCouponsPage(
           </tbody>
         </table>
       </AdminTableFrame>
-    </div>
+    </AdminPage>
   );
 }

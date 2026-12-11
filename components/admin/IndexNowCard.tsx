@@ -1,4 +1,5 @@
 import { submitAllPagesToIndexNow } from "@/lib/actions/indexnow";
+import { buttonClass } from "@/components/ui/button-styles";
 
 /** Dashboard card with one button: tell search engines about every page of the site. */
 export default function IndexNowCard() {
@@ -16,7 +17,7 @@ export default function IndexNowCard() {
       <form action={submitAllPagesToIndexNow} className="mt-3">
         <button
           type="submit"
-          className="cursor-pointer rounded-full bg-coupon-dark px-4 py-2 text-sm font-bold text-white transition hover:bg-coupon"
+          className={buttonClass("primary", "md", "cursor-pointer")}
         >
           Send all pages
         </button>

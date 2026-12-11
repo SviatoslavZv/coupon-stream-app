@@ -10,6 +10,11 @@ import {
   safeAdminReturnTo,
 } from "@/lib/constants/admin";
 import CouponForm from "@/components/admin/CouponForm";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
+import { directCheckLink } from "@/lib/check-link";
+import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
+import AdminPage from "@/components/admin/AdminPage";
 
 export default async function EditCouponPage(
   props: PageProps<"/admin/coupons/[id]/edit">,
@@ -30,11 +35,17 @@ export default async function EditCouponPage(
     notFound();
   }
 
+  const checkLink = directCheckLink(
+    coupon.affiliate_link,
+    coupon.asin,
+    coupon.stores,
+  );
+
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="mb-6 font-display text-2xl font-black text-ink">
-        Edit Coupon
-      </h1>
+    <AdminPage width="form">
+      <AdminPageHeader title="Edit Coupon">
+        {checkLink && <CheckLinkAnchor link={checkLink} />}
+      </AdminPageHeader>
       <CouponForm
         action={updateCoupon}
         brands={brands}
@@ -71,11 +82,11 @@ export default async function EditCouponPage(
         </p>
         <ConfirmSubmitButton
           message={`Delete the coupon "${coupon.title}"? This cannot be undone.`}
-          className="text-xs font-semibold text-coupon hover:text-coupon/70"
+          className={DANGER_ACTION_CLASS}
         >
           Delete coupon
         </ConfirmSubmitButton>
       </form>
-    </div>
+    </AdminPage>
   );
 }

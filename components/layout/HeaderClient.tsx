@@ -7,6 +7,11 @@ import ShareButton from "@/components/ui/ShareButton";
 import StoreSearch from "@/components/layout/StoreSearch";
 import { NAV_LINKS, type NavLink } from "@/lib/constants/navigation";
 import type { Store } from "@/types";
+import { buttonClass } from "@/components/ui/button-styles";
+
+/** The round menu and search toggles on mobile. */
+const ICON_BUTTON_CLASS =
+  "flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition active:scale-95";
 
 interface HeaderClientProps {
   stores: Store[];
@@ -58,7 +63,7 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
             <ShareButton
               path="/"
               title="CouponCreek — Promo Codes & Deals for Top Fashion Stores"
-              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink transition hover:border-coupon hover:text-coupon-dark"
+              className={buttonClass("outline", "md", "shrink-0")}
             />
           </nav>
 
@@ -67,7 +72,7 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition active:scale-95"
+              className={ICON_BUTTON_CLASS}
               aria-label="Open search"
             >
               <svg
@@ -88,7 +93,7 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
             <button
               type="button"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition active:scale-95"
+              className={ICON_BUTTON_CLASS}
               aria-label="Toggle menu"
             >
               {isMenuOpen ? (
@@ -146,7 +151,7 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
                 <ShareButton
                   path="/"
                   title="CouponCreek — Promo Codes & Deals for Top Fashion Stores"
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-line py-2.5 text-sm font-medium text-ink transition hover:border-coupon hover:text-coupon-dark"
+                  className={buttonClass("outline", "lg", "w-full")}
                 />
               </div>
             </nav>

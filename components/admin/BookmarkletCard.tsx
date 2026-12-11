@@ -1,11 +1,12 @@
 import { bookmarkletHref } from "@/lib/bookmarklet";
+import { buttonClass } from "@/components/ui/button-styles";
 
 /**
  * React refuses to render javascript: links (they are a common attack),
  * so this one link is written as plain HTML. Its code is our own constant, never user input.
  */
 export default function BookmarkletCard() {
-  const link = `<a href="${bookmarkletHref()}" class="inline-block cursor-grab rounded-full bg-coupon-dark px-4 py-2 text-sm font-bold text-white">＋ Send to CouponCreek</a>`;
+  const link = `<a href="${bookmarkletHref()}" class="${buttonClass("primary", "md", "cursor-grab")}">＋ Send to CouponCreek</a>`;
 
   return (
     <details className="rounded-2xl border border-line bg-white p-4 text-sm text-ink">

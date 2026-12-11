@@ -2,6 +2,7 @@
 
 import { sendGAEvent } from "@next/third-parties/google";
 import { openInNewTab } from "@/lib/open-in-new-tab";
+import { buttonClass } from "@/components/ui/button-styles";
 
 /**
  * The "View product at …" button of a guide item. A button, not a link:
@@ -35,7 +36,7 @@ export default function ShopLinkButton({
     <button
       type="button"
       onClick={handleClick}
-      className="inline-flex cursor-pointer items-center justify-center rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon"
+      className={buttonClass("primary", "lg", "cursor-pointer")}
     >
       {label}
     </button>

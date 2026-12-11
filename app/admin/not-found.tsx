@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
+import { buttonClass } from "@/components/ui/button-styles";
 
 // notFound() in an admin page (a deleted coupon, link or guide): stay inside the admin frame
 export default function AdminNotFound() {
@@ -11,7 +12,7 @@ export default function AdminNotFound() {
       </p>
       <Link
         href={ADMIN_ROUTES.dashboard}
-        className="mt-6 inline-block rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink/90"
+        className={buttonClass("dark", "md", "mt-6")}
       >
         Dashboard
       </Link>

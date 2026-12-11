@@ -16,15 +16,13 @@ import {
 } from "@/lib/product-coupon";
 import { ADMIN_ROUTES, withQuery } from "@/lib/constants/admin";
 import { FORM_ERROR_CLASS } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
+import AdminPage from "@/components/admin/AdminPage";
 
 export const metadata: Metadata = {
   title: "Quick add",
 };
-
-const PRIMARY_BUTTON_CLASS =
-  "rounded-full bg-coupon-dark px-4 py-2 text-sm font-bold text-white transition hover:bg-coupon";
-const SECONDARY_BUTTON_CLASS =
-  "rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-coupon";
 
 /**
  * The bookmarklet opens this page: ?url=<page you are on>&title=…&image=…&price=…&was=…
@@ -42,24 +40,24 @@ export default async function QuickAddPage(
 
   if (target.kind === "error") {
     return (
-      <div className="mx-auto max-w-xl px-4 py-10">
+      <AdminPage width="form">
         <h1 className="mb-4 font-display text-2xl font-black text-ink">
           Quick add
         </h1>
         <p className={FORM_ERROR_CLASS}>{target.message}</p>
         {url && <p className="mt-3 break-all text-xs text-ink/60">{url}</p>}
         <div className="mt-6 flex gap-3">
-          <Link href={ADMIN_ROUTES.storeNew} className={PRIMARY_BUTTON_CLASS}>
+          <Link href={ADMIN_ROUTES.storeNew} className={buttonClass("primary")}>
             + Add Store
           </Link>
           <Link
             href={ADMIN_ROUTES.dashboard}
-            className={SECONDARY_BUTTON_CLASS}
+            className={buttonClass("outline")}
           >
             Dashboard
           </Link>
         </div>
-      </div>
+      </AdminPage>
     );
   }
 
@@ -90,7 +88,7 @@ export default async function QuickAddPage(
   });
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
+    <AdminPage width="form">
       <h1 className="mb-4 font-display text-2xl font-black text-ink">
         Quick add
       </h1>
@@ -98,8 +96,7 @@ export default async function QuickAddPage(
       <div className="flex gap-4 rounded-2xl border border-line bg-white p-4">
         {image && (
           // A store's own picture from any host: next/image would need every host listed in the config
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ExternalImage
             src={image}
             alt=""
             className="h-28 w-24 shrink-0 rounded-lg object-cover"
@@ -139,14 +136,14 @@ export default async function QuickAddPage(
 
       <div className="mt-6 flex flex-wrap gap-3">
         {isUsdSale(product) && (
-          <Link href={couponHref} className={PRIMARY_BUTTON_CLASS}>
+          <Link href={couponHref} className={buttonClass("primary")}>
             Sale coupon →
           </Link>
         )}
-        <Link href={linkHref} className={SECONDARY_BUTTON_CLASS}>
+        <Link href={linkHref} className={buttonClass("outline")}>
           Link for catalog and guides →
         </Link>
       </div>
-    </div>
+    </AdminPage>
   );
 }

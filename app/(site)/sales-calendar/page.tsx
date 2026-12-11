@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
+import { buttonClass } from "@/components/ui/button-styles";
+import PageTitle, { PageLead } from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
 
 export default function SalesCalendarPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 animate-fade-in-up">
-      <h1 className="font-display text-3xl font-black text-ink">
-        US Sales Calendar
-      </h1>
-      <p className="mt-2 text-ink/70">
+    <SitePage width="column">
+      <PageTitle>US Sales Calendar</PageTitle>
+      <PageLead>
         The biggest shopping seasons of the year, and where to find the best
         deals for each.
-      </p>
+      </PageLead>
 
       <div className="mt-8 flex flex-col gap-4">
         {SALES_CALENDAR.map((event) => (
@@ -30,13 +31,13 @@ export default function SalesCalendarPage() {
 
             <Link
               href={event.linkHref}
-              className="shrink-0 whitespace-nowrap rounded-full border border-line px-4 py-2 text-center text-sm font-medium text-ink transition hover:border-coupon hover:text-coupon"
+              className={buttonClass("outline", "md", "shrink-0")}
             >
               {event.linkLabel}
             </Link>
           </div>
         ))}
       </div>
-    </div>
+    </SitePage>
   );
 }

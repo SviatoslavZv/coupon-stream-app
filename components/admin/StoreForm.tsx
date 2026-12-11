@@ -8,6 +8,8 @@ import {
   LABEL_CLASS,
   FORM_ERROR_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
 
 interface StoreFormValues {
   id?: string;
@@ -170,8 +172,7 @@ export default function StoreForm({
         <p className="mb-1 text-sm font-medium text-ink">Logo</p>
         <div className="flex items-center gap-3">
           {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <ExternalImage
               src={logoUrl}
               alt="Logo preview"
               className="h-10 w-10 shrink-0 rounded-full border border-line bg-paper object-contain p-1"
@@ -286,7 +287,7 @@ export default function StoreForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-coupon px-5 py-2 text-sm font-semibold text-white transition hover:bg-coupon/90 disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending ? "Saving…" : isEditing ? "Save Changes" : "Create Store"}
       </button>

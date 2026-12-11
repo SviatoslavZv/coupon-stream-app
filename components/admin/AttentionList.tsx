@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ATTENTION_LIST_LIMIT } from "@/lib/constants/admin";
+import { FORM_SUCCESS_CLASS } from "@/components/admin/form-styles";
 
 export interface AttentionRow {
   id: string;
@@ -44,7 +45,7 @@ export default function AttentionList({
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-green-700">✓ {emptyText}</p>
+        <p className={FORM_SUCCESS_CLASS}>✓ {emptyText}</p>
       ) : (
         <ul className="divide-y divide-line">
           {visible.map((row) => (

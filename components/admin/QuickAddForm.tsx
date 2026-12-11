@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { quickAdd } from "@/lib/actions/quick-add";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 /** "Paste anything" box: an Amazon link or ASIN, or a product page of one of our stores. */
 export default function QuickAddForm() {
@@ -36,7 +37,7 @@ export default function QuickAddForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="shrink-0 rounded-full bg-coupon-dark px-5 py-2 text-sm font-bold text-white transition hover:bg-coupon disabled:opacity-50"
+          className={buttonClass("primary", "md", "shrink-0")}
         >
           {isPending ? "Opening…" : "Add →"}
         </button>

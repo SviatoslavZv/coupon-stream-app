@@ -14,5 +14,8 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? PRODUCTION_URL
 ).replace(/\/+$/, "");
 
+/** The public contact address: footer and legal pages. */
+export const CONTACT_EMAIL = "couponcreek@gmail.com";
+
 /** When the legal pages (privacy, terms, cookies, disclaimer) last changed. Year and month, as the pages show it. */
 export const LEGAL_PAGES_UPDATED = "2026-07";

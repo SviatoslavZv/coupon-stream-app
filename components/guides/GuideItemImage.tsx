@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { hasImageFailed } from "@/lib/image";
+import ExternalImage from "@/components/ui/ExternalImage";
 
 /** Same box for the photo and the placeholder, so every card in a guide lines up */
 const BOX_CLASS = "h-32 w-full rounded-xl sm:h-28 sm:w-28 sm:shrink-0";
@@ -27,15 +27,10 @@ export default function GuideItemImage({
 
   if (imageUrl && !photoFailed) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <ExternalImage
         src={imageUrl}
         alt={title}
-        loading="lazy"
-        ref={(img) => {
-          if (hasImageFailed(img)) setPhotoFailed(true);
-        }}
-        onError={() => setPhotoFailed(true)}
+        onFailed={() => setPhotoFailed(true)}
         className={`${BOX_CLASS} object-contain`}
       />
     );
@@ -48,15 +43,10 @@ export default function GuideItemImage({
       className={`${BOX_CLASS} flex items-center justify-center bg-paper`}
     >
       {storeLogoUrl && !logoFailed ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <ExternalImage
           src={storeLogoUrl}
           alt=""
-          loading="lazy"
-          ref={(img) => {
-            if (hasImageFailed(img)) setLogoFailed(true);
-          }}
-          onError={() => setLogoFailed(true)}
+          onFailed={() => setLogoFailed(true)}
           className="h-12 w-12 object-contain"
         />
       ) : (

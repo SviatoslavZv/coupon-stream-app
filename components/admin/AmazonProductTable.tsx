@@ -11,9 +11,10 @@ import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import type { ReactNode } from "react";
 import type { AmazonProduct } from "@/lib/partnerboost";
 import { AMAZON_IMPORT_PATH, amazonProductUrl } from "@/lib/constants/amazon";
-
-const CELL_CLASS = "px-3 py-3 align-top";
-const HEAD_CLASS = "px-3 py-3 font-medium text-ink/60";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
+import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
+import { pluralize } from "@/lib/utils";
 
 const IMPORT_LABELS = {
   addProduct: "Add product →",
@@ -60,7 +61,7 @@ function importActions({
       <Link
         href={linkHref}
         prefetch={false}
-        className="inline-block whitespace-nowrap rounded-full bg-coupon-dark px-3 py-1.5 text-xs font-bold text-white transition hover:bg-coupon"
+        className={buttonClass("primary", "sm")}
       >
         {hasLink ? IMPORT_LABELS.addToGuide : IMPORT_LABELS.addProduct}
       </Link>
@@ -97,18 +98,18 @@ export default function AmazonProductTable({
 }) {
   const currentHref = buildImportHref(filters);
   return (
-    <AdminTableFrame>
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-line bg-paper">
+    <AdminTableFrame dense>
+      <table>
+        <thead>
           <tr>
-            <th className={HEAD_CLASS}>Photo</th>
-            <th className={HEAD_CLASS}>Product</th>
-            <th className={HEAD_CLASS}>Coupon</th>
-            <th className={HEAD_CLASS}>Comm.</th>
-            <th className={HEAD_CLASS}>Rating</th>
-            <th className={HEAD_CLASS}>Price</th>
-            <th className={HEAD_CLASS}>Suggested</th>
-            <th className={HEAD_CLASS}>Import</th>
+            <th>Photo</th>
+            <th>Product</th>
+            <th>Coupon</th>
+            <th>Comm.</th>
+            <th>Rating</th>
+            <th>Price</th>
+            <th>Suggested</th>
+            <th>Import</th>
           </tr>
         </thead>
         <tbody>
@@ -133,15 +134,13 @@ export default function AmazonProductTable({
             return (
               <tr
                 key={product.parentAsin}
-                className={`border-b border-line last:border-0 ${hasCoupon || hasLink ? "bg-green-50" : ""}`}
+                className={hasCoupon || hasLink ? "bg-green-50" : undefined}
               >
-                <td className={CELL_CLASS}>
+                <td>
                   {product.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <ExternalImage
                       src={product.imageUrl}
                       alt={product.name}
-                      loading="lazy"
                       className="h-16 w-16 rounded-lg object-contain"
                     />
                   ) : (
@@ -149,7 +148,7 @@ export default function AmazonProductTable({
                   )}
                 </td>
 
-                <td className={`${CELL_CLASS} max-w-xs`}>
+                <td className="max-w-xs">
                   <p className="font-medium leading-snug text-ink">
                     {product.name}
                   </p>
@@ -165,22 +164,21 @@ export default function AmazonProductTable({
                         {product.brandName}
                       </Link>
                     )}{" "}
-                    #{product.brandId} · {product.asin} · {variantAsins.length}{" "}
-                    {variantAsins.length === 1 ? "variant" : "variants"}
+                    #{product.brandId} · {product.asin} ·{" "}
+                    {pluralize(variantAsins.length, "variant")}
                     {!product.inStock && (
                       <span className="ml-1 font-semibold text-coupon">
                         · out of stock
                       </span>
                     )}
                   </p>
-                  <a
-                    href={amazonProductUrl(product.asin)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-block text-xs text-coupon-dark underline"
-                  >
-                    Check on Amazon ↗
-                  </a>
+                  <CheckLinkAnchor
+                    link={{
+                      href: amazonProductUrl(product.asin),
+                      label: "Check on Amazon ↗",
+                    }}
+                    className="mt-1 inline-block"
+                  />
                   {hasLink && (
                     <span className="rounded-full bg-green-600 px-2 py-0.5 text-xs font-semibold text-white">
                       {IMPORT_LABELS.productAdded}
@@ -192,24 +190,24 @@ export default function AmazonProductTable({
                     </span>
                   )}
                 </td>
-                <td className={`${CELL_CLASS} font-semibold text-coupon-dark`}>
+                <td className="font-semibold text-coupon-dark">
                   {product.couponPercent ? `${product.couponPercent}%` : "—"}
                 </td>
 
-                <td className={CELL_CLASS}>
+                <td>
                   {product.commissionPercent
                     ? `${product.commissionPercent}%`
                     : "—"}
                 </td>
 
-                <td className={`${CELL_CLASS} whitespace-nowrap`}>
+                <td className="whitespace-nowrap">
                   {product.rating ? `★ ${product.rating}` : "—"}
                   <span className="block text-xs text-ink/60">
                     {product.reviews.toLocaleString("en-US")} reviews
                   </span>
                 </td>
 
-                <td className={`${CELL_CLASS} whitespace-nowrap`}>
+                <td className="whitespace-nowrap">
                   {product.currentPrice ?? "—"}
                   {product.listPrice &&
                     product.listPrice !== product.currentPrice && (
@@ -219,7 +217,7 @@ export default function AmazonProductTable({
                     )}
                 </td>
 
-                <td className={`${CELL_CLASS} text-xs text-ink/70`}>
+                <td className="text-xs text-ink/70">
                   {formatTaxonomy(suggestion)}
                   <span className="block">
                     {suggestion.gender ?? "—"} ·{" "}
@@ -227,7 +225,7 @@ export default function AmazonProductTable({
                   </span>
                 </td>
 
-                <td className={CELL_CLASS}>
+                <td>
                   {importActions({
                     product,
                     hasCoupon,

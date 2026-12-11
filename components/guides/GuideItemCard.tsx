@@ -3,6 +3,7 @@ import type { GuideItem } from "@/types";
 import { formatShortDate } from "@/lib/utils";
 import GuideItemImage from "@/components/guides/GuideItemImage";
 import ShopLinkButton from "@/components/guides/ShopLinkButton";
+import { buttonClass } from "@/components/ui/button-styles";
 
 const ACTION_LABEL = {
   product: "View product",
@@ -76,7 +77,7 @@ export default function GuideItemCard({
           ) : (
             <Link
               href={`/store/${item.coupon.store.slug}#coupon-${item.coupon.id}`}
-              className="inline-flex items-center justify-center rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon"
+              className={buttonClass("primary", "lg")}
             >
               {item.coupon.type === "code" ? "Get code" : "Get deal"}
             </Link>

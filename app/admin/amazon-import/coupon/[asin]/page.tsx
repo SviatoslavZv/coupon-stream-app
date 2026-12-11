@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -18,11 +17,15 @@ import {
   AMAZON_STORE_SLUG,
   AMAZON_STORE_SID,
   ASIN_PATTERN,
-  amazonProductUrl,
 } from "@/lib/constants/amazon";
 import { getBrands } from "@/lib/brands";
 import CouponForm from "@/components/admin/CouponForm";
 import { FORM_ERROR_CLASS } from "@/components/admin/form-styles";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPage from "@/components/admin/AdminPage";
+import AmazonProductSummary, {
+  BackToImportLink,
+} from "@/components/admin/AmazonProductSummary";
 
 type Preparation =
   | { ok: true; product: AmazonProduct; draft: AmazonCouponDraft }
@@ -126,49 +129,25 @@ export default async function ImportAmazonCouponPage(
   const { product } = preparation;
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <Link
-        href={returnTo}
-        prefetch={false}
-        className="mb-4 inline-block text-sm text-ink/60 hover:text-coupon-dark"
-      >
-        ← Back to import
-      </Link>
+    <AdminPage width="form">
+      <BackToImportLink href={returnTo} />
 
-      <h1 className="mb-2 font-display text-2xl font-black text-ink">
-        Add Store Coupon
-      </h1>
-      <p className="mb-6 text-sm text-ink/70">
-        Adds a separate coupon to the Amazon store page. To feature this product
-        in a guide, go back and use “Add product” instead.
-      </p>
+      <AdminPageHeader
+        title="Add Store Coupon"
+        description="Adds a separate coupon to the Amazon store page. To feature this product in a guide, go back and use “Add product” instead."
+      />
 
       {product && (
-        <div className="mb-6 flex gap-4 rounded-2xl border border-line bg-white p-4">
-          {product.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="h-24 w-24 shrink-0 rounded-lg object-contain"
-            />
-          )}
-          <div className="text-sm">
-            <p className="font-medium leading-snug text-ink">{product.name}</p>
-            <p className="mt-1 text-xs text-ink/60">
+        <AmazonProductSummary
+          product={product}
+          checkLabel="Check the coupon on Amazon ↗"
+          details={
+            <>
               {product.asin} · coupon {product.couponPercent ?? 0}% · commission{" "}
               {product.commissionPercent ?? 0}%
-            </p>
-            <a
-              href={amazonProductUrl(product.asin)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block text-xs font-semibold text-coupon-dark underline"
-            >
-              Check the coupon on Amazon ↗
-            </a>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
       {preparation.ok ? (
@@ -192,6 +171,6 @@ export default async function ImportAmazonCouponPage(
       ) : (
         <p className={FORM_ERROR_CLASS}>{preparation.message}</p>
       )}
-    </div>
+    </AdminPage>
   );
 }

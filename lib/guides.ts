@@ -11,13 +11,9 @@ import {
 } from "@/lib/constants/shop-links";
 import { toCouponType } from "@/lib/constants/coupons";
 import { daysSince, formatShortDate, isCouponExpired } from "@/lib/utils";
-import { amazonProductUrl } from "@/lib/constants/amazon";
+import { directCheckLink, type CheckLink } from "@/lib/check-link";
 import { RELATED_GUIDES_LIMIT } from "@/lib/constants/guides";
-import {
-  extractDestinationUrl,
-  guideTrackingId,
-  withTrackingId,
-} from "@/lib/network-links";
+import { guideTrackingId, withTrackingId } from "@/lib/network-links";
 
 import type { Tables } from "@/types/supabase";
 import type {
@@ -282,11 +278,6 @@ export interface AdminItemDetail {
   tone: AdminDetailTone;
 }
 
-export interface AdminCheckLink {
-  href: string;
-  label: string;
-}
-
 export interface AdminGuideItem {
   id: string;
   sortOrder: number;
@@ -296,7 +287,7 @@ export interface AdminGuideItem {
   title: string;
   storeName: string;
   detail: AdminItemDetail | null;
-  checkLinks: AdminCheckLink[];
+  checkLinks: CheckLink[];
   isVisible: boolean;
   hasImage: boolean;
 }
@@ -374,30 +365,6 @@ function shopLinkDetail(
   }
 }
 
-/** A direct link for checking the product: never an affiliate one. */
-function directCheckLink(
-  affiliateUrl: string | null,
-  asin: string | null,
-  store: AdminStoreRef | null,
-): AdminCheckLink | null {
-  const storeName = store?.name ?? "store";
-
-  if (asin) {
-    return { href: amazonProductUrl(asin), label: `Check at ${storeName} ↗` };
-  }
-
-  const destination = affiliateUrl ? extractDestinationUrl(affiliateUrl) : null;
-  if (destination) {
-    return { href: destination, label: `Check at ${storeName} ↗` };
-  }
-
-  if (store?.website_url) {
-    return { href: store.website_url, label: `${storeName} website ↗` };
-  }
-
-  return null;
-}
-
 function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
   const base = { id: row.id, sortOrder: row.sort_order, comment: row.comment };
 
@@ -422,7 +389,7 @@ function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
 
   const coupon = row.coupons;
   const isExpired = isCouponExpired(coupon?.expires_at);
-  const checkLinks: AdminCheckLink[] = [];
+  const checkLinks: CheckLink[] = [];
   if (coupon?.stores) {
     checkLinks.push({
       href: `/store/${coupon.stores.slug}#coupon-${coupon.id}`,

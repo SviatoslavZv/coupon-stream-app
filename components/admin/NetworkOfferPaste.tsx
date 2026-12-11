@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { parseNetworkOffer, type ParsedOffer } from "@/lib/network-offer";
 import { LABEL_CLASS } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 const NETWORK_NAMES: Record<NonNullable<ParsedOffer["network"]>, string> = {
   rakuten: "Rakuten",
@@ -49,7 +50,7 @@ export default function NetworkOfferPaste({
         type="button"
         onClick={handleRead}
         disabled={!pasted.trim()}
-        className="mt-2 rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition hover:border-coupon hover:text-coupon disabled:opacity-50"
+        className={buttonClass("outline", "sm", "mt-2")}
       >
         Fill the form
       </button>

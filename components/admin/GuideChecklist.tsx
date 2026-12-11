@@ -1,4 +1,5 @@
 import type { CheckResult } from "@/lib/guide-checklist";
+import { pluralize } from "@/lib/utils";
 
 /** The pre-publish checklist: green ticks and warnings, never a blocker */
 export default function GuideChecklist({
@@ -16,7 +17,7 @@ export default function GuideChecklist({
       <summary className="cursor-pointer text-sm font-semibold text-ink">
         Before publishing:{" "}
         {problems > 0
-          ? `${problems} ${problems === 1 ? "thing" : "things"} to look at`
+          ? `${pluralize(problems, "thing")} to look at`
           : "all good"}
         <span className="ml-2 text-xs font-normal text-ink/50">(as saved)</span>
       </summary>

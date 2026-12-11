@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { chipClass } from "@/components/ui/button-styles";
 
 /**
  * A filter chip on category and brand pages. A button, not a link: crawlers follow
@@ -28,11 +29,7 @@ export default function FilterButton({
       onClick={() =>
         startTransition(() => router.push(href, { scroll: false }))
       }
-      className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition disabled:opacity-60 ${
-        active
-          ? "border-coupon-dark bg-coupon-dark text-white"
-          : "border-line text-ink/70 hover:border-ink"
-      }`}
+      className={chipClass(active)}
     >
       {children}
     </button>

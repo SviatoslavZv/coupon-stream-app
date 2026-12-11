@@ -4,8 +4,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import {
+  readFormId,
+  requireFormId,
+  revalidateAdmin,
+} from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { StoreSchema, type StoreInput } from "@/lib/schemas/stores";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
@@ -33,7 +37,7 @@ function saveErrorMessage(code: string | undefined): string {
 }
 
 function revalidateStorePages(slug?: string): void {
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   revalidatePath("/stores");
   revalidatePath("/sitemap.xml");
   if (slug) {
@@ -67,8 +71,8 @@ export async function updateStore(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return { error: "Store not found." };
   }
 
@@ -80,7 +84,7 @@ export async function updateStore(
   const { error } = await supabase
     .from("stores")
     .update(toRow(parsed.data))
-    .eq("id", id.data);
+    .eq("id", id);
   if (error) {
     return { error: saveErrorMessage(error.code) };
   }
@@ -92,12 +96,9 @@ export async function updateStore(
 export async function deleteStore(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
-    throw new Error("Store not found.");
-  }
+  const id = requireFormId(formData, "Store");
 
-  const { error } = await supabase.from("stores").delete().eq("id", id.data);
+  const { error } = await supabase.from("stores").delete().eq("id", id);
   if (error) {
     throw new Error(`Failed to delete store: ${error.message}`);
   }

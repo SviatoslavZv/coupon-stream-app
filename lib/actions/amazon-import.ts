@@ -2,9 +2,9 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateAdmin } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/schemas/amazon-import";
 import { AMAZON_PICKS_SID, AMAZON_STORE_SLUG } from "@/lib/constants/amazon";
 import { guideTrackingId } from "@/lib/network-links";
-import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
+import { withNotice } from "@/lib/constants/admin";
 
 export async function importAmazonCoupon(
   _prevState: FormState | null,
@@ -73,7 +73,7 @@ export async function importAmazonCoupon(
     };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   redirect(withNotice(input.returnTo, "added"));
 }
 
@@ -183,6 +183,6 @@ export async function importAmazonProductLink(
     await revalidateGuidePages(supabase, input.guideId);
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   redirect(withNotice(input.returnTo, "added"));
 }

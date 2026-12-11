@@ -10,7 +10,10 @@ import FaqSection from "@/components/ui/FaqSection";
 import FaqStructuredData from "@/components/seo/FaqStructuredData";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
-import { isCouponExpired } from "@/lib/utils";
+import { isCouponExpired, pluralize } from "@/lib/utils";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
+import SitePage from "@/components/layout/SitePage";
 
 export async function generateMetadata({
   params,
@@ -81,7 +84,7 @@ export default async function StorePage({
   const faqItems = getStoreFaq(store.name, activeCoupons.length);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10 animate-fade-in-up">
+    <SitePage width="column">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -113,7 +116,7 @@ export default async function StorePage({
             </h1>
             <p className="text-xs sm:text-sm text-ink/70">
               {activeCoupons.length > 0
-                ? `${activeCoupons.length} active ${activeCoupons.length === 1 ? "offer" : "offers"} available`
+                ? `${pluralize(activeCoupons.length, "active offer", "active offers")} available`
                 : "No active offers currently"}
             </p>
           </div>
@@ -122,7 +125,11 @@ export default async function StorePage({
         <ShareButton
           path={`/store/${slug}`}
           title={`${store.name} Promo Codes — CouponCreek`}
-          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-ink transition hover:border-coupon hover:text-coupon"
+          className={buttonClass(
+            "outline",
+            "sm",
+            "shrink-0 sm:px-5 sm:py-2 sm:text-sm",
+          )}
         />
       </div>
 
@@ -134,10 +141,10 @@ export default async function StorePage({
           rel="noopener noreferrer sponsored"
           className="mb-6 hidden overflow-hidden rounded-2xl border border-line/60 md:block"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ExternalImage
             src={store.bannerUrl}
             alt={`${store.name} promotional banner`}
+            eager
             className="w-full object-cover"
           />
         </a>
@@ -192,6 +199,6 @@ export default async function StorePage({
           items={faqItems}
         />
       </div>
-    </div>
+    </SitePage>
   );
 }

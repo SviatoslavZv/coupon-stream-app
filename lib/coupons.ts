@@ -9,6 +9,7 @@ import { toCouponType } from "@/lib/constants/coupons";
 import { isCouponExpired } from "@/lib/utils";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
+import { directCheckLink, type CheckLink } from "@/lib/check-link";
 
 /** The coupon columns the store page selects. */
 type CouponRow = Pick<
@@ -96,6 +97,8 @@ export interface AdminCouponRow {
   imageUrl: string | null;
   /** For the "no category" filter */
   category: string | null;
+  /** The offer on the store's own site, for checking it by eye. */
+  checkLink: CheckLink | null;
 }
 
 export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
@@ -104,7 +107,7 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
   const { data, error } = await supabase
     .from("coupons")
     .select(
-      "id, type, discount_label, title, code, description, expires_at, store_id, image_url, category, stores(name)",
+      "id, type, discount_label, title, code, description, expires_at, store_id, image_url, category, affiliate_link, asin, stores(name, website_url)",
     )
     .order("expires_at");
 
@@ -124,6 +127,7 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
     storeName: row.stores?.name ?? "Unknown store",
     imageUrl: row.image_url,
     category: row.category,
+    checkLink: directCheckLink(row.affiliate_link, row.asin, row.stores),
   }));
 }
 
@@ -133,7 +137,7 @@ export async function getCouponById(id: string) {
   const { data, error } = await supabase
     .from("coupons")
     .select(
-      "id, store_id, type, discount_label, title, code, description, expires_at, category, subcategory, gender, brand, affiliate_link, image_url",
+      "id, store_id, type, discount_label, title, code, description, expires_at, category, subcategory, gender, brand, affiliate_link, image_url, asin, stores(name, website_url)",
     )
     .eq("id", id)
     .maybeSingle();

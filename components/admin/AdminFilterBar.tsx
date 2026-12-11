@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import type { StoreOption } from "@/lib/stores";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 const LABEL_CLASS = "mb-1 block text-xs font-medium text-ink/60";
 
@@ -96,10 +97,7 @@ export default function AdminFilterBar({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white transition hover:bg-ink/90"
-        >
+        <button type="submit" className={buttonClass("dark")}>
           Filter
         </button>
       </Form>

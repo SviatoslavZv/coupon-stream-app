@@ -22,7 +22,10 @@ import {
   FIELD_CLASS,
   LABEL_CLASS,
   FORM_ERROR_CLASS,
+  FIELD_ERROR_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
 
 interface StoreOption {
   id: string;
@@ -238,7 +241,7 @@ export default function CouponForm({
             ))}
           </div>
           {templateError && (
-            <p className="mt-1 text-xs text-coupon">{templateError}</p>
+            <p className={FIELD_ERROR_CLASS}>{templateError}</p>
           )}
         </div>
 
@@ -299,8 +302,7 @@ export default function CouponForm({
             className={FIELD_CLASS}
           />
           {showImagePreview && (
-            // eslint-disable-next-line @next/next/no-img-element -- any store's picture, outside next/image domains
-            <img
+            <ExternalImage
               src={imageUrl.trim()}
               alt="Preview"
               className="mt-2 h-24 w-24 rounded-lg border border-line object-contain"
@@ -391,7 +393,7 @@ export default function CouponForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-coupon px-5 py-2 text-sm font-semibold text-white transition hover:bg-coupon/90 disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending
           ? "Saving…"

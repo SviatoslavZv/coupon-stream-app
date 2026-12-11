@@ -7,10 +7,12 @@ import { getGuidesForAdmin } from "@/lib/guides";
 import { getDeepLinkStoreOptions } from "@/lib/stores";
 import { getBrands } from "@/lib/brands";
 import { parseStoreProductPrefill } from "@/lib/schemas/store-products";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import StoreProductForm, {
   type LookupMessage,
   type StoreProductValues,
 } from "@/components/admin/StoreProductForm";
+import AdminPage from "@/components/admin/AdminPage";
 
 export default async function NewStoreProductPage(
   props: PageProps<"/admin/store-products/new">,
@@ -65,15 +67,11 @@ export default async function NewStoreProductPage(
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="mb-2 font-display text-2xl font-black text-ink">
-        Add Product from Store
-      </h1>
-      <p className="mb-6 text-sm text-ink/60">
-        Open the product on the store&apos;s own site, check the price and
-        stock, then paste its address here. The affiliate deep link is built
-        automatically.
-      </p>
+    <AdminPage width="form">
+      <AdminPageHeader
+        title="Add Product from Store"
+        description="Open the product on the store's own site, check the price and stock, then paste its address here. The affiliate deep link is built automatically."
+      />
       <StoreProductForm
         brands={brands}
         action={addStoreProduct}
@@ -82,6 +80,6 @@ export default async function NewStoreProductPage(
         initialValues={initialValues}
         initialLookup={initialLookup}
       />
-    </div>
+    </AdminPage>
   );
 }

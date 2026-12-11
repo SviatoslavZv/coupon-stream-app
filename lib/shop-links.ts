@@ -1,6 +1,7 @@
 // lib/shop-links.ts
 
 import { requireAdmin } from "@/lib/auth";
+import { directCheckLink, type CheckLink } from "@/lib/check-link";
 import {
   toShopLinkCheckStatus,
   toShopLinkKind,
@@ -25,6 +26,8 @@ export interface AdminShopLink {
   isActive: boolean;
   checkStatus: ShopLinkCheckStatus | null;
   lastCheckedAt: string | null;
+  /** The product on the store's own site, for checking it by eye. */
+  checkLink: CheckLink | null;
 }
 
 /** One row of ADMIN_SHOP_LINK_SELECT: the link columns plus the store name. */
@@ -44,11 +47,11 @@ type AdminShopLinkRow = Pick<
   | "check_status"
   | "last_checked_at"
 > & {
-  stores: Pick<Tables<"stores">, "name"> | null;
+  stores: Pick<Tables<"stores">, "name" | "website_url"> | null;
 };
 
 const ADMIN_SHOP_LINK_SELECT =
-  "id, store_id, kind, title, url, brand, asin, image_url, network_link_id, commission_rate, is_active, check_status, last_checked_at, stores(name)";
+  "id, store_id, kind, title, url, brand, asin, image_url, network_link_id, commission_rate, is_active, check_status, last_checked_at, stores(name, website_url)";
 
 function mapAdminShopLink(row: AdminShopLinkRow): AdminShopLink {
   return {
@@ -67,6 +70,7 @@ function mapAdminShopLink(row: AdminShopLinkRow): AdminShopLink {
     isActive: row.is_active,
     checkStatus: toShopLinkCheckStatus(row.check_status),
     lastCheckedAt: row.last_checked_at,
+    checkLink: directCheckLink(row.url, row.asin, row.stores),
   };
 }
 

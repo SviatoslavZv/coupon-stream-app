@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getCategoriesWithCoupons } from "@/lib/coupons";
 import Link from "next/link";
+import PageTitle, { PageLead } from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
+import { pluralize } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "All Coupon Categories",
@@ -16,17 +19,15 @@ export default async function CategoriesPage() {
   const categories = await getCategoriesWithCoupons();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10 animate-fade-in-up">
+    <SitePage width="grid">
       <Breadcrumbs
         items={[{ label: "Home", href: "/" }, { label: "Categories" }]}
       />
 
-      <h1 className="font-display text-2xl sm:text-3xl font-black text-ink">
-        All Categories
-      </h1>
-      <p className="mt-1 sm:mt-2 text-sm sm:text-base text-ink/70">
+      <PageTitle>All Categories</PageTitle>
+      <PageLead>
         Browse hand-picked promo codes and deals by product category.
-      </p>
+      </PageLead>
 
       {/* Responsive grid: 2 columns on phones, 3 on tablets and desktop */}
       <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
@@ -41,14 +42,13 @@ export default async function CategoriesPage() {
                   {category.label}
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-ink/80">
-                  {category.count} active{" "}
-                  {category.count === 1 ? "deal" : "deals"}
+                  {pluralize(category.count, "active deal", "active deals")}
                 </p>
               </div>
             </Link>
           </div>
         ))}
       </div>
-    </div>
+    </SitePage>
   );
 }

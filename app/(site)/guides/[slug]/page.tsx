@@ -12,6 +12,8 @@ import RelatedGuides from "@/components/guides/RelatedGuides";
 import GuideStructuredData from "@/components/seo/GuideStructuredData";
 import { truncateAtWord, formatLongDate } from "@/lib/utils";
 import { META_DESCRIPTION_MAX } from "@/lib/constants/guides";
+import PageTitle from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
 
 export async function generateMetadata(
   props: PageProps<"/guides/[slug]">,
@@ -50,7 +52,7 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
     .filter((p) => p.trim() !== "");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10 animate-fade-in-up">
+    <SitePage width="column">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -67,9 +69,7 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
       </p>
 
       <header className="mb-8">
-        <h1 className="font-display text-2xl font-black text-ink sm:text-3xl">
-          {guide.title}
-        </h1>
+        <PageTitle>{guide.title}</PageTitle>
         <p className="mt-2 text-xs text-ink/60">
           Updated{" "}
           <time dateTime={guide.updatedAt}>
@@ -90,6 +90,6 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
       </section>
 
       <RelatedGuides guides={relatedGuides} />
-    </div>
+    </SitePage>
   );
 }

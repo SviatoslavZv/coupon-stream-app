@@ -4,8 +4,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { readFormId, revalidateAdmin } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
@@ -34,7 +34,7 @@ function saveErrorMessage(code: string | undefined): string {
 }
 
 function revalidateGuide(slug: string) {
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   revalidatePath(`/guides/${slug}`);
 }
 
@@ -72,8 +72,8 @@ export async function updateGuide(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return { error: "Guide not found." };
   }
 
@@ -85,7 +85,7 @@ export async function updateGuide(
   const { data: current, error: readError } = await supabase
     .from("guides")
     .select("slug, published_at")
-    .eq("id", id.data)
+    .eq("id", id)
     .maybeSingle();
 
   if (readError || !current) {
@@ -100,7 +100,7 @@ export async function updateGuide(
   const { error } = await supabase
     .from("guides")
     .update({ ...toRow(parsed.data), published_at: publishedAt })
-    .eq("id", id.data);
+    .eq("id", id);
 
   if (error) {
     return { error: saveErrorMessage(error.code) };
@@ -116,15 +116,15 @@ export async function updateGuide(
 export async function deleteGuide(formData: FormData) {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return;
   }
 
-  const { error } = await supabase.from("guides").delete().eq("id", id.data);
+  const { error } = await supabase.from("guides").delete().eq("id", id);
   if (error) {
     throw new Error(`Failed to delete guide: ${error.message}`);
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
 }

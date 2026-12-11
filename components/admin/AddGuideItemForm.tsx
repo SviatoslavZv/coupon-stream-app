@@ -9,7 +9,16 @@ import {
 } from "@/lib/constants/guides";
 import { matchesAllWords } from "@/lib/utils";
 import type { FormState } from "@/types";
-import { FIELD_CLASS, LABEL_CLASS } from "@/components/admin/form-styles";
+import {
+  FIELD_CLASS,
+  LABEL_CLASS,
+  FORM_SUCCESS_CLASS,
+} from "@/components/admin/form-styles";
+import {
+  buttonClass,
+  QUIET_ACTION_CLASS,
+  chipClass,
+} from "@/components/ui/button-styles";
 
 /** One catalog entry that can go into the guide: a shop link or a coupon. */
 export interface GuideItemOption {
@@ -23,9 +32,6 @@ export interface GuideItemOption {
 }
 
 type SourceFilter = GuideItemSource | "all";
-
-const CHIP_CLASS =
-  "rounded-full border px-3 py-1 text-xs font-semibold transition";
 
 function searchText(option: GuideItemOption): string {
   return `${option.storeName} ${option.title} ${option.detail ?? ""}`;
@@ -94,7 +100,7 @@ export default function AddGuideItemForm({
       <input type="hidden" name="guideId" value={guideId} />
 
       {state?.error && <p className="text-sm text-coupon">{state.error}</p>}
-      {state?.success && <p className="text-sm text-green-700">Item added.</p>}
+      {state?.success && <p className={FORM_SUCCESS_CLASS}>Item added.</p>}
 
       {selected ? (
         <div className="flex items-start justify-between gap-3 rounded-lg border border-coupon bg-coupon/5 px-3 py-2">
@@ -104,7 +110,7 @@ export default function AddGuideItemForm({
           <button
             type="button"
             onClick={() => setSelectedId(null)}
-            className="shrink-0 text-xs font-medium text-ink/60 hover:text-ink"
+            className={`shrink-0 ${QUIET_ACTION_CLASS}`}
           >
             Change
           </button>
@@ -133,11 +139,7 @@ export default function AddGuideItemForm({
                 type="button"
                 onClick={() => setFilter(value)}
                 aria-pressed={filter === value}
-                className={`${CHIP_CLASS} ${
-                  filter === value
-                    ? "border-ink bg-ink text-white"
-                    : "border-line text-ink/70 hover:border-ink"
-                }`}
+                className={chipClass(filter === value)}
               >
                 {value === "all" ? "All" : GUIDE_ITEM_SOURCE_LABELS[value]}
               </button>
@@ -187,7 +189,7 @@ export default function AddGuideItemForm({
       <button
         type="submit"
         disabled={isPending || !selected}
-        className="self-start rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink/90 disabled:opacity-50"
+        className={buttonClass("dark", "md", "self-start")}
       >
         {isPending ? "Adding…" : "Add to guide"}
       </button>

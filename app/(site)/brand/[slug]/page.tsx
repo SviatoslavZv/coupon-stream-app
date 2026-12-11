@@ -1,12 +1,16 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getBrandBySlug } from "@/lib/brands";
 import { getCouponsByBrand, extractCategoryOptions } from "@/lib/coupons";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BrandStructuredData from "@/components/seo/BrandStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
-import FilterButton from "@/components/ui/FilterButton";
+import SitePage from "@/components/layout/SitePage";
+import FilterRow from "@/components/coupons/FilterRow";
+import ListingHeader from "@/components/coupons/ListingHeader";
+import CouponSummaryList from "@/components/coupons/CouponSummaryList";
+import { buildFilterHref } from "@/lib/filter-url";
+import { pluralize } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -44,22 +48,6 @@ export async function generateMetadata({
   });
 }
 
-function buildFilterUrl(
-  brandSlug: string,
-  currentCategory: string | undefined,
-  value: string,
-) {
-  const params = new URLSearchParams();
-
-  // A toggle: clicking the selected filter again clears it
-  if (currentCategory !== value) {
-    params.set("category", value);
-  }
-
-  const queryString = params.toString();
-  return `/brand/${brandSlug}${queryString ? `?${queryString}` : ""}`;
-}
-
 export default async function BrandPage({
   params,
   searchParams,
@@ -85,8 +73,10 @@ export default async function BrandPage({
     ? await getCouponsByBrand(brand.label, { category })
     : allBrandCoupons;
 
+  const basePath = `/brand/${slug}`;
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10  animate-fade-in-up">
+    <SitePage width="wide">
       <BrandStructuredData
         brandName={brand.label}
         brandSlug={slug}
@@ -101,78 +91,29 @@ export default async function BrandPage({
         ]}
       />
 
-      <div className="flex items-baseline justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-black text-ink">
-            {brand.label} Deals
-          </h1>
-          <p className="mt-2 text-ink/70">
-            {displayedCoupons.length}{" "}
-            {displayedCoupons.length === 1 ? "offer" : "offers"} across
-            department stores
-          </p>
-        </div>
+      <ListingHeader
+        title={`${brand.label} Deals`}
+        lead={`${pluralize(displayedCoupons.length, "offer")} across department stores`}
+        clearHref={hasActiveFilters ? basePath : null}
+        clearLabel="Clear filter"
+      />
 
-        {/* Clear the category filter */}
-        {hasActiveFilters && (
-          <Link
-            href={`/brand/${slug}`}
-            className="text-xs font-semibold text-coupon-dark hover:underline transition"
-          >
-            ✕ Clear filter
-          </Link>
-        )}
+      <div className="mt-6">
+        <FilterRow
+          label="Category"
+          options={categoryOptions}
+          active={category}
+          hrefFor={(value) =>
+            buildFilterHref(basePath, { category }, "category", value)
+          }
+        />
       </div>
 
-      {/* Category filters */}
-      {categoryOptions.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium uppercase text-ink/80">
-            Category
-          </span>
-          {categoryOptions.map(({ value, count }) => (
-            <FilterButton
-              key={value}
-              href={buildFilterUrl(slug, category, value)}
-              active={category === value}
-            >
-              {value} ({count})
-            </FilterButton>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-8 flex flex-col gap-3">
-        {displayedCoupons.length > 0 ? (
-          displayedCoupons.map((coupon) => (
-            <Link
-              key={coupon.id}
-              href={`/store/${coupon.storeSlug}`}
-              className="flex items-center justify-between rounded-2xl border border-line bg-white p-4 transition hover:shadow-md"
-            >
-              <div>
-                <span className="font-mono text-xs uppercase tracking-wide text-ink/80">
-                  {coupon.storeName}
-                </span>
-                <h2 className="font-medium text-ink">{coupon.title}</h2>
-              </div>
-              <span className="font-display text-lg font-black uppercase text-coupon-dark">
-                {coupon.discountLabel}
-              </span>
-            </Link>
-          ))
-        ) : (
-          <div className="text-ink/60">
-            <p>No offers found for this category.</p>
-            <Link
-              href={`/brand/${slug}`}
-              className="mt-2 inline-block text-coupon-dark hover:underline"
-            >
-              Clear filters
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
+      <CouponSummaryList
+        coupons={displayedCoupons}
+        emptyText="No offers found for this category."
+        clearHref={basePath}
+      />
+    </SitePage>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteShopLink } from "@/lib/actions/shop-links";
+import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
 
 export default function DeleteShopLinkButton({ id }: { id: string }) {
   const [state, formAction, isPending] = useActionState(deleteShopLink, null);
@@ -17,7 +18,7 @@ export default function DeleteShopLinkButton({ id }: { id: string }) {
             e.preventDefault();
           }
         }}
-        className="text-xs font-medium text-coupon hover:text-coupon/70 disabled:opacity-50"
+        className={DANGER_ACTION_CLASS}
       >
         {isPending ? "Deleting…" : "Delete"}
       </button>

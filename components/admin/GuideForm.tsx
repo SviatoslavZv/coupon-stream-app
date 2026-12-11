@@ -14,7 +14,10 @@ import {
   FIELD_CLASS,
   LABEL_CLASS,
   FORM_ERROR_CLASS,
+  FIELD_ERROR_CLASS,
+  CHECKBOX_LABEL_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 export default function GuideForm({
   action,
@@ -92,7 +95,7 @@ export default function GuideForm({
           />
         </div>
         {initialValues?.isPublished && slug !== initialValues.slug && (
-          <p className="mt-1 text-xs text-coupon">
+          <p className={FIELD_ERROR_CLASS}>
             Changing the slug of a published guide breaks existing links to it.
           </p>
         )}
@@ -199,7 +202,7 @@ export default function GuideForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-ink">
+      <label className={CHECKBOX_LABEL_CLASS}>
         <input
           type="checkbox"
           name="isPublished"
@@ -212,7 +215,7 @@ export default function GuideForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-coupon px-5 py-2 text-sm font-semibold text-white transition hover:bg-coupon/90 disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending
           ? "Saving…"

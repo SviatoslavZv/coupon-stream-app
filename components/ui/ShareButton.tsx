@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 import SharePopover from "@/components/ui/SharePopover";
+import { buttonClass } from "@/components/ui/button-styles";
 
 export default function ShareButton({
   path,
@@ -45,10 +46,7 @@ export default function ShareButton({
         ref={buttonRef}
         onClick={handleShareClick}
         aria-label="Share"
-        className={
-          className ??
-          "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-white"
-        }
+        className={className ?? buttonClass("outline", "md", "shrink-0")}
       >
         <Share2 size={16} />
         {children}

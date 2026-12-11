@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getBrandsWithCoupons } from "@/lib/coupons";
 import Link from "next/link";
+import PageTitle, { PageLead } from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
+import { pluralize } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "All Brands & Promo Codes",
@@ -16,17 +19,15 @@ export default async function BrandsPage() {
   const brands = await getBrandsWithCoupons();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10 animate-fade-in-up">
+    <SitePage width="grid">
       <Breadcrumbs
         items={[{ label: "Home", href: "/" }, { label: "Brands" }]}
       />
 
-      <h1 className="font-display text-2xl sm:text-3xl font-black text-ink">
-        All Brands
-      </h1>
-      <p className="mt-1 sm:mt-2 text-sm sm:text-base text-ink/70">
+      <PageTitle>All Brands</PageTitle>
+      <PageLead>
         Discover hand-picked promo codes and sales for leading fashion brands.
-      </p>
+      </PageLead>
 
       {/* Brand grid: 2 columns on phones */}
       <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
@@ -41,13 +42,13 @@ export default async function BrandsPage() {
                   {brand.label}
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-ink/80">
-                  {brand.count} active {brand.count === 1 ? "offer" : "offers"}
+                  {pluralize(brand.count, "active offer", "active offers")}
                 </p>
               </div>
             </Link>
           </div>
         ))}
       </div>
-    </div>
+    </SitePage>
   );
 }

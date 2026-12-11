@@ -11,15 +11,18 @@ import { GUIDE_ITEM_SOURCE_LABELS } from "@/lib/constants/guides";
 import type { AdminDetailTone, AdminGuideItem } from "@/lib/guides";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
+import {
+  buttonClass,
+  DANGER_ACTION_CLASS,
+  QUIET_ACTION_CLASS,
+} from "@/components/ui/button-styles";
+import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 
 const DETAIL_TONE_CLASS: Record<AdminDetailTone, string> = {
   success: "text-green-700",
   warning: "text-amber-700",
   danger: "text-coupon",
 };
-
-const SMALL_BUTTON_CLASS =
-  "text-xs font-medium text-ink/60 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30";
 
 export default function GuideItemRow({
   item,
@@ -56,15 +59,7 @@ export default function GuideItemRow({
           {item.checkLinks.length > 0 && (
             <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
               {item.checkLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-coupon-dark underline hover:text-coupon"
-                >
-                  {link.label}
-                </a>
+                <CheckLinkAnchor key={link.href} link={link} />
               ))}
             </p>
           )}
@@ -86,7 +81,7 @@ export default function GuideItemRow({
               value="up"
               disabled={isFirst}
               aria-label="Move up"
-              className={SMALL_BUTTON_CLASS}
+              className={QUIET_ACTION_CLASS}
             >
               ↑
             </button>
@@ -96,7 +91,7 @@ export default function GuideItemRow({
               value="down"
               disabled={isLast}
               aria-label="Move down"
-              className={SMALL_BUTTON_CLASS}
+              className={QUIET_ACTION_CLASS}
             >
               ↓
             </button>
@@ -114,7 +109,7 @@ export default function GuideItemRow({
               aria-label="New position"
               className="w-12 rounded border border-line px-1 py-0.5 text-xs text-ink focus:border-coupon focus:outline-none"
             />
-            <button type="submit" className={SMALL_BUTTON_CLASS}>
+            <button type="submit" className={QUIET_ACTION_CLASS}>
               Move
             </button>
           </form>
@@ -123,7 +118,7 @@ export default function GuideItemRow({
             <input type="hidden" name="id" value={item.id} />
             <ConfirmSubmitButton
               message="Remove this item from the guide? The link or coupon itself stays."
-              className="text-xs font-medium text-coupon hover:text-coupon/70"
+              className={DANGER_ACTION_CLASS}
             >
               Remove
             </ConfirmSubmitButton>
@@ -146,7 +141,7 @@ export default function GuideItemRow({
           <button
             type="submit"
             disabled={!isChanged || isPending}
-            className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink transition hover:border-coupon hover:text-coupon disabled:opacity-40"
+            className={buttonClass("outline", "sm")}
           >
             {isPending ? "Saving…" : "Save comment"}
           </button>

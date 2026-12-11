@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
 import { FIELD_CLASS, LABEL_CLASS } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -72,7 +73,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white transition hover:bg-ink/90 disabled:opacity-50"
+        className={buttonClass("dark")}
       >
         {isSubmitting ? "Signing in…" : "Sign in"}
       </button>

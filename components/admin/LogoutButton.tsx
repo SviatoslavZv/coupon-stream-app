@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { buttonClass } from "@/components/ui/button-styles";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -14,10 +15,7 @@ export default function LogoutButton() {
   };
 
   return (
-    <button
-      onClick={handleLogout}
-      className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-white"
-    >
+    <button onClick={handleLogout} className={buttonClass("outline")}>
       Log out
     </button>
   );

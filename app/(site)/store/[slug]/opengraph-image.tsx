@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getStoreWithCoupons } from "@/lib/coupons";
+import { pluralize } from "@/lib/utils";
 
 export const alt = "Store Promo Codes — CouponCreek";
 export const size = {
@@ -68,7 +69,7 @@ export default async function Image({
         }}
       >
         {offerCount > 0
-          ? `${offerCount} active ${offerCount === 1 ? "offer" : "offers"}`
+          ? pluralize(offerCount, "active offer", "active offers")
           : "New deals coming soon"}
       </div>
 

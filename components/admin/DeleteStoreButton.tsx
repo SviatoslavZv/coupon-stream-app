@@ -1,5 +1,7 @@
 "use client";
 
+import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
+
 export default function DeleteStoreButton() {
   return (
     <button
@@ -9,7 +11,7 @@ export default function DeleteStoreButton() {
           e.preventDefault();
         }
       }}
-      className="text-xs font-medium text-coupon hover:text-coupon/70"
+      className={DANGER_ACTION_CLASS}
     >
       Delete
     </button>

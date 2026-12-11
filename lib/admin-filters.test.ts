@@ -16,6 +16,7 @@ function coupon(overrides: Partial<AdminCouponRow>): AdminCouponRow {
     storeName: "Zulily",
     imageUrl: "https://cdn.shopify.com/a.jpg",
     category: "shoes",
+    checkLink: null,
     ...overrides,
   };
 }

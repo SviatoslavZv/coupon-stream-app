@@ -8,7 +8,16 @@ import {
   type ProductLinkPreview,
 } from "@/lib/actions/guide-items";
 import { MAX_PRODUCT_URLS } from "@/lib/product-urls";
-import { FIELD_CLASS } from "@/components/admin/form-styles";
+import {
+  FIELD_CLASS,
+  FORM_SUCCESS_CLASS,
+} from "@/components/admin/form-styles";
+import {
+  buttonClass,
+  DANGER_ACTION_CLASS,
+} from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
+import { pluralize } from "@/lib/utils";
 
 /** A read product the admin is checking before it goes into the guide */
 interface DraftProduct {
@@ -122,7 +131,7 @@ export default function BulkProductLinksForm({
           type="button"
           onClick={read}
           disabled={isReading || !text.trim()}
-          className="self-start rounded-full border border-line px-4 py-1.5 text-sm font-medium text-ink transition hover:border-coupon hover:text-coupon disabled:opacity-40"
+          className={buttonClass("outline", "md", "self-start")}
         >
           {isReading ? "Reading pages…" : "Read links"}
         </button>
@@ -146,8 +155,7 @@ export default function BulkProductLinksForm({
                 className="flex gap-3 rounded-xl border border-line p-3"
               >
                 {draft.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- any store's picture, outside next/image domains
-                  <img
+                  <ExternalImage
                     src={draft.imageUrl}
                     alt=""
                     className="h-16 w-16 shrink-0 rounded border border-line object-contain"
@@ -200,7 +208,7 @@ export default function BulkProductLinksForm({
                 <button
                   type="button"
                   onClick={() => remove(index)}
-                  className="self-start text-xs font-medium text-coupon hover:text-coupon/70"
+                  className={`self-start ${DANGER_ACTION_CLASS}`}
                 >
                   Remove
                 </button>
@@ -222,11 +230,11 @@ export default function BulkProductLinksForm({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="rounded-full bg-coupon-dark px-5 py-2 text-sm font-bold text-white transition hover:bg-coupon disabled:opacity-50"
+                className={buttonClass("primary", "lg")}
               >
                 {isSaving
                   ? "Adding…"
-                  : `Add ${drafts.length} ${drafts.length === 1 ? "product" : "products"}`}
+                  : `Add ${pluralize(drafts.length, "product")}`}
               </button>
             </div>
           </form>
@@ -234,7 +242,7 @@ export default function BulkProductLinksForm({
 
         {state?.error && <p className="text-sm text-coupon">{state.error}</p>}
         {state?.added !== undefined && (
-          <p className="text-sm text-green-700">
+          <p className={FORM_SUCCESS_CLASS}>
             Added {state.added} to the guide.
           </p>
         )}

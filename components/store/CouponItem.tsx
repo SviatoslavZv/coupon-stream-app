@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import type { Coupon } from "@/types";
 import ShareButton from "@/components/ui/ShareButton";
 import { formatShortDate, isCouponExpired } from "@/lib/utils";
-import { hasImageFailed } from "@/lib/image";
 import { openInNewTab } from "@/lib/open-in-new-tab";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
 
 // Verification label and status shown on the coupon
 interface StatusLabel {
@@ -169,15 +170,10 @@ export default function CouponItem({
         <div className="flex flex-1 items-center gap-3 sm:gap-4">
           {coupon.imageUrl && !photoFailed && (
             // Decorative: the title next to it already says what the product is, so alt is empty
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <ExternalImage
               src={coupon.imageUrl}
               alt=""
-              loading="lazy"
-              ref={(img) => {
-                if (hasImageFailed(img)) setPhotoFailed(true);
-              }}
-              onError={() => setPhotoFailed(true)}
+              onFailed={() => setPhotoFailed(true)}
               className="h-20 w-20 shrink-0 rounded-xl bg-white object-contain sm:h-28 sm:w-28"
             />
           )}
@@ -284,7 +280,7 @@ export default function CouponItem({
         <ShareButton
           path={`/store/${storeSlug}#${anchorId}`}
           title={`${coupon.title} — CouponCreek`}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink/80 transition hover:border-coupon hover:text-coupon"
+          className={buttonClass("outline", "sm")}
         >
           {isCodeType ? "Share Code" : "Share Deal"}
         </ShareButton>

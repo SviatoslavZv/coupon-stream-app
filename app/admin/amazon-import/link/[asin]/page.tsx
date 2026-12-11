@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { searchAmazonProducts, type AmazonProduct } from "@/lib/partnerboost";
@@ -7,10 +6,15 @@ import { buildProductTitle, safeImportReturnTo } from "@/lib/amazon-import";
 import { getImportedAsins } from "@/lib/amazon-imported";
 import { getGuidesForAdmin } from "@/lib/guides";
 import { importAmazonProductLink } from "@/lib/actions/amazon-import";
-import { ASIN_PATTERN, amazonProductUrl } from "@/lib/constants/amazon";
+import { ASIN_PATTERN } from "@/lib/constants/amazon";
 import { getBrands } from "@/lib/brands";
 import AmazonLinkForm from "@/components/admin/AmazonLinkForm";
 import { FORM_ERROR_CLASS } from "@/components/admin/form-styles";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPage from "@/components/admin/AdminPage";
+import AmazonProductSummary, {
+  BackToImportLink,
+} from "@/components/admin/AmazonProductSummary";
 
 type Preparation =
   | { ok: true; product: AmazonProduct; title: string; brand: string | null }
@@ -95,49 +99,26 @@ export default async function ImportAmazonLinkPage(
   )?.id;
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <Link
-        href={returnTo}
-        prefetch={false}
-        className="mb-4 inline-block text-sm text-ink/60 hover:text-coupon-dark"
-      >
-        ← Back to import
-      </Link>
+    <AdminPage width="form">
+      <BackToImportLink href={returnTo} />
 
-      <h1 className="mb-6 font-display text-2xl font-black text-ink">
-        Add Amazon Product
-      </h1>
+      <AdminPageHeader title="Add Amazon Product" />
 
       {product && (
-        <div className="mb-6 flex gap-4 rounded-2xl border border-line bg-white p-4">
-          {product.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="h-24 w-24 shrink-0 rounded-lg object-contain"
-            />
-          )}
-          <div className="text-sm">
-            <p className="font-medium leading-snug text-ink">{product.name}</p>
-            <p className="mt-1 text-xs text-ink/60">
+        <AmazonProductSummary
+          product={product}
+          checkLabel="Check on Amazon ↗"
+          details={
+            <>
               {product.asin} · commission {product.commissionPercent ?? 0}% ·{" "}
               {product.couponPercent
                 ? `coupon ${product.couponPercent}%`
                 : "no coupon"}{" "}
               · ★ {product.rating ?? "—"} (
               {product.reviews.toLocaleString("en-US")})
-            </p>
-            <a
-              href={amazonProductUrl(product.asin)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block text-xs font-semibold text-coupon-dark underline"
-            >
-              Check on Amazon ↗
-            </a>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
       {inCatalog && (
@@ -172,6 +153,6 @@ export default async function ImportAmazonLinkPage(
       ) : (
         <p className={FORM_ERROR_CLASS}>{preparation.message}</p>
       )}
-    </div>
+    </AdminPage>
   );
 }

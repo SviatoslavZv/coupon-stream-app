@@ -2,10 +2,13 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import {
+  readFormId,
+  requireFormId,
+  revalidateAdmin,
+} from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isoDateInDays } from "@/lib/utils";
 import { CouponSchema, type CouponInput } from "@/lib/schemas/coupons";
@@ -54,7 +57,7 @@ export async function createCoupon(
     };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   redirect(withNotice(ADMIN_ROUTES.coupons, "created"));
 }
 
@@ -64,8 +67,8 @@ export async function updateCoupon(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
+  const id = readFormId(formData);
+  if (id === null) {
     return { error: "Coupon not found." };
   }
 
@@ -77,14 +80,14 @@ export async function updateCoupon(
   const { error } = await supabase
     .from("coupons")
     .update(toRow(parsed.data))
-    .eq("id", id.data);
+    .eq("id", id);
   if (error) {
     return {
       error: "Could not save changes. Please check the fields and try again.",
     };
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.coupons,
@@ -95,17 +98,14 @@ export async function updateCoupon(
 export async function deleteCoupon(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
-    throw new Error("Coupon not found.");
-  }
+  const id = requireFormId(formData, "Coupon");
 
-  const { error } = await supabase.from("coupons").delete().eq("id", id.data);
+  const { error } = await supabase.from("coupons").delete().eq("id", id);
   if (error) {
     throw new Error(`Failed to delete coupon: ${error.message}`);
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   // Delete lives on the edit page, which no longer exists after this
   redirect(withNotice(ADMIN_ROUTES.coupons, "deleted"));
 }
@@ -117,37 +117,31 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
 export async function expireCoupon(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
-    throw new Error("Coupon not found.");
-  }
+  const id = requireFormId(formData, "Coupon");
 
   const { error } = await supabase
     .from("coupons")
     .update({ expires_at: isoDateInDays(-1) })
-    .eq("id", id.data);
+    .eq("id", id);
   if (error) {
     throw new Error(`Failed to expire coupon: ${error.message}`);
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
 }
 
 export async function markCouponVerified(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
-  const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) {
-    throw new Error("Coupon not found.");
-  }
+  const id = requireFormId(formData, "Coupon");
 
   const { error } = await supabase
     .from("coupons")
     .update({ last_verified_at: new Date().toISOString() })
-    .eq("id", id.data);
+    .eq("id", id);
   if (error) {
     throw new Error(`Failed to verify coupon: ${error.message}`);
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
 }

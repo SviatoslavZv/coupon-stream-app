@@ -2,9 +2,9 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateAdmin } from "@/lib/admin-actions";
 import type { FormState } from "@/types";
 import { appendGuideItem, revalidateGuidePages } from "@/lib/guide-items";
 import { buildDeepLink } from "@/lib/network-links";
@@ -91,6 +91,6 @@ export async function addStoreProduct(
     redirect(withNotice(ADMIN_ROUTES.guideEdit(input.guideId), "added"));
   }
 
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+  revalidateAdmin();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, "added"));
 }

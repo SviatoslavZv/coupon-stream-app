@@ -5,6 +5,8 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import GuideSummaryCard from "@/components/guides/GuideSummaryCard";
 import { getPublishedGuides } from "@/lib/guides";
 import { buildPageMetadata } from "@/lib/metadata";
+import PageTitle, { PageLead } from "@/components/ui/PageTitle";
+import SitePage from "@/components/layout/SitePage";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Shopping Guides: Curated Deals by Season and Style",
@@ -17,18 +19,16 @@ export default async function GuidesPage() {
   const guides = await getPublishedGuides();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10 animate-fade-in-up">
+    <SitePage width="column">
       <Breadcrumbs
         items={[{ label: "Home", href: "/" }, { label: "Guides" }]}
       />
 
-      <h1 className="font-display text-2xl sm:text-3xl font-black text-ink">
-        Shopping Guides
-      </h1>
-      <p className="mt-1 sm:mt-2 text-sm sm:text-base text-ink/70">
+      <PageTitle>Shopping Guides</PageTitle>
+      <PageLead>
         Curated picks of current deals, sorted by occasion and style. Every
         offer is checked on the store&apos;s own page before it goes live.
-      </p>
+      </PageLead>
 
       {guides.length === 0 ? (
         <p className="mt-8 text-sm text-ink/70">
@@ -43,6 +43,6 @@ export default async function GuidesPage() {
           ))}
         </ul>
       )}
-    </div>
+    </SitePage>
   );
 }

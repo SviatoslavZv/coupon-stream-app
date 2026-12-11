@@ -18,6 +18,9 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFilterBar from "@/components/admin/AdminFilterBar";
 import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import DeleteShopLinkButton from "@/components/admin/DeleteShopLinkButton";
+import { buttonClass, QUIET_ACTION_CLASS } from "@/components/ui/button-styles";
+import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
+import AdminPage from "@/components/admin/AdminPage";
 
 export const metadata: Metadata = {
   title: "Links",
@@ -47,18 +50,15 @@ export default async function AdminShopLinksPage(
       : ADMIN_ROUTES.shopLinkEdit(id);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <AdminPage width="list">
       <AdminPageHeader title="Links" count={allLinks.length}>
         <Link
           href={ADMIN_ROUTES.storeProductNew}
-          className="rounded-full bg-coupon-dark px-4 py-2 text-sm font-semibold text-white transition hover:bg-coupon"
+          className={buttonClass("primary")}
         >
           + Add from store
         </Link>
-        <Link
-          href={ADMIN_ROUTES.shopLinkNew}
-          className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink/90"
-        >
+        <Link href={ADMIN_ROUTES.shopLinkNew} className={buttonClass("dark")}>
           + Add Link
         </Link>
       </AdminPageHeader>
@@ -80,36 +80,37 @@ export default async function AdminShopLinksPage(
       />
 
       <AdminTableFrame>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-paper">
+        <table>
+          <thead>
             <tr>
-              <th className="px-5 py-3 font-medium text-ink/60">Store</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Title</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Type</th>
-              <th className="px-5 py-3 font-medium text-ink/60">Status</th>
-              <th className="px-5 py-3 font-medium text-ink/60"></th>
+              <th>Store</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {shopLinks.map((link) => (
-              <tr key={link.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3 font-medium text-ink">
-                  {link.storeName}
-                </td>
-                <td className="px-5 py-3 text-ink/80">{link.title}</td>
-                <td className="px-5 py-3 text-ink/60">
+              <tr key={link.id}>
+                <td className="font-medium text-ink">{link.storeName}</td>
+                <td className="text-ink/80">{link.title}</td>
+                <td className="text-ink/60">
                   {SHOP_LINK_KIND_LABELS[link.kind]}
                 </td>
                 <td
-                  className={`px-5 py-3 text-xs font-medium ${link.isActive ? "text-green-600" : "text-ink/40"}`}
+                  className={`text-xs font-medium ${link.isActive ? "text-green-600" : "text-ink/40"}`}
                 >
                   {link.isActive ? "Active" : "Hidden"}
                 </td>
-                <td className="px-5 py-3">
+                <td>
                   <div className="flex items-start justify-end gap-3">
+                    {link.checkLink && (
+                      <CheckLinkAnchor link={link.checkLink} compact />
+                    )}
                     <Link
                       href={editHref(link.id)}
-                      className="text-xs font-medium text-ink/60 hover:text-ink"
+                      className={QUIET_ACTION_CLASS}
                     >
                       Edit
                     </Link>
@@ -120,7 +121,7 @@ export default async function AdminShopLinksPage(
             ))}
             {shopLinks.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-ink/60">
+                <td colSpan={5} className="py-8! text-center text-ink/60">
                   No links match these filters.
                 </td>
               </tr>
@@ -128,6 +129,6 @@ export default async function AdminShopLinksPage(
           </tbody>
         </table>
       </AdminTableFrame>
-    </div>
+    </AdminPage>
   );
 }

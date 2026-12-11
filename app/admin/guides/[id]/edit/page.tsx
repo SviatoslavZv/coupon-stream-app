@@ -4,6 +4,8 @@ import { getGuideForEdit } from "@/lib/guides";
 import { updateGuide } from "@/lib/actions/guides";
 import GuideForm from "@/components/admin/GuideForm";
 import GuideItemsEditor from "@/components/admin/GuideItemsEditor";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPage from "@/components/admin/AdminPage";
 
 export default async function EditGuidePage(
   props: PageProps<"/admin/guides/[id]/edit">,
@@ -16,11 +18,8 @@ export default async function EditGuidePage(
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-black text-ink">
-          Edit Guide
-        </h1>
+    <AdminPage width="editor">
+      <AdminPageHeader title="Edit Guide">
         {guide.isPublished && (
           <Link
             href={`/guides/${guide.slug}`}
@@ -30,12 +29,12 @@ export default async function EditGuidePage(
             View on site ↗
           </Link>
         )}
-      </div>
+      </AdminPageHeader>
       <GuideForm action={updateGuide} initialValues={guide} />
       <GuideItemsEditor
         guideId={guide.id}
         guide={{ intro: guide.intro, metaDescription: guide.metaDescription }}
       />
-    </div>
+    </AdminPage>
   );
 }

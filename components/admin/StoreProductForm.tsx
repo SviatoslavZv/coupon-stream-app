@@ -16,6 +16,8 @@ import {
   LABEL_CLASS,
   FORM_ERROR_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
+import ExternalImage from "@/components/ui/ExternalImage";
 
 interface GuideOption {
   id: string;
@@ -121,14 +123,6 @@ export default function StoreProductForm({
     setValues((prev) => ({ ...prev, imageUrl: "" }));
   }
 
-  // The page is rendered on the server, so the picture may fail before React starts listening for onError.
-  // When React gets the <img>, check whether the browser already gave up on it.
-  function checkFailedImage(img: HTMLImageElement | null) {
-    if (img?.complete && img.naturalWidth === 0) {
-      setBrokenImageUrl(imageUrl.trim());
-    }
-  }
-
   return (
     <form action={formAction} className="flex flex-col gap-4">
       {state?.error && <div className={FORM_ERROR_CLASS}>{state.error}</div>}
@@ -181,7 +175,7 @@ export default function StoreProductForm({
           type="button"
           onClick={handleFetchDetails}
           disabled={isFetching || !values.storeId || !values.productUrl}
-          className="mt-2 rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-ink transition hover:border-coupon hover:text-coupon-dark disabled:opacity-50"
+          className={buttonClass("outline", "sm", "mt-2")}
         >
           {isFetching ? "Fetching…" : "Fetch title and image"}
         </button>
@@ -235,12 +229,10 @@ export default function StoreProductForm({
           className={FIELD_CLASS}
         />
         {showPreview && !isImageBroken && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ExternalImage
             src={imageUrl.trim()}
             alt="Product preview"
-            ref={checkFailedImage}
-            onError={() => setBrokenImageUrl(imageUrl.trim())}
+            onFailed={() => setBrokenImageUrl(imageUrl.trim())}
             className="mt-2 h-24 w-24 rounded-lg border border-line object-contain"
           />
         )}
@@ -254,7 +246,7 @@ export default function StoreProductForm({
             <button
               type="button"
               onClick={clearImage}
-              className="mt-2 rounded-full border border-coupon px-3 py-1 font-semibold transition hover:bg-coupon hover:text-white"
+              className={buttonClass("outline", "sm", "mt-2")}
             >
               Clear image
             </button>
@@ -304,7 +296,7 @@ export default function StoreProductForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-coupon-dark px-5 py-2.5 text-sm font-bold text-white transition hover:bg-coupon disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending ? "Saving…" : guideId ? "Add to guide" : "Add to catalog"}
       </button>

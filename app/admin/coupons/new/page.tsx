@@ -15,6 +15,8 @@ import {
   type StoreProductPrefill,
 } from "@/lib/schemas/store-products";
 import { buildProductCouponDraft, isUsdSale } from "@/lib/product-coupon";
+import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminPage from "@/components/admin/AdminPage";
 
 /**
  * The fields of the coupon to copy, without its id and expiry date:
@@ -87,14 +89,16 @@ export default async function NewCouponPage(
       );
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="mb-6 font-display text-2xl font-black text-ink">
-        {copied
-          ? "Duplicate Coupon"
-          : productSale
-            ? "Product Sale Coupon"
-            : "Add Coupon"}
-      </h1>
+    <AdminPage width="form">
+      <AdminPageHeader
+        title={
+          copied
+            ? "Duplicate Coupon"
+            : productSale
+              ? "Product Sale Coupon"
+              : "Add Coupon"
+        }
+      />
 
       <NewCouponForm
         action={createCoupon}
@@ -103,6 +107,6 @@ export default async function NewCouponPage(
         activeCoupons={coupons}
         initialValues={copied ?? productSale}
       />
-    </div>
+    </AdminPage>
   );
 }

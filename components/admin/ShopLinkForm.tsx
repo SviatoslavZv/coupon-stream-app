@@ -16,7 +16,9 @@ import {
   FIELD_CLASS,
   LABEL_CLASS,
   FORM_ERROR_CLASS,
+  CHECKBOX_LABEL_CLASS,
 } from "@/components/admin/form-styles";
+import { buttonClass } from "@/components/ui/button-styles";
 
 export default function ShopLinkForm({
   action,
@@ -246,7 +248,7 @@ export default function ShopLinkForm({
         </div>
       </details>
 
-      <label className="flex items-center gap-2 text-sm text-ink">
+      <label className={CHECKBOX_LABEL_CLASS}>
         <input
           type="checkbox"
           name="isActive"
@@ -259,7 +261,7 @@ export default function ShopLinkForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-coupon px-5 py-2 text-sm font-semibold text-white transition hover:bg-coupon/90 disabled:opacity-50"
+        className={buttonClass("primary", "lg", "self-start")}
       >
         {isPending ? "Saving…" : initialValues ? "Save Changes" : "Create Link"}
       </button>
