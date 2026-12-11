@@ -5,11 +5,12 @@ import type { AdminGuideRow } from "@/lib/guides";
 import type { AdminShopLink } from "@/lib/shop-links";
 import type { Store } from "@/types";
 import { EXPIRING_SOON_DAYS } from "@/lib/constants/admin";
-import { isCouponExpired, isoDateInDays } from "@/lib/utils";
+import { isCouponExpired, isCouponLive, isoDateInDays } from "@/lib/utils";
 
 export interface DashboardCounts {
   stores: number;
   activeCoupons: number;
+  scheduledCoupons: number;
   expiredCoupons: number;
   activeLinks: number;
   publishedGuides: number;
@@ -34,9 +35,10 @@ export function buildDashboardSummary(
   },
   now: Date = new Date(),
 ): DashboardSummary {
-  const activeCoupons = data.coupons.filter(
+  const openCoupons = data.coupons.filter(
     (coupon) => !isCouponExpired(coupon.expiresAt),
   );
+  const activeCoupons = openCoupons.filter((coupon) => isCouponLive(coupon));
   const lastSoonDay = isoDateInDays(EXPIRING_SOON_DAYS, now);
   const draftGuides = data.guides.filter((guide) => !guide.isPublished);
 
@@ -44,7 +46,8 @@ export function buildDashboardSummary(
     counts: {
       stores: data.stores.length,
       activeCoupons: activeCoupons.length,
-      expiredCoupons: data.coupons.length - activeCoupons.length,
+      scheduledCoupons: openCoupons.length - activeCoupons.length,
+      expiredCoupons: data.coupons.length - openCoupons.length,
       activeLinks: data.links.filter((link) => link.isActive).length,
       publishedGuides: data.guides.length - draftGuides.length,
     },

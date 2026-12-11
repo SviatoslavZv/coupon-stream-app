@@ -23,6 +23,11 @@ export const CouponFieldsSchema = z.object({
   title: requiredText("Title is required."),
   code: optionalText,
   description: requiredText("Description is required."),
+  /** Empty: live at once. A date: hidden from visitors until that day. */
+  startsAt: optionalText.refine(
+    (value) => value === null || DATE_PATTERN.test(value),
+    "Choose a valid start date.",
+  ),
   expiresAt: z.string().regex(DATE_PATTERN, "Choose an expiry date."),
   category: optionalOneOf(
     CATEGORIES.map((item) => item.slug),
@@ -49,9 +54,18 @@ export const CouponSchema = CouponFieldsSchema.refine(
     message: "Subcategory does not match the category.",
     path: ["subcategory"],
   },
-).refine((input) => input.type !== "code" || input.code !== null, {
-  message: "Enter the coupon code.",
-  path: ["code"],
-});
+)
+  .refine(
+    // YYYY-MM-DD strings compare as dates
+    (input) => input.startsAt === null || input.startsAt <= input.expiresAt,
+    {
+      message: "The start date must be on or before the expiry date.",
+      path: ["startsAt"],
+    },
+  )
+  .refine((input) => input.type !== "code" || input.code !== null, {
+    message: "Enter the coupon code.",
+    path: ["code"],
+  });
 
 export type CouponInput = z.infer<typeof CouponSchema>;

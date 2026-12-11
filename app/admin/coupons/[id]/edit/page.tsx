@@ -15,6 +15,7 @@ import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 import { directCheckLink } from "@/lib/check-link";
 import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
 import AdminPage from "@/components/admin/AdminPage";
+import { couponFormValues } from "@/lib/coupon-form-values";
 
 export default async function EditCouponPage(
   props: PageProps<"/admin/coupons/[id]/edit">,
@@ -51,22 +52,7 @@ export default async function EditCouponPage(
         brands={brands}
         storeOptions={storeOptions}
         hiddenFields={{ [RETURN_TO_PARAM]: returnTo }}
-        initialValues={{
-          id: coupon.id,
-          storeId: coupon.store_id,
-          type: coupon.type,
-          discountLabel: coupon.discount_label,
-          title: coupon.title,
-          code: coupon.code ?? undefined,
-          description: coupon.description,
-          expiresAt: coupon.expires_at,
-          category: coupon.category,
-          subcategory: coupon.subcategory,
-          gender: coupon.gender,
-          brand: coupon.brand,
-          affiliateLink: coupon.affiliate_link,
-          imageUrl: coupon.image_url,
-        }}
+        initialValues={couponFormValues(coupon)}
       />
 
       {/* Outside the coupon form: a form cannot hold another form */}

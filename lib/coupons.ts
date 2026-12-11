@@ -6,7 +6,12 @@ import { cache } from "react";
 import { CATEGORIES } from "@/lib/constants/taxonomy";
 import { getBrands } from "@/lib/brands";
 import { toCouponType } from "@/lib/constants/coupons";
-import { isCouponExpired } from "@/lib/utils";
+import {
+  couponChangedAt,
+  isCouponExpired,
+  isCouponStarted,
+  laterDate,
+} from "@/lib/utils";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
 import { directCheckLink, type CheckLink } from "@/lib/check-link";
@@ -20,6 +25,7 @@ type CouponRow = Pick<
   | "title"
   | "code"
   | "description"
+  | "starts_at"
   | "expires_at"
   | "last_verified_at"
   | "affiliate_link"
@@ -41,6 +47,45 @@ function mapCoupon(row: CouponRow): Coupon {
   };
 }
 
+/** Live on the site now: started and not expired. */
+function isLiveRow(row: {
+  starts_at: string | null;
+  expires_at: string;
+}): boolean {
+  return isCouponStarted(row.starts_at) && !isCouponExpired(row.expires_at);
+}
+
+type DatedCouponRow = {
+  starts_at: string | null;
+  expires_at: string;
+  updated_at: string | null;
+  created_at: string | null;
+};
+
+/**
+ * Live coupons grouped by one field (brand, category): how many, and when the
+ * group last changed (an edit or a coupon going live), for the sitemap.
+ */
+function summarizeLiveCoupons<Row extends DatedCouponRow>(
+  rows: readonly Row[],
+  keyOf: (row: Row) => string | null,
+): Map<string, { count: number; lastModified?: string }> {
+  const summary = new Map<string, { count: number; lastModified?: string }>();
+
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (!key || !isLiveRow(row)) continue;
+
+    const existing = summary.get(key);
+    summary.set(key, {
+      count: (existing?.count ?? 0) + 1,
+      lastModified: laterDate(existing?.lastModified, couponChangedAt(row)),
+    });
+  }
+
+  return summary;
+}
+
 // cache(): generateMetadata and the page ask for the same store, the database is asked once
 export const getStoreWithCoupons = cache(
   async (
@@ -57,7 +102,7 @@ export const getStoreWithCoupons = cache(
     const { data, error } = await supabase
       .from("stores")
       .select(
-        "slug, name, logo_url, banner_url, banner_link, coupons(id, type, discount_label, title, code, description, expires_at, last_verified_at, affiliate_link, image_url)",
+        "slug, name, logo_url, banner_url, banner_link, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, affiliate_link, image_url)",
       )
       .eq("slug", slug.toLowerCase())
       .maybeSingle();
@@ -78,7 +123,10 @@ export const getStoreWithCoupons = cache(
         bannerUrl: data.banner_url,
         bannerLink: data.banner_link,
       },
-      coupons: data.coupons.map(mapCoupon),
+      // A coupon added ahead of its start stays off the page until that day
+      coupons: data.coupons
+        .filter((coupon) => isCouponStarted(coupon.starts_at))
+        .map(mapCoupon),
     };
   },
 );
@@ -90,6 +138,8 @@ export interface AdminCouponRow {
   title: string;
   code?: string;
   description: string;
+  /** Null: live since it was added. A date: hidden from visitors until then. */
+  startsAt: string | null;
   expiresAt: string;
   storeId: string;
   storeName: string;
@@ -107,7 +157,7 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
   const { data, error } = await supabase
     .from("coupons")
     .select(
-      "id, type, discount_label, title, code, description, expires_at, store_id, image_url, category, affiliate_link, asin, stores(name, website_url)",
+      "id, type, discount_label, title, code, description, starts_at, expires_at, store_id, image_url, category, affiliate_link, asin, stores(name, website_url)",
     )
     .order("expires_at");
 
@@ -122,6 +172,7 @@ export async function getAllCouponsForAdmin(): Promise<AdminCouponRow[]> {
     title: row.title,
     code: row.code ?? undefined,
     description: row.description,
+    startsAt: row.starts_at,
     expiresAt: row.expires_at,
     storeId: row.store_id,
     storeName: row.stores?.name ?? "Unknown store",
@@ -137,7 +188,7 @@ export async function getCouponById(id: string) {
   const { data, error } = await supabase
     .from("coupons")
     .select(
-      "id, store_id, type, discount_label, title, code, description, expires_at, category, subcategory, gender, brand, affiliate_link, image_url, asin, stores(name, website_url)",
+      "id, store_id, type, discount_label, title, code, description, starts_at, expires_at, category, subcategory, gender, brand, affiliate_link, image_url, asin, stores(name, website_url)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -171,7 +222,7 @@ export const getCouponsByCategory = cache(
     let query = supabase
       .from("coupons")
       .select(
-        "id, discount_label, title, subcategory, gender, brand, expires_at, stores(name, slug), brands(slug)",
+        "id, discount_label, title, subcategory, gender, brand, starts_at, expires_at, stores(name, slug), brands(slug)",
       )
       .eq("category", category.toLowerCase());
 
@@ -192,7 +243,7 @@ export const getCouponsByCategory = cache(
     }
 
     return data
-      .filter((row) => !isCouponExpired(row.expires_at))
+      .filter((row) => isLiveRow(row))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,
@@ -213,38 +264,22 @@ export interface FilterOption {
   count: number;
 }
 
-export function extractFilterOptions(coupons: CategoryCoupon[]) {
-  const subcategoryCounts = new Map<string, number>();
-  const genderCounts = new Map<string, number>();
-  const brandCounts = new Map<string, number>();
-
-  for (const coupon of coupons) {
-    if (coupon.subcategory) {
-      subcategoryCounts.set(
-        coupon.subcategory,
-        (subcategoryCounts.get(coupon.subcategory) ?? 0) + 1,
-      );
-    }
-    if (coupon.gender) {
-      genderCounts.set(
-        coupon.gender,
-        (genderCounts.get(coupon.gender) ?? 0) + 1,
-      );
-    }
-    if (coupon.brand) {
-      brandCounts.set(coupon.brand, (brandCounts.get(coupon.brand) ?? 0) + 1);
-    }
+/** Counts how many coupons have each value, most common first; empty values are skipped. */
+function countOptions(values: readonly (string | null)[]): FilterOption[] {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
   }
+  return [...counts.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count);
+}
 
-  const toSortedOptions = (counts: Map<string, number>): FilterOption[] =>
-    [...counts.entries()]
-      .map(([value, count]) => ({ value, count }))
-      .sort((a, b) => b.count - a.count);
-
+export function extractFilterOptions(coupons: CategoryCoupon[]) {
   return {
-    subcategories: toSortedOptions(subcategoryCounts),
-    genders: toSortedOptions(genderCounts),
-    brands: toSortedOptions(brandCounts),
+    subcategories: countOptions(coupons.map((coupon) => coupon.subcategory)),
+    genders: countOptions(coupons.map((coupon) => coupon.gender)),
+    brands: countOptions(coupons.map((coupon) => coupon.brand)),
   };
 }
 
@@ -267,7 +302,7 @@ export const getCouponsByBrand = cache(
     let query = supabase
       .from("coupons")
       .select(
-        "id, discount_label, title, category, expires_at, stores(name, slug)",
+        "id, discount_label, title, category, starts_at, expires_at, stores(name, slug)",
       )
       .eq("brand", brand);
 
@@ -282,7 +317,7 @@ export const getCouponsByBrand = cache(
     }
 
     return data
-      .filter((row) => !isCouponExpired(row.expires_at))
+      .filter((row) => isLiveRow(row))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,
@@ -296,20 +331,7 @@ export const getCouponsByBrand = cache(
 export function extractCategoryOptions(
   coupons: { category: string | null }[],
 ): FilterOption[] {
-  const categoryCounts = new Map<string, number>();
-
-  for (const coupon of coupons) {
-    if (coupon.category) {
-      categoryCounts.set(
-        coupon.category,
-        (categoryCounts.get(coupon.category) ?? 0) + 1,
-      );
-    }
-  }
-
-  return [...categoryCounts.entries()]
-    .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count);
+  return countOptions(coupons.map((coupon) => coupon.category));
 }
 
 export interface BrandSummary {
@@ -325,7 +347,7 @@ export async function getBrandsWithCoupons(): Promise<BrandSummary[]> {
   const [{ data, error }, brands] = await Promise.all([
     supabase
       .from("coupons")
-      .select("brand, expires_at, updated_at, created_at")
+      .select("brand, starts_at, expires_at, updated_at, created_at")
       .not("brand", "is", null),
     getBrands(),
   ]);
@@ -334,27 +356,7 @@ export async function getBrandsWithCoupons(): Promise<BrandSummary[]> {
     throw new Error(`Failed to fetch brands: ${error.message}`);
   }
 
-  const brandMeta = new Map<string, { count: number; lastModified?: string }>();
-
-  for (const row of data) {
-    // The query skips rows without a brand, but the type cannot know that: the check narrows it to string
-    if (!row.brand || isCouponExpired(row.expires_at)) continue;
-
-    const existing = brandMeta.get(row.brand);
-    const rowDate = row.updated_at || row.created_at;
-
-    let latestDate = existing?.lastModified;
-    if (rowDate) {
-      if (!latestDate || new Date(rowDate) > new Date(latestDate)) {
-        latestDate = rowDate;
-      }
-    }
-
-    brandMeta.set(row.brand, {
-      count: (existing?.count ?? 0) + 1,
-      lastModified: latestDate,
-    });
-  }
+  const brandMeta = summarizeLiveCoupons(data, (row) => row.brand);
 
   return brands
     .filter((b) => brandMeta.has(b.label))
@@ -378,37 +380,14 @@ export async function getCategoriesWithCoupons(): Promise<CategorySummary[]> {
 
   const { data, error } = await supabase
     .from("coupons")
-    .select("category, expires_at, updated_at, created_at")
+    .select("category, starts_at, expires_at, updated_at, created_at")
     .not("category", "is", null);
 
   if (error) {
     throw new Error(`Failed to fetch categories: ${error.message}`);
   }
 
-  const categoryMeta = new Map<
-    string,
-    { count: number; lastModified?: string }
-  >();
-
-  for (const row of data) {
-    // Same as for brands: the check tells TypeScript that category is a string here
-    if (!row.category || isCouponExpired(row.expires_at)) continue;
-
-    const existing = categoryMeta.get(row.category);
-    const rowDate = row.updated_at || row.created_at;
-
-    let latestDate = existing?.lastModified;
-    if (rowDate) {
-      if (!latestDate || new Date(rowDate) > new Date(latestDate)) {
-        latestDate = rowDate;
-      }
-    }
-
-    categoryMeta.set(row.category, {
-      count: (existing?.count ?? 0) + 1,
-      lastModified: latestDate,
-    });
-  }
+  const categoryMeta = summarizeLiveCoupons(data, (row) => row.category);
 
   return CATEGORIES.filter((c) => categoryMeta.has(c.slug)).map((c) => ({
     slug: c.slug,

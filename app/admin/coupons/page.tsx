@@ -8,8 +8,12 @@ import {
   COUPON_STATUS_LABELS,
   parseAdminCouponFilters,
 } from "@/lib/schemas/admin-filters";
-import { isCouponExpired } from "@/lib/utils";
-import { expireCoupon, markCouponVerified } from "@/lib/actions/coupons";
+import { isCouponExpired, isCouponStarted } from "@/lib/utils";
+import {
+  expireCoupon,
+  markCouponVerified,
+  startCouponNow,
+} from "@/lib/actions/coupons";
 import {
   ADMIN_ROUTES,
   RETURN_TO_PARAM,
@@ -120,10 +124,16 @@ export default async function AdminCouponsPage(
                 <td className="text-ink/80">{coupon.title}</td>
                 <td className="whitespace-nowrap font-mono text-ink/60">
                   {coupon.expiresAt}
-                  {isCouponExpired(coupon.expiresAt) && (
+                  {isCouponExpired(coupon.expiresAt) ? (
                     <span className="ml-2 font-sans text-xs font-medium text-coupon">
                       Expired
                     </span>
+                  ) : (
+                    !isCouponStarted(coupon.startsAt) && (
+                      <span className="ml-2 font-sans text-xs font-medium text-amber-700">
+                        Starts {coupon.startsAt}
+                      </span>
+                    )
                   )}
                 </td>
                 <td>
@@ -152,16 +162,28 @@ export default async function AdminCouponsPage(
                     >
                       Duplicate
                     </Link>
-                    {!isCouponExpired(coupon.expiresAt) && (
-                      <form action={expireCoupon}>
+                    {!isCouponStarted(coupon.startsAt) ? (
+                      <form action={startCouponNow}>
                         <input type="hidden" name="id" value={coupon.id} />
                         <ConfirmSubmitButton
-                          message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
-                          className={`whitespace-nowrap ${DANGER_ACTION_CLASS}`}
+                          message={`Make "${coupon.title}" live now, before its start date?`}
+                          className={`whitespace-nowrap ${QUIET_ACTION_CLASS}`}
                         >
-                          Expire now
+                          Start now
                         </ConfirmSubmitButton>
                       </form>
+                    ) : (
+                      !isCouponExpired(coupon.expiresAt) && (
+                        <form action={expireCoupon}>
+                          <input type="hidden" name="id" value={coupon.id} />
+                          <ConfirmSubmitButton
+                            message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
+                            className={`whitespace-nowrap ${DANGER_ACTION_CLASS}`}
+                          >
+                            Expire now
+                          </ConfirmSubmitButton>
+                        </form>
+                      )
                     )}
                   </div>
                 </td>

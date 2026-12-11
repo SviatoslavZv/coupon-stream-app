@@ -1,7 +1,12 @@
 // lib/utils.test.ts
 
 import { describe, expect, it } from "vitest";
-import { isoDateInDays } from "@/lib/utils";
+import {
+  couponChangedAt,
+  isCouponStarted,
+  isoDateInDays,
+  laterDate,
+} from "@/lib/utils";
 
 describe("isoDateInDays", () => {
   it("counts days forward and back across a month end", () => {
@@ -14,5 +19,60 @@ describe("isoDateInDays", () => {
     const from = new Date("2026-12-04T12:00:00Z");
     isoDateInDays(7, from);
     expect(from.toISOString()).toBe("2026-12-04T12:00:00.000Z");
+  });
+});
+
+describe("isCouponStarted", () => {
+  const now = new Date("2026-12-15T00:30:00Z");
+
+  it("treats an empty start date as started", () => {
+    expect(isCouponStarted(null, now)).toBe(true);
+  });
+
+  it("starts at 00:00 UTC of the start day", () => {
+    expect(isCouponStarted("2026-12-15", now)).toBe(true);
+    expect(isCouponStarted("2026-12-16", now)).toBe(false);
+  });
+});
+
+describe("laterDate", () => {
+  it("picks the later date and survives a missing one", () => {
+    expect(laterDate("2026-12-01T10:00:00Z", "2026-12-03T00:00:00Z")).toBe(
+      "2026-12-03T00:00:00Z",
+    );
+    expect(laterDate(null, "2026-12-03T00:00:00Z")).toBe(
+      "2026-12-03T00:00:00Z",
+    );
+    expect(laterDate(undefined, null)).toBeUndefined();
+  });
+});
+
+describe("couponChangedAt", () => {
+  const now = new Date("2026-12-15T06:00:00Z");
+
+  it("uses the start day when the coupon went live after its last edit", () => {
+    expect(
+      couponChangedAt(
+        {
+          updated_at: "2026-12-10T12:00:00Z",
+          created_at: "2026-12-10T12:00:00Z",
+          starts_at: "2026-12-15",
+        },
+        now,
+      ),
+    ).toBe("2026-12-15T00:00:00.000Z");
+  });
+
+  it("ignores a start day that has not come yet", () => {
+    expect(
+      couponChangedAt(
+        {
+          updated_at: "2026-12-10T12:00:00Z",
+          created_at: "2026-12-10T12:00:00Z",
+          starts_at: "2026-12-20",
+        },
+        now,
+      ),
+    ).toBe("2026-12-10T12:00:00Z");
   });
 });

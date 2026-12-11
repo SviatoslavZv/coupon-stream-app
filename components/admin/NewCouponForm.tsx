@@ -10,6 +10,7 @@ import type { AdminCouponRow } from "@/lib/coupons";
 import type { Brand } from "@/lib/brands";
 import type { StoreSiteOption } from "@/lib/stores";
 import type { FormState } from "@/types";
+import { isoDateInDays } from "@/lib/utils";
 
 /** Turns a read offer into starting values for the coupon form */
 function toFormValues(
@@ -25,6 +26,11 @@ function toFormValues(
     code: offer.code ?? "",
     title: offer.text ?? "",
     description: offer.text ?? "",
+    // Only a future start matters: an offer that already began is live at once
+    startsAt:
+      offer.startsOn && offer.startsOn > isoDateInDays(0)
+        ? offer.startsOn
+        : undefined,
     expiresAt: offer.expiresAt ?? undefined,
     brand: offer.brand,
     affiliateLink: offer.affiliateLink,

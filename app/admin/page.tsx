@@ -52,6 +52,11 @@ export default async function AdminDashboard() {
       href: withQuery(ADMIN_ROUTES.coupons, { status: "active" }),
     },
     {
+      label: "Scheduled coupons",
+      value: counts.scheduledCoupons,
+      href: withQuery(ADMIN_ROUTES.coupons, { status: "scheduled" }),
+    },
+    {
       label: "Expired coupons",
       value: counts.expiredCoupons,
       href: withQuery(ADMIN_ROUTES.coupons, { status: "expired" }),

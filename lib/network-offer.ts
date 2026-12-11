@@ -294,7 +294,9 @@ export function parseNetworkOffer(
   const expiresAt = endDate ? isoDateInDays(-1, endDate) : null;
 
   if (startsOn && startsOn > todayIso) {
-    warnings.push(`Starts on ${startsOn}: add it on that day, not before.`);
+    warnings.push(
+      `Starts on ${startsOn}: Starts At is filled in, the coupon goes live on the site that day by itself.`,
+    );
   }
   if (!endDate) {
     warnings.push(

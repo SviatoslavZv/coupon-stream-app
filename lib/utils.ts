@@ -41,6 +41,61 @@ export function isCouponExpired(expiresAt?: string | null): boolean {
   return expiryDate.getTime() < Date.now();
 }
 
+/**
+ * True when a coupon's offer has begun: no start date, or the start day (UTC) has come.
+ * Days count in UTC like the expiry date: networks start offers at 00:00 GMT.
+ */
+export function isCouponStarted(
+  startsAt?: string | null,
+  now: Date = new Date(),
+): boolean {
+  if (!startsAt) return true;
+
+  const startDate = new Date(startsAt);
+  if (isNaN(startDate.getTime())) return true;
+
+  return startDate.getTime() <= now.getTime();
+}
+
+/** True when a coupon is live on the site: started and not expired. */
+export function isCouponLive(coupon: {
+  startsAt?: string | null;
+  expiresAt?: string | null;
+}): boolean {
+  return isCouponStarted(coupon.startsAt) && !isCouponExpired(coupon.expiresAt);
+}
+
+/** The later of two dates (ISO strings); undefined only when both are missing. */
+export function laterDate(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): string | undefined {
+  if (!a) return b ?? undefined;
+  if (!b) return a;
+  return new Date(a) > new Date(b) ? a : b;
+}
+
+/**
+ * When a coupon last changed what a page shows: its last edit, or its start day
+ * if that came later (a coupon that went live today changes the page today,
+ * though nobody edited it). Feeds the sitemap and IndexNow.
+ */
+export function couponChangedAt(
+  row: {
+    updated_at: string | null;
+    created_at: string | null;
+    starts_at: string | null;
+  },
+  now: Date = new Date(),
+): string | undefined {
+  const edited = row.updated_at ?? row.created_at;
+  const started =
+    row.starts_at && isCouponStarted(row.starts_at, now)
+      ? new Date(row.starts_at).toISOString()
+      : null;
+  return laterDate(edited, started);
+}
+
 export function truncateAtWord(text: string, maxLength: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= maxLength) return clean;

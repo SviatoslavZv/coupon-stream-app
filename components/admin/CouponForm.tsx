@@ -40,6 +40,7 @@ export interface CouponFormValues {
   title?: string;
   code?: string;
   description?: string;
+  startsAt?: string | null;
   expiresAt?: string;
   category?: string | null;
   subcategory?: string | null;
@@ -258,6 +259,22 @@ export default function CouponForm({
             onChange={(e) => setDescription(e.target.value)}
             className={FIELD_CLASS}
           />
+        </div>
+
+        <div>
+          <label htmlFor="startsAt" className={LABEL_CLASS}>
+            Starts At (optional)
+          </label>
+          <input
+            id="startsAt"
+            name="startsAt"
+            type="date"
+            defaultValue={initialValues?.startsAt ?? ""}
+            className={FIELD_CLASS}
+          />
+          <p className="mt-1 text-xs text-ink/50">
+            Empty: live at once. A date: hidden until that day.
+          </p>
         </div>
 
         <div>

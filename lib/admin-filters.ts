@@ -6,7 +6,7 @@ import type {
   AdminCouponFilters,
   AdminLinkFilters,
 } from "@/lib/schemas/admin-filters";
-import { isCouponExpired } from "@/lib/utils";
+import { isCouponExpired, isCouponStarted } from "@/lib/utils";
 
 /** Case-insensitive "contains" over several text fields. */
 function matchesText(
@@ -27,8 +27,11 @@ export function filterAdminCoupons(
     if (store && coupon.storeId !== store) return false;
 
     const expired = isCouponExpired(coupon.expiresAt);
+    const scheduled = !isCouponStarted(coupon.startsAt);
     if (status === "expired" && !expired) return false;
-    // "Active" and both "gap" filters show only live coupons
+    if (status === "scheduled" && !scheduled) return false;
+    if (status === "active" && scheduled) return false;
+    // "Active", "Scheduled" and both "gap" filters skip ended coupons
     if (status !== "all" && status !== "expired" && expired) return false;
     if (status === "no-image" && coupon.imageUrl) return false;
     if (status === "no-category" && coupon.category) return false;

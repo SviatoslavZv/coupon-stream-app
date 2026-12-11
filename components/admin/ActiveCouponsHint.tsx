@@ -1,5 +1,5 @@
 import type { AdminCouponRow } from "@/lib/coupons";
-import { formatShortDate } from "@/lib/utils";
+import { formatShortDate, isCouponStarted } from "@/lib/utils";
 
 /** The store's live coupons under the store field, so a duplicate is seen before saving. */
 export default function ActiveCouponsHint({
@@ -10,14 +10,17 @@ export default function ActiveCouponsHint({
 }) {
   if (coupons.length === 0) {
     return (
-      <p className="text-xs text-ink/50">No live coupons at this store yet.</p>
+      <p className="text-xs text-ink/50">
+        No live or scheduled coupons at this store yet.
+      </p>
     );
   }
 
   return (
     <details className="rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink/80">
       <summary className="cursor-pointer font-medium text-ink">
-        Live coupons at this store ({coupons.length}): check for duplicates
+        Live and scheduled coupons at this store ({coupons.length}): check for
+        duplicates
       </summary>
       <ul className="mt-2 flex flex-col gap-1">
         {coupons.map((coupon) => (
@@ -27,7 +30,10 @@ export default function ActiveCouponsHint({
               {coupon.title}
             </span>
             <span className="shrink-0 text-ink/50">
-              until {formatShortDate(coupon.expiresAt)}
+              {coupon.startsAt && !isCouponStarted(coupon.startsAt)
+                ? `${formatShortDate(coupon.startsAt)} – `
+                : "until "}
+              {formatShortDate(coupon.expiresAt)}
             </span>
           </li>
         ))}

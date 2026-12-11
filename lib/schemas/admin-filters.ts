@@ -12,6 +12,7 @@ const SEARCH_MAX_LENGTH = 100;
 export const COUPON_STATUS_FILTERS = [
   "all",
   "active",
+  "scheduled",
   "expired",
   "no-image",
   "no-category",
@@ -21,6 +22,7 @@ export type CouponStatusFilter = (typeof COUPON_STATUS_FILTERS)[number];
 export const COUPON_STATUS_LABELS: Record<CouponStatusFilter, string> = {
   all: "All coupons",
   active: "Active",
+  scheduled: "Scheduled",
   expired: "Expired",
   // Gaps worth filling: only live coupons, an expired one is not worth the work
   "no-image": "Active, no photo",

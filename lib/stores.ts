@@ -3,7 +3,12 @@
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { buildDeepLink } from "@/lib/network-links";
-import { isCouponExpired } from "@/lib/utils";
+import {
+  couponChangedAt,
+  isCouponExpired,
+  isCouponStarted,
+  laterDate,
+} from "@/lib/utils";
 import type { Store } from "@/types";
 import type { Tables } from "@/types/supabase";
 
@@ -14,32 +19,19 @@ type StoreRow = Pick<
 > & {
   coupons: Pick<
     Tables<"coupons">,
-    "discount_label" | "expires_at" | "updated_at" | "created_at"
+    "discount_label" | "starts_at" | "expires_at" | "updated_at" | "created_at"
   >[];
 };
 
 function mapStoreFromDb(row: StoreRow): Store {
-  const storeDate = row.updated_at ?? row.created_at;
-
-  const latestCouponDate = row.coupons.reduce<string | undefined>(
-    (latest, coupon) => {
-      const couponDate = coupon.updated_at ?? coupon.created_at;
-      if (!couponDate) return latest;
-      if (!latest || new Date(couponDate) > new Date(latest)) return couponDate;
-      return latest;
-    },
-    undefined,
+  // The store page changes when the store is edited, a coupon is edited or a coupon goes live
+  const lastModified = row.coupons.reduce<string | undefined>(
+    (latest, coupon) => laterDate(latest, couponChangedAt(coupon)),
+    row.updated_at ?? row.created_at ?? undefined,
   );
 
-  const lastModified =
-    storeDate && latestCouponDate
-      ? new Date(storeDate) > new Date(latestCouponDate)
-        ? storeDate
-        : latestCouponDate
-      : (storeDate ?? latestCouponDate);
-
-  const activeCoupons = row.coupons.filter(
-    (c) => !isCouponExpired(c.expires_at),
+  const liveCoupons = row.coupons.filter(
+    (c) => isCouponStarted(c.starts_at) && !isCouponExpired(c.expires_at),
   );
 
   return {
@@ -47,8 +39,8 @@ function mapStoreFromDb(row: StoreRow): Store {
     slug: row.slug,
     name: row.name,
     logoUrl: row.logo_url,
-    offerCount: activeCoupons.length,
-    bestOffer: activeCoupons[0]?.discount_label ?? "No offers yet",
+    offerCount: liveCoupons.length,
+    bestOffer: liveCoupons[0]?.discount_label ?? "No offers yet",
     lastModified,
   };
 }
@@ -59,7 +51,7 @@ export async function getStores(): Promise<Store[]> {
   const { data, error } = await supabase
     .from("stores")
     .select(
-      "id, slug, name, logo_url, created_at, updated_at, coupons(discount_label, expires_at, updated_at, created_at)",
+      "id, slug, name, logo_url, created_at, updated_at, coupons(discount_label, starts_at, expires_at, updated_at, created_at)",
     );
   if (error) {
     throw new Error(`Failed to fetch stores: ${error.message}`);

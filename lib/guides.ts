@@ -10,7 +10,12 @@ import {
   toShopLinkKind,
 } from "@/lib/constants/shop-links";
 import { toCouponType } from "@/lib/constants/coupons";
-import { daysSince, formatShortDate, isCouponExpired } from "@/lib/utils";
+import {
+  daysSince,
+  formatShortDate,
+  isCouponExpired,
+  isCouponStarted,
+} from "@/lib/utils";
 import { directCheckLink, type CheckLink } from "@/lib/check-link";
 import { RELATED_GUIDES_LIMIT } from "@/lib/constants/guides";
 import { guideTrackingId, withTrackingId } from "@/lib/network-links";
@@ -50,6 +55,7 @@ type CouponRow = Pick<
   | "title"
   | "code"
   | "description"
+  | "starts_at"
   | "expires_at"
   | "image_url"
 > & { stores: StoreRef | null };
@@ -86,7 +92,7 @@ const GUIDE_SELECT = `
        stores ( name, slug, logo_url )
     ),
     coupons (
-      id, type, discount_label, title, code, description, expires_at, image_url,
+      id, type, discount_label, title, code, description, starts_at, expires_at, image_url,
        stores ( name, slug, logo_url )
     )
   )
@@ -132,7 +138,11 @@ function mapGuideItem(row: GuideItemRow, trackingId: string): GuideItem | null {
   }
 
   const coupon = row.coupons;
-  if (coupon?.stores && !isCouponExpired(coupon.expires_at)) {
+  if (
+    coupon?.stores &&
+    isCouponStarted(coupon.starts_at) &&
+    !isCouponExpired(coupon.expires_at)
+  ) {
     return {
       ...base,
       source: "coupon",
@@ -313,6 +323,7 @@ type AdminCouponDbRow = Pick<
   | "id"
   | "title"
   | "discount_label"
+  | "starts_at"
   | "expires_at"
   | "affiliate_link"
   | "asin"
@@ -389,6 +400,7 @@ function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
 
   const coupon = row.coupons;
   const isExpired = isCouponExpired(coupon?.expires_at);
+  const isScheduled = Boolean(coupon) && !isCouponStarted(coupon?.starts_at);
   const checkLinks: CheckLink[] = [];
   if (coupon?.stores) {
     checkLinks.push({
@@ -413,9 +425,14 @@ function mapAdminGuideItem(row: AdminGuideItemDbRow): AdminGuideItem {
     storeName: coupon?.stores?.name ?? "Unknown store",
     detail: isExpired
       ? { text: "Expired coupon — not shown on the site", tone: "danger" }
-      : null,
+      : isScheduled
+        ? {
+            text: `Starts ${formatShortDate(coupon?.starts_at ?? "")} — shown on the site from that day`,
+            tone: "warning",
+          }
+        : null,
     checkLinks,
-    isVisible: Boolean(coupon) && !isExpired,
+    isVisible: Boolean(coupon) && !isExpired && !isScheduled,
     hasImage: Boolean(coupon?.image_url),
   };
 }
@@ -424,7 +441,7 @@ const ADMIN_STORE_SELECT = "stores(name, slug, website_url)";
 
 const ADMIN_GUIDE_ITEMS_SELECT = `id, sort_order, comment,
        shop_links(id, title, url, asin, is_active, check_status, last_checked_at, image_url, ${ADMIN_STORE_SELECT}),
-       coupons(id, title, discount_label, expires_at, affiliate_link, asin, image_url, ${ADMIN_STORE_SELECT})` as const;
+       coupons(id, title, discount_label, starts_at, expires_at, affiliate_link, asin, image_url, ${ADMIN_STORE_SELECT})` as const;
 export async function getGuideItemsForAdmin(
   guideId: string,
 ): Promise<AdminGuideItem[]> {

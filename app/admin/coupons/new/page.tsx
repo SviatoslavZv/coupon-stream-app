@@ -17,6 +17,7 @@ import {
 import { buildProductCouponDraft, isUsdSale } from "@/lib/product-coupon";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminPage from "@/components/admin/AdminPage";
+import { duplicatedCouponFormValues } from "@/lib/coupon-form-values";
 
 /**
  * The fields of the coupon to copy, without its id and expiry date:
@@ -31,20 +32,7 @@ async function duplicateValues(
   const coupon = await getCouponById(id.data);
   if (!coupon) return undefined;
 
-  return {
-    storeId: coupon.store_id,
-    type: coupon.type,
-    discountLabel: coupon.discount_label,
-    title: coupon.title,
-    code: coupon.code ?? undefined,
-    description: coupon.description,
-    category: coupon.category,
-    subcategory: coupon.subcategory,
-    gender: coupon.gender,
-    brand: coupon.brand,
-    affiliateLink: coupon.affiliate_link,
-    imageUrl: coupon.image_url,
-  };
+  return duplicatedCouponFormValues(coupon);
 }
 
 /**

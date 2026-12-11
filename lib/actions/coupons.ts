@@ -28,6 +28,7 @@ function toRow(input: CouponInput) {
     title: input.title,
     code: input.code,
     description: input.description,
+    starts_at: input.startsAt,
     expires_at: input.expiresAt,
     category: input.category,
     subcategory: input.subcategory,
@@ -125,6 +126,23 @@ export async function expireCoupon(formData: FormData): Promise<void> {
     .eq("id", id);
   if (error) {
     throw new Error(`Failed to expire coupon: ${error.message}`);
+  }
+
+  revalidateAdmin();
+}
+
+/** Makes a scheduled coupon live right away: the start date is cleared. */
+export async function startCouponNow(formData: FormData): Promise<void> {
+  const supabase = await requireAdmin();
+
+  const id = requireFormId(formData, "Coupon");
+
+  const { error } = await supabase
+    .from("coupons")
+    .update({ starts_at: null })
+    .eq("id", id);
+  if (error) {
+    throw new Error(`Failed to start coupon: ${error.message}`);
   }
 
   revalidateAdmin();
