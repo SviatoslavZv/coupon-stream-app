@@ -7,7 +7,7 @@ import { ADMIN_ROUTES } from "@/lib/constants/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import DeleteStoreButton from "@/components/admin/DeleteStoreButton";
-import { buttonClass, QUIET_ACTION_CLASS } from "@/components/ui/button-styles";
+import { buttonClass, actionClass } from "@/components/ui/button-styles";
 import AdminPage from "@/components/admin/AdminPage";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default async function AdminStoresPage() {
                   <div className="flex items-center justify-end gap-3">
                     <Link
                       href={ADMIN_ROUTES.storeEdit(store.id)}
-                      className={QUIET_ACTION_CLASS}
+                      className={actionClass("edit")}
                     >
                       Edit
                     </Link>

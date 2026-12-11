@@ -12,10 +12,7 @@ import {
   FIELD_CLASS,
   FORM_SUCCESS_CLASS,
 } from "@/components/admin/form-styles";
-import {
-  buttonClass,
-  DANGER_ACTION_CLASS,
-} from "@/components/ui/button-styles";
+import { buttonClass, actionClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 import { pluralize } from "@/lib/utils";
 
@@ -208,7 +205,7 @@ export default function BulkProductLinksForm({
                 <button
                   type="button"
                   onClick={() => remove(index)}
-                  className={`self-start ${DANGER_ACTION_CLASS}`}
+                  className={actionClass("danger", "self-start")}
                 >
                   Remove
                 </button>

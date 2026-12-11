@@ -1,4 +1,5 @@
 import type { CheckLink } from "@/lib/check-link";
+import { actionClass } from "@/components/ui/button-styles";
 
 /**
  * Opens the store's own page in a new tab to check an offer by eye.
@@ -21,7 +22,7 @@ export default function CheckLinkAnchor({
       target="_blank"
       rel="noopener noreferrer"
       title={compact ? link.label : undefined}
-      className={`whitespace-nowrap text-xs font-medium text-coupon-dark underline hover:text-coupon ${className}`}
+      className={actionClass("check", className)}
     >
       {compact ? "Check ↗" : link.label}
     </a>

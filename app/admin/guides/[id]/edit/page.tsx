@@ -6,6 +6,7 @@ import GuideForm from "@/components/admin/GuideForm";
 import GuideItemsEditor from "@/components/admin/GuideItemsEditor";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminPage from "@/components/admin/AdminPage";
+import { actionClass } from "@/components/ui/button-styles";
 
 export default async function EditGuidePage(
   props: PageProps<"/admin/guides/[id]/edit">,
@@ -24,7 +25,7 @@ export default async function EditGuidePage(
           <Link
             href={`/guides/${guide.slug}`}
             target="_blank"
-            className="text-sm font-medium text-ink/60 hover:text-ink"
+            className={actionClass("check")}
           >
             View on site ↗
           </Link>

@@ -13,7 +13,7 @@ import CouponForm from "@/components/admin/CouponForm";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 import { directCheckLink } from "@/lib/check-link";
-import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
+import { actionClass } from "@/components/ui/button-styles";
 import AdminPage from "@/components/admin/AdminPage";
 import { couponFormValues } from "@/lib/coupon-form-values";
 
@@ -68,7 +68,7 @@ export default async function EditCouponPage(
         </p>
         <ConfirmSubmitButton
           message={`Delete the coupon "${coupon.title}"? This cannot be undone.`}
-          className={DANGER_ACTION_CLASS}
+          className={actionClass("danger")}
         >
           Delete coupon
         </ConfirmSubmitButton>

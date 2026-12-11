@@ -25,16 +25,12 @@ import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import {
   buttonClass,
-  QUIET_ACTION_CLASS,
-  DANGER_ACTION_CLASS,
+  actionClass,
+  pillClass,
 } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 import AdminPage from "@/components/admin/AdminPage";
-
-/** A small pill under the date: Expired, Starts … */
-const STATUS_BADGE_CLASS =
-  "mt-1 block w-fit rounded-full px-2 py-0.5 font-sans text-xs font-medium";
 
 export const metadata: Metadata = {
   title: "Coupons",
@@ -129,16 +125,12 @@ export default async function AdminCouponsPage(
                 <td className="whitespace-nowrap font-mono text-ink/60">
                   {coupon.expiresAt}
                   {isCouponExpired(coupon.expiresAt) ? (
-                    <span
-                      className={`${STATUS_BADGE_CLASS} bg-coupon/10 text-coupon`}
-                    >
+                    <span className={pillClass("red", "mt-1 block")}>
                       Expired
                     </span>
                   ) : (
                     !isCouponStarted(coupon.startsAt) && (
-                      <span
-                        className={`${STATUS_BADGE_CLASS} bg-amber-100 text-amber-800`}
-                      >
+                      <span className={pillClass("amber", "mt-1 block")}>
                         Starts {coupon.startsAt}
                       </span>
                     )
@@ -147,30 +139,27 @@ export default async function AdminCouponsPage(
                 <td>
                   {/* Two short rows instead of one long one: the table fits without scrolling sideways */}
                   <div className="flex flex-col items-end gap-1.5">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5">
                       {coupon.checkLink && (
                         <CheckLinkAnchor link={coupon.checkLink} compact />
                       )}
                       <form action={markCouponVerified}>
                         <input type="hidden" name="id" value={coupon.id} />
-                        <button
-                          type="submit"
-                          className="text-xs font-medium text-green-600 hover:text-green-700"
-                        >
+                        <button type="submit" className={actionClass("verify")}>
                           Verify
                         </button>
                       </form>
                       <Link
                         href={editHref(coupon.id)}
-                        className={QUIET_ACTION_CLASS}
+                        className={actionClass("edit")}
                       >
                         Edit
                       </Link>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5">
                       <Link
                         href={ADMIN_ROUTES.couponDuplicate(coupon.id)}
-                        className={QUIET_ACTION_CLASS}
+                        className={actionClass("copy")}
                       >
                         Duplicate
                       </Link>
@@ -179,7 +168,7 @@ export default async function AdminCouponsPage(
                           <input type="hidden" name="id" value={coupon.id} />
                           <ConfirmSubmitButton
                             message={`Make "${coupon.title}" live now, before its start date?`}
-                            className={`whitespace-nowrap ${QUIET_ACTION_CLASS}`}
+                            className={actionClass("timing")}
                           >
                             Start now
                           </ConfirmSubmitButton>
@@ -190,7 +179,7 @@ export default async function AdminCouponsPage(
                             <input type="hidden" name="id" value={coupon.id} />
                             <ConfirmSubmitButton
                               message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
-                              className={`whitespace-nowrap ${DANGER_ACTION_CLASS}`}
+                              className={actionClass("danger")}
                             >
                               Expire now
                             </ConfirmSubmitButton>

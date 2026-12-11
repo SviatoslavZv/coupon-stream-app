@@ -18,7 +18,11 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminFilterBar from "@/components/admin/AdminFilterBar";
 import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import DeleteShopLinkButton from "@/components/admin/DeleteShopLinkButton";
-import { buttonClass, QUIET_ACTION_CLASS } from "@/components/ui/button-styles";
+import {
+  buttonClass,
+  actionClass,
+  pillClass,
+} from "@/components/ui/button-styles";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 import AdminPage from "@/components/admin/AdminPage";
 
@@ -98,19 +102,19 @@ export default async function AdminShopLinksPage(
                 <td className="text-ink/60">
                   {SHOP_LINK_KIND_LABELS[link.kind]}
                 </td>
-                <td
-                  className={`text-xs font-medium ${link.isActive ? "text-green-600" : "text-ink/40"}`}
-                >
-                  {link.isActive ? "Active" : "Hidden"}
+                <td>
+                  <span className={pillClass(link.isActive ? "green" : "gray")}>
+                    {link.isActive ? "Active" : "Hidden"}
+                  </span>
                 </td>
                 <td>
-                  <div className="flex items-start justify-end gap-3">
+                  <div className="flex items-center justify-end gap-2">
                     {link.checkLink && (
                       <CheckLinkAnchor link={link.checkLink} compact />
                     )}
                     <Link
                       href={editHref(link.id)}
-                      className={QUIET_ACTION_CLASS}
+                      className={actionClass("edit")}
                     >
                       Edit
                     </Link>

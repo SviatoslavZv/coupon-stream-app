@@ -11,11 +11,7 @@ import { GUIDE_ITEM_SOURCE_LABELS } from "@/lib/constants/guides";
 import type { AdminDetailTone, AdminGuideItem } from "@/lib/guides";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
-import {
-  buttonClass,
-  DANGER_ACTION_CLASS,
-  QUIET_ACTION_CLASS,
-} from "@/components/ui/button-styles";
+import { actionClass } from "@/components/ui/button-styles";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 
 const DETAIL_TONE_CLASS: Record<AdminDetailTone, string> = {
@@ -81,7 +77,7 @@ export default function GuideItemRow({
               value="up"
               disabled={isFirst}
               aria-label="Move up"
-              className={QUIET_ACTION_CLASS}
+              className={actionClass("neutral")}
             >
               ↑
             </button>
@@ -91,7 +87,7 @@ export default function GuideItemRow({
               value="down"
               disabled={isLast}
               aria-label="Move down"
-              className={QUIET_ACTION_CLASS}
+              className={actionClass("neutral")}
             >
               ↓
             </button>
@@ -109,7 +105,7 @@ export default function GuideItemRow({
               aria-label="New position"
               className="w-12 rounded border border-line px-1 py-0.5 text-xs text-ink focus:border-coupon focus:outline-none"
             />
-            <button type="submit" className={QUIET_ACTION_CLASS}>
+            <button type="submit" className={actionClass("neutral")}>
               Move
             </button>
           </form>
@@ -118,7 +114,7 @@ export default function GuideItemRow({
             <input type="hidden" name="id" value={item.id} />
             <ConfirmSubmitButton
               message="Remove this item from the guide? The link or coupon itself stays."
-              className={DANGER_ACTION_CLASS}
+              className={actionClass("danger")}
             >
               Remove
             </ConfirmSubmitButton>
@@ -141,7 +137,7 @@ export default function GuideItemRow({
           <button
             type="submit"
             disabled={!isChanged || isPending}
-            className={buttonClass("outline", "sm")}
+            className={actionClass("edit")}
           >
             {isPending ? "Saving…" : "Save comment"}
           </button>

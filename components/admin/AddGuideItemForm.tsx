@@ -16,8 +16,8 @@ import {
 } from "@/components/admin/form-styles";
 import {
   buttonClass,
-  QUIET_ACTION_CLASS,
   chipClass,
+  actionClass,
 } from "@/components/ui/button-styles";
 
 /** One catalog entry that can go into the guide: a shop link or a coupon. */
@@ -110,7 +110,7 @@ export default function AddGuideItemForm({
           <button
             type="button"
             onClick={() => setSelectedId(null)}
-            className={`shrink-0 ${QUIET_ACTION_CLASS}`}
+            className={actionClass("neutral", "shrink-0")}
           >
             Change
           </button>

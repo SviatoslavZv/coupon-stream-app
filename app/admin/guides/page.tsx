@@ -8,8 +8,8 @@ import AdminTableFrame from "@/components/admin/AdminTableFrame";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import {
   buttonClass,
-  QUIET_ACTION_CLASS,
-  DANGER_ACTION_CLASS,
+  actionClass,
+  pillClass,
 } from "@/components/ui/button-styles";
 import AdminPage from "@/components/admin/AdminPage";
 
@@ -43,16 +43,18 @@ export default async function AdminGuidesPage() {
               <tr key={guide.id}>
                 <td className="font-medium text-ink">{guide.title}</td>
                 <td className="font-mono text-ink/60">{guide.itemCount}</td>
-                <td
-                  className={`px-5 py-3 text-xs font-medium ${guide.isPublished ? "text-green-600" : "text-ink/40"}`}
-                >
-                  {guide.isPublished ? "Published" : "Draft"}
+                <td>
+                  <span
+                    className={pillClass(guide.isPublished ? "green" : "gray")}
+                  >
+                    {guide.isPublished ? "Published" : "Draft"}
+                  </span>
                 </td>
                 <td>
-                  <div className="flex items-center justify-end gap-3">
+                  <div className="flex items-center justify-end gap-2">
                     <Link
                       href={ADMIN_ROUTES.guideEdit(guide.id)}
-                      className={QUIET_ACTION_CLASS}
+                      className={actionClass("edit")}
                     >
                       Edit
                     </Link>
@@ -60,7 +62,7 @@ export default async function AdminGuidesPage() {
                       <input type="hidden" name="id" value={guide.id} />
                       <ConfirmSubmitButton
                         message="Delete this guide? Its links and coupons stay, only the guide is removed."
-                        className={DANGER_ACTION_CLASS}
+                        className={actionClass("danger")}
                       >
                         Delete
                       </ConfirmSubmitButton>

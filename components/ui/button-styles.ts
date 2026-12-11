@@ -43,13 +43,58 @@ export function buttonClass(
     .join(" ");
 }
 
-/** A small text action in a table row or next to an item: Edit, Duplicate, Move, Change. */
-export const QUIET_ACTION_CLASS =
-  "text-xs font-medium text-ink/60 transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-30";
+// Small rounded labels ("pills"): a pale fill with dark text of the same colour.
+const PILL_BASE_CLASS =
+  "inline-flex w-fit items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium";
 
-/** A small text action that removes or ends something: Delete, Remove, Expire now. */
-export const DANGER_ACTION_CLASS =
-  "text-xs font-medium text-coupon transition hover:text-coupon/70 disabled:opacity-50";
+const PILL_TONE_CLASS = {
+  teal: "bg-teal-50 text-teal-800",
+  green: "bg-green-50 text-green-800",
+  blue: "bg-blue-50 text-blue-800",
+  violet: "bg-violet-50 text-violet-800",
+  amber: "bg-amber-100 text-amber-800",
+  red: "bg-red-50 text-red-800",
+  gray: "bg-ink/5 text-ink/70",
+} as const;
+
+export type PillTone = keyof typeof PILL_TONE_CLASS;
+
+/** A status label: Active, Expired, Starts …, Published, Draft. */
+export function pillClass(tone: PillTone, extra = ""): string {
+  return [PILL_BASE_CLASS, PILL_TONE_CLASS[tone], extra]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
+ * Small actions in table rows and lists. The colour says what kind of action it is,
+ * the same everywhere in the admin:
+ * check — look at the store · verify — confirm · edit — open and change ·
+ * copy — duplicate · timing — start date · danger — end or remove · neutral — move, change choice.
+ */
+const ACTION_TONE = {
+  check: "teal",
+  verify: "green",
+  edit: "blue",
+  copy: "violet",
+  timing: "amber",
+  danger: "red",
+  neutral: "gray",
+} as const satisfies Record<string, PillTone>;
+
+export type ActionKind = keyof typeof ACTION_TONE;
+
+export function actionClass(kind: ActionKind, extra = ""): string {
+  return pillClass(
+    ACTION_TONE[kind],
+    [
+      "cursor-pointer transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40",
+      extra,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
 
 /** A filter chip: one of several options, the chosen one filled. */
 export function chipClass(active: boolean, extra = ""): string {

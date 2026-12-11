@@ -1,6 +1,6 @@
 "use client";
 
-import { DANGER_ACTION_CLASS } from "@/components/ui/button-styles";
+import { actionClass } from "@/components/ui/button-styles";
 
 export default function DeleteStoreButton() {
   return (
@@ -11,7 +11,7 @@ export default function DeleteStoreButton() {
           e.preventDefault();
         }
       }}
-      className={DANGER_ACTION_CLASS}
+      className={actionClass("danger")}
     >
       Delete
     </button>
