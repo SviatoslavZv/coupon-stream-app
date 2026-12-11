@@ -4,11 +4,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { readFormId, revalidateAdmin } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
+import { SITE_URL } from "@/lib/constants/site";
+import { submitToIndexNow } from "@/lib/indexnow";
 import type { FormState } from "@/types";
 
 const UNIQUE_VIOLATION = "23505";
@@ -31,6 +34,24 @@ function saveErrorMessage(code: string | undefined): string {
     return "A guide with this slug already exists. Please choose a different one.";
   }
   return "Could not save the guide. Please check the fields and try again.";
+}
+
+/**
+ * A published guide goes to IndexNow at once, with the guide list that shows it,
+ * instead of waiting for the nightly cron. Runs after the answer is sent
+ * (after()), so saving is not slower; a failed ping changes nothing for the admin.
+ */
+function announcePublishedGuide(slug: string, isPublished: boolean) {
+  if (!isPublished) return;
+  after(async () => {
+    const result = await submitToIndexNow([
+      `${SITE_URL}/guides/${slug}`,
+      `${SITE_URL}/guides`,
+    ]);
+    if (result.status === "failed") {
+      console.error(`IndexNow for guide "${slug}" failed: ${result.reason}`);
+    }
+  });
 }
 
 function revalidateGuide(slug: string) {
@@ -63,6 +84,7 @@ export async function createGuide(
   }
 
   revalidateGuide(parsed.data.slug);
+  announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guideEdit(data.id), "created"));
 }
 
@@ -110,6 +132,7 @@ export async function updateGuide(
   if (current.slug !== parsed.data.slug) {
     revalidateGuide(parsed.data.slug);
   }
+  announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guides, "saved"));
 }
 
