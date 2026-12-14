@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import {
   couponChangedAt,
+  isCouponExpired,
+  isCouponLive,
   isCouponStarted,
   isoDateInDays,
   laterDate,
@@ -32,6 +34,35 @@ describe("isCouponStarted", () => {
   it("starts at 00:00 UTC of the start day", () => {
     expect(isCouponStarted("2026-12-15", now)).toBe(true);
     expect(isCouponStarted("2026-12-16", now)).toBe(false);
+  });
+});
+
+describe("isCouponExpired", () => {
+  it("keeps a coupon valid until the end of its expiry day (UTC)", () => {
+    expect(
+      isCouponExpired("2026-12-15", new Date("2026-12-15T23:59:00Z")),
+    ).toBe(false);
+    expect(
+      isCouponExpired("2026-12-15", new Date("2026-12-16T00:00:00Z")),
+    ).toBe(true);
+  });
+
+  it("treats a missing expiry date as never expiring", () => {
+    expect(isCouponExpired(null)).toBe(false);
+  });
+});
+
+describe("isCouponLive", () => {
+  const now = new Date("2026-12-15T12:00:00Z");
+
+  it("is live between the start day and the end of the expiry day", () => {
+    expect(isCouponLive(null, "2026-12-20", now)).toBe(true);
+    expect(isCouponLive("2026-12-15", "2026-12-15", now)).toBe(true);
+  });
+
+  it("is not live before its start day or after its expiry day", () => {
+    expect(isCouponLive("2026-12-16", "2026-12-20", now)).toBe(false);
+    expect(isCouponLive(null, "2026-12-14", now)).toBe(false);
   });
 });
 

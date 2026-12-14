@@ -14,6 +14,7 @@ import {
   daysSince,
   formatShortDate,
   isCouponExpired,
+  isCouponLive,
   isCouponStarted,
 } from "@/lib/utils";
 import { directCheckLink, type CheckLink } from "@/lib/check-link";
@@ -138,11 +139,7 @@ function mapGuideItem(row: GuideItemRow, trackingId: string): GuideItem | null {
   }
 
   const coupon = row.coupons;
-  if (
-    coupon?.stores &&
-    isCouponStarted(coupon.starts_at) &&
-    !isCouponExpired(coupon.expires_at)
-  ) {
+  if (coupon?.stores && isCouponLive(coupon.starts_at, coupon.expires_at)) {
     return {
       ...base,
       source: "coupon",

@@ -36,9 +36,11 @@ export function buildDashboardSummary(
   now: Date = new Date(),
 ): DashboardSummary {
   const openCoupons = data.coupons.filter(
-    (coupon) => !isCouponExpired(coupon.expiresAt),
+    (coupon) => !isCouponExpired(coupon.expiresAt, now),
   );
-  const activeCoupons = openCoupons.filter((coupon) => isCouponLive(coupon));
+  const activeCoupons = openCoupons.filter((coupon) =>
+    isCouponLive(coupon.startsAt, coupon.expiresAt, now),
+  );
   const lastSoonDay = isoDateInDays(EXPIRING_SOON_DAYS, now);
   const draftGuides = data.guides.filter((guide) => !guide.isPublished);
 

@@ -3,12 +3,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { buildDeepLink } from "@/lib/network-links";
-import {
-  couponChangedAt,
-  isCouponExpired,
-  isCouponStarted,
-  laterDate,
-} from "@/lib/utils";
+import { couponChangedAt, isCouponLive, laterDate } from "@/lib/utils";
 import type { Store } from "@/types";
 import type { Tables } from "@/types/supabase";
 
@@ -30,8 +25,8 @@ function mapStoreFromDb(row: StoreRow): Store {
     row.updated_at ?? row.created_at ?? undefined,
   );
 
-  const liveCoupons = row.coupons.filter(
-    (c) => isCouponStarted(c.starts_at) && !isCouponExpired(c.expires_at),
+  const liveCoupons = row.coupons.filter((c) =>
+    isCouponLive(c.starts_at, c.expires_at),
   );
 
   return {

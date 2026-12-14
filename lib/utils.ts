@@ -27,7 +27,10 @@ export function faviconUrl(domain: string): string {
   return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
 }
 
-export function isCouponExpired(expiresAt?: string | null): boolean {
+export function isCouponExpired(
+  expiresAt?: string | null,
+  now: Date = new Date(),
+): boolean {
   if (!expiresAt) return false;
 
   // The date is stored without a time, so by default JS reads it
@@ -38,7 +41,7 @@ export function isCouponExpired(expiresAt?: string | null): boolean {
   if (isNaN(expiryDate.getTime())) return false;
 
   expiryDate.setUTCHours(23, 59, 59, 999);
-  return expiryDate.getTime() < Date.now();
+  return expiryDate.getTime() < now.getTime();
 }
 
 /**
@@ -57,12 +60,17 @@ export function isCouponStarted(
   return startDate.getTime() <= now.getTime();
 }
 
-/** True when a coupon is live on the site: started and not expired. */
-export function isCouponLive(coupon: {
-  startsAt?: string | null;
-  expiresAt?: string | null;
-}): boolean {
-  return isCouponStarted(coupon.startsAt) && !isCouponExpired(coupon.expiresAt);
+/**
+ * True when a coupon is live on the site: started and not expired.
+ * The one place that decides it: pages, the sitemap and the admin all ask here.
+ * Takes the two dates, not a coupon, so it fits database rows (starts_at) and app objects (startsAt) alike.
+ */
+export function isCouponLive(
+  startsAt: string | null | undefined,
+  expiresAt: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  return isCouponStarted(startsAt, now) && !isCouponExpired(expiresAt, now);
 }
 
 /** The later of two dates (ISO strings); undefined only when both are missing. */

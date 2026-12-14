@@ -8,7 +8,7 @@ import { getBrands } from "@/lib/brands";
 import { toCouponType } from "@/lib/constants/coupons";
 import {
   couponChangedAt,
-  isCouponExpired,
+  isCouponLive,
   isCouponStarted,
   laterDate,
 } from "@/lib/utils";
@@ -47,14 +47,6 @@ function mapCoupon(row: CouponRow): Coupon {
   };
 }
 
-/** Live on the site now: started and not expired. */
-function isLiveRow(row: {
-  starts_at: string | null;
-  expires_at: string;
-}): boolean {
-  return isCouponStarted(row.starts_at) && !isCouponExpired(row.expires_at);
-}
-
 type DatedCouponRow = {
   starts_at: string | null;
   expires_at: string;
@@ -74,7 +66,7 @@ function summarizeLiveCoupons<Row extends DatedCouponRow>(
 
   for (const row of rows) {
     const key = keyOf(row);
-    if (!key || !isLiveRow(row)) continue;
+    if (!key || !isCouponLive(row.starts_at, row.expires_at)) continue;
 
     const existing = summary.get(key);
     summary.set(key, {
@@ -243,7 +235,7 @@ export const getCouponsByCategory = cache(
     }
 
     return data
-      .filter((row) => isLiveRow(row))
+      .filter((row) => isCouponLive(row.starts_at, row.expires_at))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,
@@ -317,7 +309,7 @@ export const getCouponsByBrand = cache(
     }
 
     return data
-      .filter((row) => isLiveRow(row))
+      .filter((row) => isCouponLive(row.starts_at, row.expires_at))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,
