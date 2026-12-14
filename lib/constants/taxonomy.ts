@@ -1,5 +1,9 @@
 // lib/constants/taxonomy.ts
 
+// The database checks the same values (CHECK constraints on coupons and guides).
+// Changing a category, subcategory or gender here needs a migration that updates
+// those checks: lib/taxonomy-sync.test.ts fails until the two lists match.
+
 export const CATEGORIES = [
   {
     slug: "shoes",
