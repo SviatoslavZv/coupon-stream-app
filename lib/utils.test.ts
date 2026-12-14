@@ -3,9 +3,11 @@
 import { describe, expect, it } from "vitest";
 import {
   couponChangedAt,
+  firstHttpsUrl,
   isCouponExpired,
   isCouponLive,
   isCouponStarted,
+  isHttpsUrl,
   isoDateInDays,
   laterDate,
 } from "@/lib/utils";
@@ -63,6 +65,39 @@ describe("isCouponLive", () => {
   it("is not live before its start day or after its expiry day", () => {
     expect(isCouponLive("2026-12-16", "2026-12-20", now)).toBe(false);
     expect(isCouponLive(null, "2026-12-14", now)).toBe(false);
+  });
+});
+
+describe("isHttpsUrl", () => {
+  it("accepts a whole https address", () => {
+    expect(isHttpsUrl("https://www.kqzyfj.com/click-101847176-15736890")).toBe(
+      true,
+    );
+  });
+
+  it("rejects text after the link, plain http and other text", () => {
+    expect(isHttpsUrl("https://brunomarc.com/sale Category")).toBe(false);
+    expect(isHttpsUrl("http://brunomarc.com")).toBe(false);
+    expect(isHttpsUrl("Take 20% off sitewide")).toBe(false);
+    expect(isHttpsUrl("https://")).toBe(false);
+    expect(isHttpsUrl(null)).toBe(false);
+  });
+});
+
+describe("firstHttpsUrl", () => {
+  it("skips empty and broken links and takes the first good one", () => {
+    expect(
+      firstHttpsUrl([
+        "https://shop.com/a Category",
+        null,
+        "https://www.anrdoezrs.net/click-101847176-1",
+        "https://shop.com",
+      ]),
+    ).toBe("https://www.anrdoezrs.net/click-101847176-1");
+  });
+
+  it("returns null when no link is good", () => {
+    expect(firstHttpsUrl([null, undefined, "not a link"])).toBeNull();
   });
 });
 

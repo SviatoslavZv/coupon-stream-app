@@ -23,6 +23,28 @@ export function extractDomain(url: string): string | null {
   }
 }
 
+/**
+ * https://, then no spaces to the end. The same rule as the CHECK constraints
+ * on address columns in the database (migration 20261214170000).
+ */
+const HTTPS_URL_PATTERN = /^https:\/\/\S+$/;
+
+/** True for a whole https address: no spaces, no text around it, and the browser can read it. */
+export function isHttpsUrl(value: string | null | undefined): value is string {
+  return (
+    typeof value === "string" &&
+    HTTPS_URL_PATTERN.test(value) &&
+    URL.canParse(value)
+  );
+}
+
+/** The first good https address of the list, or null when none is good. */
+export function firstHttpsUrl(
+  candidates: readonly (string | null | undefined)[],
+): string | null {
+  return candidates.find(isHttpsUrl) ?? null;
+}
+
 export function faviconUrl(domain: string): string {
   return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
 }

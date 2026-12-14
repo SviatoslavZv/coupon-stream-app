@@ -24,9 +24,10 @@ export async function GET(
     return response;
   }
 
-  const couponId = request.nextUrl.searchParams.get("coupon") ?? undefined;
-
-  const redirectInfo = await getStoreRedirectUrl(slug, couponId);
+  const redirectInfo = await getStoreRedirectUrl(
+    slug,
+    request.nextUrl.searchParams.get("coupon"),
+  );
 
   if (!redirectInfo) {
     const response = NextResponse.redirect(new URL("/", request.url));
@@ -34,7 +35,11 @@ export async function GET(
     return response;
   }
 
-  after(() => recordClick(redirectInfo.storeId, couponId));
+  // Counted after the visitor is on the way: the redirect does not wait for the database
+  const { couponId } = redirectInfo;
+  if (couponId) {
+    after(() => recordClick(couponId));
+  }
 
   const response = NextResponse.redirect(redirectInfo.url, { status: 307 });
   response.headers.set("Cache-Control", NO_CACHE);

@@ -1,6 +1,7 @@
 // lib/schemas/common.ts
 
 import { z } from "zod";
+import { isHttpsUrl } from "@/lib/utils";
 
 /** Query string values as Next.js passes them to a page. */
 export type RawSearchParams = Record<string, string | string[] | undefined>;
@@ -35,8 +36,16 @@ export const optionalText = z.preprocess(
   z.string().trim().nullable(),
 );
 
+/** A whole https address: the start is checked first, so the usual message comes first. */
 export const httpsUrl = (message: string) =>
-  z.string().trim().startsWith("https://", message);
+  z
+    .string()
+    .trim()
+    .startsWith("https://", message)
+    .refine(
+      isHttpsUrl,
+      "The address has spaces or extra text: paste the link alone.",
+    );
 
 export const optionalHttpsUrl = (message: string) =>
   z.preprocess(emptyToNull, httpsUrl(message).nullable());
