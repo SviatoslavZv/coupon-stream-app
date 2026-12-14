@@ -20,12 +20,16 @@ interface DiscountRank {
 }
 
 const PERCENT_PATTERN = /(\d{1,3}(?:\.\d+)?)\s*%/;
-const DOLLAR_PATTERN = /\$\s*(\d[\d,]*(?:\.\d+)?)/;
+// Only an amount followed by "off" is a discount: "From $49", "$44.97", "3 for $99"
+// and "Gifts under $26" are prices
+const DOLLAR_PATTERN = /\$\s*(\d[\d,]*(?:\.\d+)?)\s*off\b/i;
 const UP_TO_PATTERN = /\bup\s+to\b/i;
+// "15-50% OFF" is a range: like "up to 50%", the top figure is not for everything
+const RANGE_PATTERN = /\d\s*[-–]\s*\d{1,3}\s*%/;
 const BOGO_PATTERN = /\bbogo\b|buy one,? get one/i;
 
 export function discountRank(label: string): DiscountRank {
-  const sure = UP_TO_PATTERN.test(label) ? 0 : 1;
+  const sure = UP_TO_PATTERN.test(label) || RANGE_PATTERN.test(label) ? 0 : 1;
 
   const percent = label.match(PERCENT_PATTERN)?.[1];
   if (percent) {

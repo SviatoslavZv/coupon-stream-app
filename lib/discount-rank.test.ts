@@ -45,6 +45,34 @@ describe("compareDiscountLabels", () => {
   });
 });
 
+describe("labels from the live site (14 December 2026)", () => {
+  it("does not take prices for dollar discounts", () => {
+    expect(
+      sorted(["From $49", "$44.97", "3 FOR $99", "GIFTS UNDER $26", "$5 Off"]),
+    ).toEqual(["$5 Off", "From $49", "$44.97", "3 FOR $99", "GIFTS UNDER $26"]);
+    expect(sorted(["From $316", "$25 OFF $150"])).toEqual([
+      "$25 OFF $150",
+      "From $316",
+    ]);
+  });
+
+  it("reads a percent range like 'up to' its top figure", () => {
+    expect(sorted(["15-50% OFF", "50% OFF", "40% OFF"])).toEqual([
+      "50% OFF",
+      "15-50% OFF",
+      "40% OFF",
+    ]);
+  });
+
+  it("ignores letter case", () => {
+    expect(sorted(["Up to 30% Off", "30% OFF", "Free Shipping"])).toEqual([
+      "30% OFF",
+      "Up to 30% Off",
+      "Free Shipping",
+    ]);
+  });
+});
+
 describe("bestDiscountLabel", () => {
   it("picks the best label and leaves the list as it was", () => {
     const labels = ["FREE SHIPPING", "25% OFF", "$50 OFF"];
