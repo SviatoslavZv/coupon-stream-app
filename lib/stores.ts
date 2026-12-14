@@ -3,6 +3,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { buildDeepLink } from "@/lib/network-links";
+import { bestDiscountLabel } from "@/lib/discount-rank";
 import { couponChangedAt, isCouponLive, laterDate } from "@/lib/utils";
 import type { Store } from "@/types";
 import type { Tables } from "@/types/supabase";
@@ -35,7 +36,9 @@ function mapStoreFromDb(row: StoreRow): Store {
     name: row.name,
     logoUrl: row.logo_url,
     offerCount: liveCoupons.length,
-    bestOffer: liveCoupons[0]?.discount_label ?? "No offers yet",
+    bestOffer:
+      bestDiscountLabel(liveCoupons.map((c) => c.discount_label)) ??
+      "No offers yet",
     lastModified,
   };
 }

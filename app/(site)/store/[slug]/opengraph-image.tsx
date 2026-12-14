@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getStoreWithCoupons } from "@/lib/coupons";
-import { pluralize } from "@/lib/utils";
+import { isCouponExpired, pluralize } from "@/lib/utils";
+import { bestDiscountLabel } from "@/lib/discount-rank";
 
 export const alt = "Store Promo Codes — CouponCreek";
 export const size = {
@@ -18,8 +19,15 @@ export default async function Image({
   const result = await getStoreWithCoupons(slug);
 
   const storeName = result?.store.name ?? "Store";
-  const offerCount = result?.coupons.length ?? 0;
-  const bestOffer = result?.coupons[0]?.discountLabel;
+  // The store page also lists recently expired coupons; the share image counts only live ones
+  // (coupons that have not started yet never reach this list)
+  const liveCoupons = (result?.coupons ?? []).filter(
+    (coupon) => !isCouponExpired(coupon.expiresAt),
+  );
+  const offerCount = liveCoupons.length;
+  const bestOffer = bestDiscountLabel(
+    liveCoupons.map((coupon) => coupon.discountLabel),
+  );
 
   return new ImageResponse(
     <div
