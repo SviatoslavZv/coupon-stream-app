@@ -1,7 +1,7 @@
 // lib/brands.ts
 
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import type { Tables } from "@/types/supabase";
 
 /** A brand as the site uses it: the page address and the name people see. */
@@ -9,7 +9,7 @@ export type Brand = Pick<Tables<"brands">, "slug" | "label">;
 
 /** All brands, A to Z. cache(): several parts of one page may ask, the database is asked once. */
 export const getBrands = cache(async (): Promise<Brand[]> => {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data, error } = await supabase
     .from("brands")
@@ -26,7 +26,7 @@ export const getBrands = cache(async (): Promise<Brand[]> => {
 /** One brand by its page address, or null when there is no such brand. */
 export const getBrandBySlug = cache(
   async (slug: string): Promise<Brand | null> => {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     const { data, error } = await supabase
       .from("brands")

@@ -2,7 +2,7 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth";
 import type { Brand } from "@/lib/brands";
 import { firstErrorMessage } from "@/lib/schemas/common";
@@ -41,8 +41,7 @@ export async function createBrand(
   }
 
   // A new brand changes the public brand list and the sitemap
-  revalidatePath("/brands");
-  revalidatePath("/sitemap.xml");
+  revalidateSite();
 
   return { ok: true, brand: data };
 }

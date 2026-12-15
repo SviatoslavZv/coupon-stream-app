@@ -2,14 +2,9 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import {
-  readFormId,
-  requireFormId,
-  revalidateAdmin,
-} from "@/lib/admin-actions";
+import { readFormId, requireFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { StoreSchema, type StoreInput } from "@/lib/schemas/stores";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
@@ -37,15 +32,6 @@ function saveErrorMessage(code: string | undefined): string {
   return "Could not save the store. Please check the fields and try again.";
 }
 
-function revalidateStorePages(slug?: string): void {
-  revalidateAdmin();
-  revalidatePath("/stores");
-  revalidatePath("/sitemap.xml");
-  if (slug) {
-    revalidatePath(`/store/${slug}`);
-  }
-}
-
 export async function createStore(
   _prevState: FormState | null,
   formData: FormData,
@@ -62,7 +48,7 @@ export async function createStore(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateStorePages(parsed.data.slug);
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.stores, "created"));
 }
 
@@ -96,7 +82,7 @@ export async function updateStore(
     };
   }
 
-  revalidateStorePages(parsed.data.slug);
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.stores, "saved"));
 }
 
@@ -112,6 +98,6 @@ export async function deleteStore(formData: FormData): Promise<void> {
     console.error(`Failed to delete store: ${failure}`);
   }
 
-  revalidateStorePages();
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.stores, failure ? "notChanged" : "deleted"));
 }

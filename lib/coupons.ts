@@ -1,7 +1,7 @@
 // lib/coupons.ts
 
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import { cache } from "react";
 import { CATEGORIES } from "@/lib/constants/taxonomy";
 import { getBrands } from "@/lib/brands";
@@ -90,7 +90,7 @@ export const getStoreWithCoupons = cache(
     >;
     coupons: Coupon[];
   } | null> => {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     const { data, error } = await supabase
       .from("stores")
@@ -224,7 +224,7 @@ export const getCouponsByCategory = cache(
     category: string,
     filters: { subcategory?: string; gender?: string; brand?: string },
   ): Promise<CategoryCoupon[]> => {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     let query = supabase
       .from("coupons")
@@ -305,7 +305,7 @@ export const getCouponsByBrand = cache(
     brand: string,
     filters: { category?: string },
   ): Promise<BrandCoupon[]> => {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     let query = supabase
       .from("coupons")
@@ -351,7 +351,7 @@ export interface BrandSummary {
 }
 
 export async function getBrandsWithCoupons(): Promise<BrandSummary[]> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const [{ data, error }, brands] = await Promise.all([
     supabase
@@ -385,7 +385,7 @@ export interface CategorySummary {
 }
 
 export async function getCategoriesWithCoupons(): Promise<CategorySummary[]> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data, error } = await supabase
     .from("coupons")

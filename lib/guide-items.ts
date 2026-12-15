@@ -1,30 +1,12 @@
 // lib/guide-items.ts
 
 import "server-only";
-import { revalidatePath } from "next/cache";
 import type { TypedSupabaseClient } from "@/lib/supabase/types";
 import type { GuideItemSource } from "@/lib/constants/guides";
 import { planInsert } from "@/lib/guide-order";
-import { ADMIN_ROUTES } from "@/lib/constants/admin";
 import { writeFailure } from "@/lib/write-check";
 
 export const UNIQUE_VIOLATION = "23505";
-
-export async function revalidateGuidePages(
-  supabase: TypedSupabaseClient,
-  guideId: string,
-) {
-  const { data } = await supabase
-    .from("guides")
-    .select("slug")
-    .eq("id", guideId)
-    .maybeSingle();
-
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
-  if (data?.slug) {
-    revalidatePath(`/guides/${data.slug}`);
-  }
-}
 
 /** Adds an item to a guide: at the end, or at position N (1 = first) when one is given. */
 export async function appendGuideItem(

@@ -15,6 +15,13 @@ import { META_DESCRIPTION_MAX } from "@/lib/constants/guides";
 import PageTitle from "@/components/ui/PageTitle";
 import SitePage from "@/components/layout/SitePage";
 
+// No guide pages are built ahead: each is built on its first visit, then cached
+// like the other public pages. Next.js caches the pages of a [slug] route only
+// when this list exists, so an empty one means "every guide, on demand".
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return [];
+}
+
 export async function generateMetadata(
   props: PageProps<"/guides/[slug]">,
 ): Promise<Metadata> {

@@ -4,7 +4,7 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, revalidateAdmin } from "@/lib/admin-actions";
+import { readFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { ShopLinkSchema, type ShopLinkInput } from "@/lib/schemas/shop-links";
 import { extractAmazonAsin, extractNetworkLinkId } from "@/lib/network-links";
@@ -59,7 +59,7 @@ export async function createShopLink(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, "created"));
 }
 
@@ -91,7 +91,7 @@ export async function updateShopLink(
     return { error: "Link not found, or you have no permission to change it." };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.shopLinks,
@@ -130,6 +130,6 @@ export async function deleteShopLink(
     return { error: "Link not found, or you have no permission to delete it." };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   return {};
 }

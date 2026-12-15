@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import { isAuthorizedCronRequest } from "@/lib/cron";
 
 export async function GET(request: Request) {
@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     // A tiny, fast query that keeps the database awake
     const { error } = await supabase.from("stores").select("id").limit(1);

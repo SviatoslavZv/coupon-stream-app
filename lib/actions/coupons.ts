@@ -4,11 +4,7 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import {
-  readFormId,
-  requireFormId,
-  revalidateAdmin,
-} from "@/lib/admin-actions";
+import { readFormId, requireFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isoDateInDays } from "@/lib/utils";
 import { CouponSchema, type CouponInput } from "@/lib/schemas/coupons";
@@ -60,7 +56,7 @@ export async function createCoupon(
     };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.coupons, "created"));
 }
 
@@ -93,7 +89,7 @@ export async function updateCoupon(
     };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.coupons,
@@ -110,7 +106,7 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
     await supabase.from("coupons").delete().eq("id", id).select("id"),
   );
 
-  revalidateAdmin();
+  revalidateSite();
   // Delete lives on the edit page, which no longer exists after a success
   redirect(
     withNotice(ADMIN_ROUTES.coupons, failure ? "notChanged" : "deleted"),
@@ -129,7 +125,7 @@ function backToCouponList(
   if (failure) {
     console.error(`Coupon list action failed: ${failure}`);
   }
-  revalidateAdmin();
+  revalidateSite();
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.coupons,

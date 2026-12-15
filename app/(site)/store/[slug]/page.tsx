@@ -15,6 +15,13 @@ import { buttonClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 import SitePage from "@/components/layout/SitePage";
 
+// No store pages are built ahead: each is built on its first visit, then cached
+// like the other public pages. Next.js caches the pages of a [slug] route only
+// when this list exists, so an empty one means "every store, on demand".
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

@@ -2,11 +2,10 @@
 
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, revalidateAdmin } from "@/lib/admin-actions";
+import { readFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
@@ -55,11 +54,6 @@ function announcePublishedGuide(slug: string, isPublished: boolean) {
   });
 }
 
-function revalidateGuide(slug: string) {
-  revalidateAdmin();
-  revalidatePath(`/guides/${slug}`);
-}
-
 export async function createGuide(
   _prevState: FormState | null,
   formData: FormData,
@@ -84,7 +78,7 @@ export async function createGuide(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateGuide(parsed.data.slug);
+  revalidateSite();
   announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guideEdit(data.id), "created"));
 }
@@ -135,10 +129,7 @@ export async function updateGuide(
     };
   }
 
-  revalidateGuide(current.slug);
-  if (current.slug !== parsed.data.slug) {
-    revalidateGuide(parsed.data.slug);
-  }
+  revalidateSite();
   announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guides, "saved"));
 }
@@ -158,6 +149,6 @@ export async function deleteGuide(formData: FormData) {
     console.error(`Failed to delete guide: ${failure}`);
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.guides, failure ? "notChanged" : "deleted"));
 }

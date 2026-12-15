@@ -1,7 +1,7 @@
 // lib/stores.ts
 
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import { buildDeepLink } from "@/lib/network-links";
 import { bestDiscountLabel } from "@/lib/discount-rank";
 import { couponChangedAt, isCouponLive, laterDate } from "@/lib/utils";
@@ -44,7 +44,7 @@ function mapStoreFromDb(row: StoreRow): Store {
 }
 
 export async function getStores(): Promise<Store[]> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data, error } = await supabase
     .from("stores")
@@ -153,7 +153,7 @@ export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
 }
 
 export async function getStoreIdBySlug(slug: string): Promise<string | null> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data, error } = await supabase
     .from("stores")

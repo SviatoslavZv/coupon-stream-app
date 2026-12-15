@@ -4,9 +4,9 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateAdmin } from "@/lib/admin-actions";
+import { revalidateSite } from "@/lib/admin-actions";
 import type { FormState } from "@/types";
-import { appendGuideItem, revalidateGuidePages } from "@/lib/guide-items";
+import { appendGuideItem } from "@/lib/guide-items";
 import { buildDeepLink } from "@/lib/network-links";
 import {
   findOrCreateProductLink,
@@ -87,10 +87,10 @@ export async function addStoreProduct(
     if (guideError) {
       return { error: guideError };
     }
-    await revalidateGuidePages(supabase, input.guideId);
+    revalidateSite();
     redirect(withNotice(ADMIN_ROUTES.guideEdit(input.guideId), "added"));
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, "added"));
 }

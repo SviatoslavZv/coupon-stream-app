@@ -1,7 +1,7 @@
 // lib/redirect.ts
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import { firstHttpsUrl, isHttpsUrl } from "@/lib/utils";
 
 const CouponIdSchema = z.uuid();
@@ -21,7 +21,7 @@ export async function getStoreRedirectUrl(
   slug: string,
   couponParam: string | null,
 ): Promise<RedirectTarget | null> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data: store, error } = await supabase
     .from("stores")
@@ -74,7 +74,7 @@ export async function getStoreRedirectUrl(
 }
 
 export async function recordClick(couponId: string): Promise<void> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { error } = await supabase.rpc("increment_coupon_click", {
     coupon_id_input: couponId,

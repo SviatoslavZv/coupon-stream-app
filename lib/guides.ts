@@ -2,7 +2,7 @@
 
 import { cache } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { getPublicClient } from "@/lib/supabase/public";
 import {
   isHiddenByCheck,
   SHOP_LINK_COUPON_FRESH_DAYS,
@@ -184,7 +184,7 @@ function mapGuide(row: GuideRow): Guide {
 
 export const getPublishedGuide = cache(
   async (slug: string): Promise<Guide | null> => {
-    const supabase = await createClient();
+    const supabase = getPublicClient();
 
     const { data, error } = await supabase
       .from("guides")
@@ -458,7 +458,7 @@ export async function getGuideItemsForAdmin(
 }
 
 export async function getPublishedGuides(): Promise<GuideSummary[]> {
-  const supabase = await createClient();
+  const supabase = getPublicClient();
 
   const { data, error } = await supabase
     .from("guides")

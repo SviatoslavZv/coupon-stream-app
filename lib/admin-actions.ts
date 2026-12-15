@@ -7,7 +7,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ADMIN_ROUTES } from "@/lib/constants/admin";
 
 /** The hidden "id" field of an admin form, or null when it is missing or not a UUID. */
 export function readFormId(formData: FormData): string | null {
@@ -27,7 +26,13 @@ export function requireFormId(formData: FormData, what: string): string {
   return id;
 }
 
-/** Refreshes every admin page: lists, counts and the dashboard all read the changed rows. */
-export function revalidateAdmin(): void {
-  revalidatePath(ADMIN_ROUTES.dashboard, "layout");
+/**
+ * After any admin write: every page, public and admin, is rebuilt on its next visit.
+ * Public pages are cached for up to an hour (app/(site)/layout.tsx), so a change
+ * must reset that cache at once. Writes are rare, so resetting all is simplest.
+ */
+export function revalidateSite(): void {
+  revalidatePath("/", "layout");
+  // The sitemap is a route of its own, outside the page layouts
+  revalidatePath("/sitemap.xml");
 }

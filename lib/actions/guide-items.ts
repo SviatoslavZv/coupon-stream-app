@@ -4,7 +4,7 @@
 
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
-import { appendGuideItem, revalidateGuidePages } from "@/lib/guide-items";
+import { appendGuideItem } from "@/lib/guide-items";
 import { planMove } from "@/lib/guide-order";
 import { findStoreByPage, buildDeepLink } from "@/lib/network-links";
 import { fetchProductMeta } from "@/lib/product-meta";
@@ -18,6 +18,7 @@ import {
   MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
 import { writeFailure } from "@/lib/write-check";
+import { revalidateSite } from "@/lib/admin-actions";
 import type { FormState } from "@/types";
 
 export async function addGuideItem(
@@ -42,7 +43,7 @@ export async function addGuideItem(
     return { error };
   }
 
-  await revalidateGuidePages(supabase, guideId);
+  revalidateSite();
   return { success: true };
 }
 
@@ -57,7 +58,8 @@ export async function updateGuideItemComment(
     return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { data, error } = await supabase
+  // .single() turns "no row changed" into an error
+  const { error } = await supabase
     .from("guide_items")
     .update({ comment: parsed.data.comment })
     .eq("id", parsed.data.id)
@@ -68,7 +70,7 @@ export async function updateGuideItemComment(
     return { error: "Could not save the comment. Please try again." };
   }
 
-  await revalidateGuidePages(supabase, data.guide_id);
+  revalidateSite();
   return { success: true };
 }
 
@@ -129,7 +131,7 @@ export async function moveGuideItem(formData: FormData) {
     }
   }
 
-  await revalidateGuidePages(supabase, item.guide_id);
+  revalidateSite();
 }
 
 /** Puts an item at position N (1 = first); the items in between shift by one. */
@@ -176,7 +178,7 @@ export async function moveGuideItemTo(formData: FormData) {
     }
   }
 
-  await revalidateGuidePages(supabase, item.guide_id);
+  revalidateSite();
 }
 
 export async function removeGuideItem(formData: FormData) {
@@ -189,7 +191,8 @@ export async function removeGuideItem(formData: FormData) {
     return;
   }
 
-  const { data, error } = await supabase
+  // .single() turns "no row deleted" into an error
+  const { error } = await supabase
     .from("guide_items")
     .delete()
     .eq("id", parsed.data.id)
@@ -200,7 +203,7 @@ export async function removeGuideItem(formData: FormData) {
     throw new Error(`Failed to remove guide item: ${error.message}`);
   }
 
-  await revalidateGuidePages(supabase, data.guide_id);
+  revalidateSite();
 }
 
 /** One pasted address after reading: ready to add, or what went wrong */
@@ -335,6 +338,6 @@ export async function addProductLinks(
     added += 1;
   }
 
-  await revalidateGuidePages(supabase, guideId);
+  revalidateSite();
   return { added, failures };
 }

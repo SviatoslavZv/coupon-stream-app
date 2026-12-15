@@ -4,18 +4,14 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateAdmin } from "@/lib/admin-actions";
+import { revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
 import type { TypedSupabaseClient } from "@/lib/supabase/types";
 import { generateAmazonLinks } from "@/lib/partnerboost";
 import { getStoreIdBySlug } from "@/lib/stores";
-import {
-  appendGuideItem,
-  revalidateGuidePages,
-  UNIQUE_VIOLATION,
-} from "@/lib/guide-items";
+import { appendGuideItem, UNIQUE_VIOLATION } from "@/lib/guide-items";
 import {
   AmazonCouponSchema,
   AmazonLinkSchema,
@@ -73,7 +69,7 @@ export async function importAmazonCoupon(
     };
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(input.returnTo, "added"));
 }
 
@@ -180,9 +176,8 @@ export async function importAmazonProductLink(
     if (guideError) {
       return { error: guideError };
     }
-    await revalidateGuidePages(supabase, input.guideId);
   }
 
-  revalidateAdmin();
+  revalidateSite();
   redirect(withNotice(input.returnTo, "added"));
 }
