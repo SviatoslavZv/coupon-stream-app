@@ -2,6 +2,7 @@
 
 import "server-only";
 import { z } from "zod";
+import { getServerEnv } from "@/lib/server-env";
 import {
   PARTNERBOOST_CJ_AID,
   PARTNERBOOST_PORTAL_URL,
@@ -9,22 +10,22 @@ import {
 
 // ── Settings ───────────────────────────────────────────
 
-const ConfigSchema = z.object({
-  PARTNERBOOST_API_URL: z.url(),
-  PARTNERBOOST_PID: z.string().regex(/^\d+$/),
-  PARTNERBOOST_CID: z.string().regex(/^\d+$/),
-});
+interface PartnerBoostConfig {
+  PARTNERBOOST_API_URL: string;
+  PARTNERBOOST_PID: string;
+  PARTNERBOOST_CID: string;
+}
 
-type PartnerBoostConfig = z.infer<typeof ConfigSchema>;
-
+/** The three settings from lib/server-env.ts; the Amazon import can't work without all of them. */
 function getConfig(): PartnerBoostConfig {
-  const result = ConfigSchema.safeParse(process.env);
-  if (!result.success) {
+  const { PARTNERBOOST_API_URL, PARTNERBOOST_PID, PARTNERBOOST_CID } =
+    getServerEnv();
+  if (!PARTNERBOOST_API_URL || !PARTNERBOOST_PID || !PARTNERBOOST_CID) {
     throw new Error(
       "PartnerBoost is not configured. Check PARTNERBOOST_* environment variables.",
     );
   }
-  return result.data;
+  return { PARTNERBOOST_API_URL, PARTNERBOOST_PID, PARTNERBOOST_CID };
 }
 
 const REQUEST_SOURCE = "cj";

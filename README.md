@@ -70,25 +70,13 @@ cd coupon-stream-app
 npm install
 ```
 
-Create a `.env.local` file in the project root with your own Supabase credentials:
+Copy `.env.example` to `.env.local` and fill in your own values:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-CRON_SECRET=any_random_string_for_local_dev
-
-# Optional: analytics and Search Console
-NEXT_PUBLIC_GA_ID=
-NEXT_PUBLIC_CLARITY_ID=
-NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
-
-# Optional: IndexNow (production only) and the Amazon import
-INDEXNOW_KEY=
-PARTNERBOOST_API_URL=
-PARTNERBOOST_PID=
-PARTNERBOOST_CID=
+cp .env.example .env.local
 ```
+
+Only the two Supabase values are required; every other feature stays off until its value is set. The variables are checked when the server starts (`lib/env.ts`, `lib/server-env.ts`), so a missing or malformed value stops it with a message that names the variable.
 
 Then run the dev server:
 

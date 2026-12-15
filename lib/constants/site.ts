@@ -1,5 +1,7 @@
 // lib/constants/site.ts
 
+import { readSiteUrlEnv } from "@/lib/env";
+
 export const SITE_NAME = "CouponCreek";
 
 export const SITE_TITLE = `${SITE_NAME} — Promo Codes & Deals for Top Fashion Stores`;
@@ -10,9 +12,10 @@ export const SITE_DESCRIPTION =
 const PRODUCTION_URL = "https://www.couponcreek.com";
 
 /** The site address without a trailing slash. Set NEXT_PUBLIC_SITE_URL to http://localhost:3000 for local work. */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? PRODUCTION_URL
-).replace(/\/+$/, "");
+export const SITE_URL = (readSiteUrlEnv() ?? PRODUCTION_URL).replace(
+  /\/+$/,
+  "",
+);
 
 /** The public contact address: footer and legal pages. */
 export const CONTACT_EMAIL = "couponcreek@gmail.com";

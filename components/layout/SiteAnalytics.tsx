@@ -2,6 +2,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
+import { getPublicEnv } from "@/lib/env";
+import { getServerEnv } from "@/lib/server-env";
 
 /**
  * Visitor analytics for the public site only: the admin area is not tracked.
@@ -9,12 +11,12 @@ import Script from "next/script";
  * deployments don't add our own visits to the statistics.
  */
 export default function SiteAnalytics() {
-  if (process.env.VERCEL_ENV !== "production") {
+  if (getServerEnv().VERCEL_ENV !== "production") {
     return null;
   }
 
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
+  const { NEXT_PUBLIC_GA_ID: gaId, NEXT_PUBLIC_CLARITY_ID: clarityId } =
+    getPublicEnv();
 
   return (
     <>

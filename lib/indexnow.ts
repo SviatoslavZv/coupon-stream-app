@@ -2,6 +2,7 @@
 
 import "server-only";
 import { SITE_URL } from "@/lib/constants/site";
+import { getServerEnv } from "@/lib/server-env";
 import { buildIndexNowBody, isValidIndexNowKey } from "@/lib/indexnow-payload";
 
 /** One shared address: Bing, Yandex, Seznam and others pass the URLs to each other. */
@@ -14,7 +15,7 @@ export type IndexNowResult =
 
 /** The key from the INDEXNOW_KEY environment variable, or null when it is missing or invalid. */
 export function getIndexNowKey(): string | null {
-  const key = process.env.INDEXNOW_KEY?.trim();
+  const key = getServerEnv().INDEXNOW_KEY?.trim();
   return isValidIndexNowKey(key) ? key : null;
 }
 

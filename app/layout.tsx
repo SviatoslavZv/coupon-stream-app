@@ -7,6 +7,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/constants/site";
+import { getPublicEnv } from "@/lib/env";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    google: getPublicEnv().NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     other: {
       "impact-site-verification": "00cd0b44-49d1-40b5-9c5a-63d1826b9e41",
       "fo-verify": "51e6a50c-2ca8-4aae-91e5-600ff62b9ada",
