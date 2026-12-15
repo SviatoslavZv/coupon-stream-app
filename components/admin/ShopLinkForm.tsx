@@ -19,6 +19,7 @@ import {
   CHECKBOX_LABEL_CLASS,
 } from "@/components/admin/form-styles";
 import { buttonClass } from "@/components/ui/button-styles";
+import { isOneOf } from "@/lib/utils";
 
 export default function ShopLinkForm({
   action,
@@ -110,7 +111,10 @@ export default function ShopLinkForm({
             name="kind"
             required
             value={kind}
-            onChange={(e) => setKind(e.target.value as ShopLinkKind)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (isOneOf(SHOP_LINK_KINDS, value)) setKind(value);
+            }}
             className={FIELD_CLASS}
           >
             {SHOP_LINK_KINDS.map((option) => (

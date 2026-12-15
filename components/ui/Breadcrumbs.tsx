@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { SITE_URL } from "@/lib/constants/site";
+import { safeJsonLd } from "@/lib/json-ld";
 
 interface BreadcrumbItem {
   label: string;
   href?: string;
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {

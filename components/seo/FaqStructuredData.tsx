@@ -1,4 +1,5 @@
 import type { FaqItem } from "@/lib/constants/faq";
+import { safeJsonLd } from "@/lib/json-ld";
 
 interface FaqStructuredDataProps {
   items: FaqItem[];
@@ -23,7 +24,7 @@ export default function FaqStructuredData({ items }: FaqStructuredDataProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
     />
   );
 }

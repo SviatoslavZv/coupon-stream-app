@@ -1,5 +1,5 @@
 -- supabase/migrations/20261109120000_skip_updated_at_on_click.sql
--- Клик по купону не должен менять updated_at: на нём строится lastmod в sitemap.
+-- A click on a coupon must not change updated_at: the sitemap lastmod is built on it.
 
 begin;
 

@@ -44,7 +44,7 @@ export default async function AdminStoresPage() {
               <tr key={store.slug}>
                 <td className="font-medium text-ink">{store.name}</td>
                 <td className="font-mono text-ink/60">{store.offerCount}</td>
-                <td className="text-coupon">{store.bestOffer}</td>
+                <td className="uppercase text-coupon">{store.bestOffer}</td>
                 <td>
                   <div className="flex items-center justify-end gap-3">
                     <Link

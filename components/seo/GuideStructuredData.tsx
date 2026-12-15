@@ -1,9 +1,6 @@
 import type { Guide } from "@/types";
 import { SITE_URL } from "@/lib/constants/site";
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
+import { safeJsonLd } from "@/lib/json-ld";
 
 export default function GuideStructuredData({ guide }: { guide: Guide }) {
   const baseUrl = SITE_URL;

@@ -1,14 +1,11 @@
 import { SITE_URL } from "@/lib/constants/site";
 
 import type { CategoryCoupon } from "@/lib/coupons";
+import { safeJsonLd } from "@/lib/json-ld";
 interface CategoryStructuredDataProps {
   categoryName: string;
   categorySlug: string;
   coupons: CategoryCoupon[];
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default function CategoryStructuredData({

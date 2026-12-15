@@ -1,14 +1,11 @@
 import type { BrandCoupon } from "@/lib/coupons";
 import { SITE_URL } from "@/lib/constants/site";
+import { safeJsonLd } from "@/lib/json-ld";
 
 interface BrandStructuredDataProps {
   brandName: string;
   brandSlug: string;
   coupons: BrandCoupon[];
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default function BrandStructuredData({

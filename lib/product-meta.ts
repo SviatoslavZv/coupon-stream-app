@@ -1,6 +1,7 @@
 // lib/product-meta.ts
 
 import "server-only";
+import { decodeEntities } from "@/lib/html-entities";
 
 export interface ProductMeta {
   title: string | null;
@@ -26,30 +27,6 @@ const IMAGE_KEYS = [
 const META_TAG_PATTERN = /<meta\s[^>]*>/gi;
 const ATTRIBUTE_PATTERN = /([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const TITLE_TAG_PATTERN = /<title[^>]*>([^<]*)<\/title>/i;
-
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&",
-  quot: '"',
-  apos: "'",
-  lt: "<",
-  gt: ">",
-  nbsp: " ",
-};
-
-/** Turns &amp;, &#39; and &#x27; back into normal characters. */
-function decodeEntities(text: string): string {
-  return text.replace(
-    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
-    (match, code: string) => {
-      if (code[0] === "#") {
-        const isHex = code[1].toLowerCase() === "x";
-        const value = parseInt(code.slice(isHex ? 2 : 1), isHex ? 16 : 10);
-        return Number.isNaN(value) ? match : String.fromCodePoint(value);
-      }
-      return NAMED_ENTITIES[code.toLowerCase()] ?? match;
-    },
-  );
-}
 
 function cleanText(text: string): string | null {
   const clean = decodeEntities(text).replace(/\s+/g, " ").trim();

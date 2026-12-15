@@ -47,7 +47,7 @@ export default function StoreCard({ store }: { store: Store }) {
         <p
           className={
             store.offerCount > 0
-              ? "text-sm font-medium text-coupon-dark"
+              ? "text-sm font-medium uppercase text-coupon-dark"
               : "text-sm font-medium text-ink/40"
           }
         >

@@ -1,13 +1,10 @@
 import { SITE_URL } from "@/lib/constants/site";
 
 import type { Store, Coupon } from "@/types";
+import { safeJsonLd } from "@/lib/json-ld";
 interface StoreStructuredDataProps {
   store: Pick<Store, "slug" | "name" | "logoUrl">;
   coupons: Coupon[];
-}
-
-function safeJsonLd(data: object): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default function StoreStructuredData({

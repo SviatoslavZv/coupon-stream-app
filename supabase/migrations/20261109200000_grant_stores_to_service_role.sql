@@ -1,5 +1,5 @@
 -- supabase/migrations/20261109200000_grant_stores_to_service_role.sql
--- Cron-перепроверке (секретный ключ, роль service_role) нужно читать stores, чтобы найти магазин Amazon.
+-- The cron recheck (secret key, role service_role) reads stores to find the Amazon store.
 
 begin;
 

@@ -7,6 +7,7 @@ import {
   type StoreWithSite,
 } from "@/lib/network-links";
 import { escapeRegExp, extractDomain, isoDateInDays } from "@/lib/utils";
+import { decodeEntities } from "@/lib/html-entities";
 
 /** What we could read from an offer card pasted from Rakuten or CJ. Every field may be missing. */
 export interface ParsedOffer {
@@ -43,16 +44,6 @@ const MONTHS: Record<string, number> = {
   nov: 10,
   dec: 11,
 };
-
-/** The few HTML entities networks put into link text */
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
 
 /** "Dec 17, 2026 6:00 GMT", "31-Dec-2026" or "12/17/2026" → a UTC date, or null */
 function parseNetworkDate(value: string): Date | null {
