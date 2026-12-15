@@ -12,6 +12,7 @@ import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
 import { SITE_URL } from "@/lib/constants/site";
 import { submitToIndexNow } from "@/lib/indexnow";
+import { writeFailure } from "@/lib/write-check";
 import type { FormState } from "@/types";
 
 const UNIQUE_VIOLATION = "23505";
@@ -119,13 +120,19 @@ export async function updateGuide(
       ? new Date().toISOString()
       : current.published_at;
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("guides")
     .update({ ...toRow(parsed.data), published_at: publishedAt })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) {
     return { error: saveErrorMessage(error.code) };
+  }
+  if (writeFailure({ data, error })) {
+    return {
+      error: "Guide not found, or you have no permission to change it.",
+    };
   }
 
   revalidateGuide(current.slug);
@@ -144,10 +151,13 @@ export async function deleteGuide(formData: FormData) {
     return;
   }
 
-  const { error } = await supabase.from("guides").delete().eq("id", id);
-  if (error) {
-    throw new Error(`Failed to delete guide: ${error.message}`);
+  const failure = writeFailure(
+    await supabase.from("guides").delete().eq("id", id).select("id"),
+  );
+  if (failure) {
+    console.error(`Failed to delete guide: ${failure}`);
   }
 
   revalidateAdmin();
+  redirect(withNotice(ADMIN_ROUTES.guides, failure ? "notChanged" : "deleted"));
 }

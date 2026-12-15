@@ -12,11 +12,13 @@ import {
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isoDateInDays } from "@/lib/utils";
 import { CouponSchema, type CouponInput } from "@/lib/schemas/coupons";
+import { writeFailure } from "@/lib/write-check";
 import {
   ADMIN_ROUTES,
   RETURN_TO_PARAM,
   safeAdminReturnTo,
   withNotice,
+  type AdminNotice,
 } from "@/lib/constants/admin";
 import type { FormState } from "@/types";
 
@@ -78,11 +80,14 @@ export async function updateCoupon(
     return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { error } = await supabase
-    .from("coupons")
-    .update(toRow(parsed.data))
-    .eq("id", id);
-  if (error) {
+  const failure = writeFailure(
+    await supabase
+      .from("coupons")
+      .update(toRow(parsed.data))
+      .eq("id", id)
+      .select("id"),
+  );
+  if (failure) {
     return {
       error: "Could not save changes. Please check the fields and try again.",
     };
@@ -101,14 +106,35 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
 
   const id = requireFormId(formData, "Coupon");
 
-  const { error } = await supabase.from("coupons").delete().eq("id", id);
-  if (error) {
-    throw new Error(`Failed to delete coupon: ${error.message}`);
-  }
+  const failure = writeFailure(
+    await supabase.from("coupons").delete().eq("id", id).select("id"),
+  );
 
   revalidateAdmin();
-  // Delete lives on the edit page, which no longer exists after this
-  redirect(withNotice(ADMIN_ROUTES.coupons, "deleted"));
+  // Delete lives on the edit page, which no longer exists after a success
+  redirect(
+    withNotice(ADMIN_ROUTES.coupons, failure ? "notChanged" : "deleted"),
+  );
+}
+
+/**
+ * Row buttons of the coupon list: back to the same filtered list, with a short
+ * notice of the result. A failed write shows the sticky "Nothing was changed".
+ */
+function backToCouponList(
+  formData: FormData,
+  failure: string | null,
+  success: AdminNotice,
+): never {
+  if (failure) {
+    console.error(`Coupon list action failed: ${failure}`);
+  }
+  revalidateAdmin();
+  const returnTo = safeAdminReturnTo(
+    formData.get(RETURN_TO_PARAM),
+    ADMIN_ROUTES.coupons,
+  );
+  redirect(withNotice(returnTo, failure ? "notChanged" : success));
 }
 
 /**
@@ -120,15 +146,15 @@ export async function expireCoupon(formData: FormData): Promise<void> {
 
   const id = requireFormId(formData, "Coupon");
 
-  const { error } = await supabase
-    .from("coupons")
-    .update({ expires_at: isoDateInDays(-1) })
-    .eq("id", id);
-  if (error) {
-    throw new Error(`Failed to expire coupon: ${error.message}`);
-  }
+  const failure = writeFailure(
+    await supabase
+      .from("coupons")
+      .update({ expires_at: isoDateInDays(-1) })
+      .eq("id", id)
+      .select("id"),
+  );
 
-  revalidateAdmin();
+  backToCouponList(formData, failure, "expired");
 }
 
 /** Makes a scheduled coupon live right away: the start date is cleared. */
@@ -137,15 +163,15 @@ export async function startCouponNow(formData: FormData): Promise<void> {
 
   const id = requireFormId(formData, "Coupon");
 
-  const { error } = await supabase
-    .from("coupons")
-    .update({ starts_at: null })
-    .eq("id", id);
-  if (error) {
-    throw new Error(`Failed to start coupon: ${error.message}`);
-  }
+  const failure = writeFailure(
+    await supabase
+      .from("coupons")
+      .update({ starts_at: null })
+      .eq("id", id)
+      .select("id"),
+  );
 
-  revalidateAdmin();
+  backToCouponList(formData, failure, "started");
 }
 
 export async function markCouponVerified(formData: FormData): Promise<void> {
@@ -153,13 +179,13 @@ export async function markCouponVerified(formData: FormData): Promise<void> {
 
   const id = requireFormId(formData, "Coupon");
 
-  const { error } = await supabase
-    .from("coupons")
-    .update({ last_verified_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) {
-    throw new Error(`Failed to verify coupon: ${error.message}`);
-  }
+  const failure = writeFailure(
+    await supabase
+      .from("coupons")
+      .update({ last_verified_at: new Date().toISOString() })
+      .eq("id", id)
+      .select("id"),
+  );
 
-  revalidateAdmin();
+  backToCouponList(formData, failure, "verified");
 }

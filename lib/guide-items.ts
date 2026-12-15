@@ -6,6 +6,7 @@ import type { TypedSupabaseClient } from "@/lib/supabase/types";
 import type { GuideItemSource } from "@/lib/constants/guides";
 import { planInsert } from "@/lib/guide-order";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
+import { writeFailure } from "@/lib/write-check";
 
 export const UNIQUE_VIOLATION = "23505";
 
@@ -51,11 +52,14 @@ export async function appendGuideItem(
 
   // Make room first: sort_order is not unique, so the order of updates does not matter
   for (const move of plan.moves) {
-    const { error: moveError } = await supabase
-      .from("guide_items")
-      .update({ sort_order: move.sortOrder })
-      .eq("id", move.id);
-    if (moveError) {
+    const moveFailure = writeFailure(
+      await supabase
+        .from("guide_items")
+        .update({ sort_order: move.sortOrder })
+        .eq("id", move.id)
+        .select("id"),
+    );
+    if (moveFailure) {
       return "Could not make room in the guide. Please try again.";
     }
   }

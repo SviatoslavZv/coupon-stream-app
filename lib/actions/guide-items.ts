@@ -17,6 +17,7 @@ import {
   UpdateGuideItemSchema,
   MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
+import { writeFailure } from "@/lib/write-check";
 import type { FormState } from "@/types";
 
 export async function addGuideItem(
@@ -111,14 +112,22 @@ export async function moveGuideItem(formData: FormData) {
     return;
   }
 
-  await supabase
-    .from("guide_items")
-    .update({ sort_order: neighbor.sort_order })
-    .eq("id", item.id);
-  await supabase
-    .from("guide_items")
-    .update({ sort_order: item.sort_order })
-    .eq("id", neighbor.id);
+  // The two items swap places: both writes must land, or the order is broken
+  for (const [id, sortOrder] of [
+    [item.id, neighbor.sort_order],
+    [neighbor.id, item.sort_order],
+  ] as const) {
+    const failure = writeFailure(
+      await supabase
+        .from("guide_items")
+        .update({ sort_order: sortOrder })
+        .eq("id", id)
+        .select("id"),
+    );
+    if (failure) {
+      throw new Error(`Failed to move the guide item: ${failure}`);
+    }
+  }
 
   await revalidateGuidePages(supabase, item.guide_id);
 }
@@ -155,10 +164,16 @@ export async function moveGuideItemTo(formData: FormData) {
     parsed.data.position,
   );
   for (const move of moves) {
-    await supabase
-      .from("guide_items")
-      .update({ sort_order: move.sortOrder })
-      .eq("id", move.id);
+    const failure = writeFailure(
+      await supabase
+        .from("guide_items")
+        .update({ sort_order: move.sortOrder })
+        .eq("id", move.id)
+        .select("id"),
+    );
+    if (failure) {
+      throw new Error(`Failed to move the guide item: ${failure}`);
+    }
   }
 
   await revalidateGuidePages(supabase, item.guide_id);

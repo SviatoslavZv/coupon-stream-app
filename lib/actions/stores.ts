@@ -13,6 +13,7 @@ import {
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { StoreSchema, type StoreInput } from "@/lib/schemas/stores";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
+import { writeFailure } from "@/lib/write-check";
 import type { FormState } from "@/types";
 
 const UNIQUE_VIOLATION = "23505";
@@ -81,12 +82,18 @@ export async function updateStore(
     return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("stores")
     .update(toRow(parsed.data))
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) {
     return { error: saveErrorMessage(error.code) };
+  }
+  if (writeFailure({ data, error })) {
+    return {
+      error: "Store not found, or you have no permission to change it.",
+    };
   }
 
   revalidateStorePages(parsed.data.slug);
@@ -98,10 +105,13 @@ export async function deleteStore(formData: FormData): Promise<void> {
 
   const id = requireFormId(formData, "Store");
 
-  const { error } = await supabase.from("stores").delete().eq("id", id);
-  if (error) {
-    throw new Error(`Failed to delete store: ${error.message}`);
+  const failure = writeFailure(
+    await supabase.from("stores").delete().eq("id", id).select("id"),
+  );
+  if (failure) {
+    console.error(`Failed to delete store: ${failure}`);
   }
 
   revalidateStorePages();
+  redirect(withNotice(ADMIN_ROUTES.stores, failure ? "notChanged" : "deleted"));
 }

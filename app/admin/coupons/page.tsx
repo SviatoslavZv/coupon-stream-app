@@ -50,7 +50,7 @@ export default async function AdminCouponsPage(
     getStoreOptions(),
   ]);
 
-  // Edit links remember this filtered list, so a save brings you back to it
+  // Edit links and row buttons remember this filtered list, so you come back to it
   const backParams = activeFilterParams(filters);
   const backTo = withQuery(ADMIN_ROUTES.coupons, backParams);
   const editHref = (id: string) =>
@@ -148,6 +148,11 @@ export default async function AdminCouponsPage(
                       )}
                       <form action={markCouponVerified}>
                         <input type="hidden" name="id" value={coupon.id} />
+                        <input
+                          type="hidden"
+                          name={RETURN_TO_PARAM}
+                          value={backTo}
+                        />
                         <button type="submit" className={actionClass("verify")}>
                           Verify
                         </button>
@@ -169,6 +174,11 @@ export default async function AdminCouponsPage(
                       {!isCouponStarted(coupon.startsAt) ? (
                         <form action={startCouponNow}>
                           <input type="hidden" name="id" value={coupon.id} />
+                          <input
+                            type="hidden"
+                            name={RETURN_TO_PARAM}
+                            value={backTo}
+                          />
                           <ConfirmSubmitButton
                             message={`Make "${coupon.title}" live now, before its start date?`}
                             className={actionClass("timing")}
@@ -180,6 +190,11 @@ export default async function AdminCouponsPage(
                         !isCouponExpired(coupon.expiresAt) && (
                           <form action={expireCoupon}>
                             <input type="hidden" name="id" value={coupon.id} />
+                            <input
+                              type="hidden"
+                              name={RETURN_TO_PARAM}
+                              value={backTo}
+                            />
                             <ConfirmSubmitButton
                               message={`End "${coupon.title}" today? It moves to the expired list and is deleted after 60 days.`}
                               className={actionClass("danger")}

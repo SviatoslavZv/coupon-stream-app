@@ -9,6 +9,7 @@ import {
   type AmazonProduct,
 } from "@/lib/partnerboost";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { writeFailure } from "@/lib/write-check";
 
 interface LinkToCheck {
   id: string;
@@ -116,13 +117,16 @@ export async function runAmazonRecheck(): Promise<RecheckReport> {
     const checkedAt = new Date().toISOString();
     for (const link of batch) {
       const update = decideCheck(products.get(link.asin), checkedAt);
-      const { error: updateError } = await supabase
-        .from("shop_links")
-        .update(update)
-        .eq("id", link.id);
+      const failure = writeFailure(
+        await supabase
+          .from("shop_links")
+          .update(update)
+          .eq("id", link.id)
+          .select("id"),
+      );
 
-      if (updateError) {
-        console.error(`Failed to update link ${link.id}:`, updateError.message);
+      if (failure) {
+        console.error(`Failed to update link ${link.id}:`, failure);
         report.failed++;
       } else {
         report[update.check_status]++;

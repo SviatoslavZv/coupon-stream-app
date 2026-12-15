@@ -68,6 +68,13 @@ export const ADMIN_NOTICES = {
   created: { text: "Created ✓", sticky: false },
   added: { text: "Added ✓", sticky: false },
   deleted: { text: "Deleted ✓", sticky: false },
+  verified: { text: "Verified ✓", sticky: false },
+  expired: { text: "Expired ✓", sticky: false },
+  started: { text: "Live now ✓", sticky: false },
+  notChanged: {
+    text: "Nothing was changed: the row is missing or you have no permission.",
+    sticky: true,
+  },
   indexnowSent: { text: "Pages sent to search engines ✓", sticky: false },
   indexnowFailed: {
     text: "IndexNow did not accept the pages. Check INDEXNOW_KEY in Vercel.",

@@ -14,6 +14,7 @@ import {
   safeAdminReturnTo,
   withNotice,
 } from "@/lib/constants/admin";
+import { writeFailure } from "@/lib/write-check";
 import type { FormState } from "@/types";
 
 const UNIQUE_VIOLATION = "23505";
@@ -78,12 +79,16 @@ export async function updateShopLink(
     return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("shop_links")
     .update(toRow(parsed.data))
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) {
     return { error: saveErrorMessage(error.code) };
+  }
+  if (writeFailure({ data, error })) {
+    return { error: "Link not found, or you have no permission to change it." };
   }
 
   revalidateAdmin();
@@ -107,7 +112,11 @@ export async function deleteShopLink(
     return { error: "Link not found." };
   }
 
-  const { error } = await supabase.from("shop_links").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("shop_links")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) {
     if (error.code === FOREIGN_KEY_VIOLATION) {
       return {
@@ -116,6 +125,9 @@ export async function deleteShopLink(
       };
     }
     return { error: "Could not delete the link. Please try again." };
+  }
+  if (writeFailure({ data, error })) {
+    return { error: "Link not found, or you have no permission to delete it." };
   }
 
   revalidateAdmin();
