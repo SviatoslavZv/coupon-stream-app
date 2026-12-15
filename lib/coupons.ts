@@ -12,6 +12,7 @@ import {
   isCouponStarted,
   laterDate,
 } from "@/lib/utils";
+import { compareCoupons, type CouponOrder } from "@/lib/discount-rank";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
 import { directCheckLink, type CheckLink } from "@/lib/check-link";
@@ -118,7 +119,8 @@ export const getStoreWithCoupons = cache(
       // A coupon added ahead of its start stays off the page until that day
       coupons: data.coupons
         .filter((coupon) => isCouponStarted(coupon.starts_at))
-        .map(mapCoupon),
+        .map(mapCoupon)
+        .sort(compareCoupons),
     };
   },
 );
@@ -192,6 +194,19 @@ export async function getCouponById(id: string) {
   return data;
 }
 
+/** A coupon row as the list order needs it (category and brand pages) */
+function rowOrder(row: {
+  discount_label: string;
+  type: string;
+  expires_at: string;
+}): CouponOrder {
+  return {
+    discountLabel: row.discount_label,
+    type: row.type,
+    expiresAt: row.expires_at,
+  };
+}
+
 export interface CategoryCoupon {
   id: string;
   discountLabel: string;
@@ -214,7 +229,7 @@ export const getCouponsByCategory = cache(
     let query = supabase
       .from("coupons")
       .select(
-        "id, discount_label, title, subcategory, gender, brand, starts_at, expires_at, stores(name, slug), brands(slug)",
+        "id, type, discount_label, title, subcategory, gender, brand, starts_at, expires_at, stores(name, slug), brands(slug)",
       )
       .eq("category", category.toLowerCase());
 
@@ -236,6 +251,7 @@ export const getCouponsByCategory = cache(
 
     return data
       .filter((row) => isCouponLive(row.starts_at, row.expires_at))
+      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,
@@ -294,7 +310,7 @@ export const getCouponsByBrand = cache(
     let query = supabase
       .from("coupons")
       .select(
-        "id, discount_label, title, category, starts_at, expires_at, stores(name, slug)",
+        "id, type, discount_label, title, category, starts_at, expires_at, stores(name, slug)",
       )
       .eq("brand", brand);
 
@@ -310,6 +326,7 @@ export const getCouponsByBrand = cache(
 
     return data
       .filter((row) => isCouponLive(row.starts_at, row.expires_at))
+      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
         discountLabel: row.discount_label,

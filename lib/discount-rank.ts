@@ -67,3 +67,24 @@ export function bestDiscountLabel(
 ): string | undefined {
   return [...labels].sort(compareDiscountLabels)[0];
 }
+
+/** What a coupon list is ordered by: the label, then a code before a sale, then the sooner end. */
+export interface CouponOrder {
+  discountLabel: string;
+  type: string;
+  /** YYYY-MM-DD; text order is date order */
+  expiresAt: string;
+}
+
+/**
+ * For Array.sort on the store, category and brand pages: the best discount first,
+ * the same rule as the store card. On equal discounts a code comes before a sale
+ * (codes are what shoppers come for), then the coupon that ends sooner.
+ */
+export function compareCoupons(a: CouponOrder, b: CouponOrder): number {
+  return (
+    compareDiscountLabels(a.discountLabel, b.discountLabel) ||
+    Number(b.type === "code") - Number(a.type === "code") ||
+    a.expiresAt.localeCompare(b.expiresAt)
+  );
+}

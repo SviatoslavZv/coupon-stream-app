@@ -1,7 +1,11 @@
 // lib/discount-rank.test.ts
 
 import { describe, expect, it } from "vitest";
-import { bestDiscountLabel, compareDiscountLabels } from "@/lib/discount-rank";
+import {
+  bestDiscountLabel,
+  compareCoupons,
+  compareDiscountLabels,
+} from "@/lib/discount-rank";
 
 function sorted(labels: string[]): string[] {
   return [...labels].sort(compareDiscountLabels);
@@ -82,5 +86,33 @@ describe("bestDiscountLabel", () => {
 
   it("returns undefined for an empty list", () => {
     expect(bestDiscountLabel([])).toBeUndefined();
+  });
+});
+
+describe("compareCoupons", () => {
+  const coupon = (discountLabel: string, type: string, expiresAt: string) => ({
+    discountLabel,
+    type,
+    expiresAt,
+  });
+
+  it("orders by discount, then a code before a sale, then the sooner end", () => {
+    const coupons = [
+      coupon("30% OFF", "sale", "2026-12-20"),
+      coupon("UP TO 40% OFF", "sale", "2026-12-31"),
+      coupon("30% OFF", "code", "2026-12-31"),
+      coupon("30% OFF", "sale", "2026-12-17"),
+    ];
+
+    expect(
+      [...coupons]
+        .sort(compareCoupons)
+        .map((c) => `${c.discountLabel} ${c.type} ${c.expiresAt}`),
+    ).toEqual([
+      "UP TO 40% OFF sale 2026-12-31",
+      "30% OFF code 2026-12-31",
+      "30% OFF sale 2026-12-17",
+      "30% OFF sale 2026-12-20",
+    ]);
   });
 });
