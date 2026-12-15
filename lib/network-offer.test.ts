@@ -90,6 +90,16 @@ describe("parseNetworkOffer", () => {
     expect(findOfferStore(offer, STORES)?.id).toBe("untilgone");
   });
 
+  it("finds the store by name when the destination address is broken", () => {
+    const offer = {
+      ...parseNetworkOffer(SACHIN_RAKUTEN_CARD, BRANDS, TODAY),
+      destinationUrl: "https://[broken",
+    };
+
+    expect(() => findOfferStore(offer, STORES)).not.toThrow();
+    expect(findOfferStore(offer, STORES)?.id).toBe("sachin");
+  });
+
   it("finds the store and brand of a Rakuten deep link from the page inside it", () => {
     const offer = parseNetworkOffer(
       '<a href="https://click.linksynergy.com/deeplink?id=trUnQrHBRso&mid=54167&murl=https%3A%2F%2Fwww.zulily.com%2Fproducts%2Fdkny-sheath-dress-21">DKNY Sheath Dress Up to 80% off</a>',

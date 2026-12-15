@@ -6,7 +6,7 @@ import {
   findStoreByPage,
   type StoreWithSite,
 } from "@/lib/network-links";
-import { escapeRegExp, isoDateInDays } from "@/lib/utils";
+import { escapeRegExp, extractDomain, isoDateInDays } from "@/lib/utils";
 
 /** What we could read from an offer card pasted from Rakuten or CJ. Every field may be missing. */
 export interface ParsedOffer {
@@ -371,8 +371,9 @@ export function findOfferStore<T extends NamedStore>(
     if (bySite) return bySite;
   }
 
+  // A broken address gives no host instead of throwing: the name search below still runs
   const host = offer.destinationUrl
-    ? new URL(offer.destinationUrl).hostname
+    ? (extractDomain(offer.destinationUrl) ?? "")
     : "";
   const byLongestName = [...stores].sort(
     (a, b) => b.name.length - a.name.length,
