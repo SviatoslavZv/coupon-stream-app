@@ -151,6 +151,8 @@ export default async function StorePage({
           <ExternalImage
             src={store.bannerUrl}
             alt={`${store.name} promotional banner`}
+            width={store.bannerWidth}
+            height={store.bannerHeight}
             eager
             className="w-full object-cover"
           />

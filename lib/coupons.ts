@@ -84,7 +84,13 @@ export const getStoreWithCoupons = cache(
   ): Promise<{
     store: Pick<
       Store,
-      "slug" | "name" | "logoUrl" | "bannerUrl" | "bannerLink"
+      | "slug"
+      | "name"
+      | "logoUrl"
+      | "bannerUrl"
+      | "bannerLink"
+      | "bannerWidth"
+      | "bannerHeight"
     >;
     coupons: Coupon[];
   } | null> => {
@@ -93,7 +99,7 @@ export const getStoreWithCoupons = cache(
     const { data, error } = await supabase
       .from("stores")
       .select(
-        "slug, name, logo_url, banner_url, banner_link, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, affiliate_link, image_url)",
+        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, affiliate_link, image_url)",
       )
       .eq("slug", slug.toLowerCase())
       .maybeSingle();
@@ -113,6 +119,8 @@ export const getStoreWithCoupons = cache(
         logoUrl: data.logo_url,
         bannerUrl: data.banner_url,
         bannerLink: data.banner_link,
+        bannerWidth: data.banner_width,
+        bannerHeight: data.banner_height,
       },
       // A coupon added ahead of its start stays off the page until that day
       coupons: data.coupons

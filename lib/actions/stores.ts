@@ -14,6 +14,12 @@ import type { FormState } from "@/types";
 const UNIQUE_VIOLATION = "23505";
 
 function toRow(input: StoreInput) {
+  // A size is kept only whole and only with a banner (the database checks the same pair)
+  const hasSize =
+    input.bannerUrl !== null &&
+    input.bannerWidth !== null &&
+    input.bannerHeight !== null;
+
   return {
     slug: input.slug,
     name: input.name,
@@ -22,6 +28,8 @@ function toRow(input: StoreInput) {
     website_url: input.websiteUrl,
     banner_url: input.bannerUrl,
     banner_link: input.bannerLink,
+    banner_width: hasSize ? input.bannerWidth : null,
+    banner_height: hasSize ? input.bannerHeight : null,
   };
 }
 

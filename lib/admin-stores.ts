@@ -61,6 +61,8 @@ export interface AdminStoreRow {
   websiteUrl: string | null;
   bannerUrl: string | null;
   bannerLink: string | null;
+  bannerWidth: number | null;
+  bannerHeight: number | null;
 }
 
 export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
@@ -69,7 +71,7 @@ export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
   const { data, error } = await supabase
     .from("stores")
     .select(
-      "id, slug, name, logo_url, affiliate_link, website_url, banner_url, banner_link",
+      "id, slug, name, logo_url, affiliate_link, website_url, banner_url, banner_link, banner_width, banner_height",
     )
     .eq("id", id)
     .maybeSingle();
@@ -91,6 +93,8 @@ export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
     websiteUrl: data.website_url,
     bannerUrl: data.banner_url,
     bannerLink: data.banner_link,
+    bannerWidth: data.banner_width,
+    bannerHeight: data.banner_height,
   };
 }
 

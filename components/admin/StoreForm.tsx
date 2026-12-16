@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useRef, useEffect } from "react";
 import type { FormState } from "@/types";
-import { slugify, extractDomain, faviconUrl } from "@/lib/utils";
+import { slugify, extractDomain, faviconUrl, isHttpsUrl } from "@/lib/utils";
 import {
   FIELD_CLASS,
   LABEL_CLASS,
@@ -20,6 +20,14 @@ interface StoreFormValues {
   affiliateLink?: string | null;
   bannerUrl?: string | null;
   bannerLink?: string | null;
+  bannerWidth?: number | null;
+  bannerHeight?: number | null;
+}
+
+/** The banner's real size, read from its preview; null until the preview loads. */
+interface BannerSize {
+  width: number;
+  height: number;
 }
 
 export default function StoreForm({
@@ -40,6 +48,16 @@ export default function StoreForm({
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(initialValues?.websiteUrl ?? "");
   const [logoUrl, setLogoUrl] = useState(initialValues?.logoUrl ?? "");
+  const [bannerUrl, setBannerUrl] = useState(initialValues?.bannerUrl ?? "");
+  const [bannerSize, setBannerSize] = useState<BannerSize | null>(
+    initialValues?.bannerWidth && initialValues.bannerHeight
+      ? {
+          width: initialValues.bannerWidth,
+          height: initialValues.bannerHeight,
+        }
+      : null,
+  );
+  const [bannerFailed, setBannerFailed] = useState(false);
 
   const [isSlugTouched, setIsSlugTouched] = useState(isEditing);
   const [isLogoTouched, setIsLogoTouched] = useState(isEditing);
@@ -85,6 +103,16 @@ export default function StoreForm({
       setSlug(slugify(value));
     }
   };
+
+  // A new address means a new picture: forget the old size until the preview measures it
+  const handleBannerUrlChange = (value: string) => {
+    setBannerUrl(value);
+    setBannerSize(null);
+    setBannerFailed(false);
+  };
+
+  const trimmedBannerUrl = bannerUrl.trim();
+  const showBannerPreview = isHttpsUrl(trimmedBannerUrl);
 
   const handleWebsiteUrlChange = (value: string) => {
     setWebsiteUrl(value);
@@ -263,9 +291,58 @@ export default function StoreForm({
               name="bannerUrl"
               type="text"
               placeholder="https://www.awltovhc.com/image-..."
-              defaultValue={initialValues?.bannerUrl ?? ""}
+              value={bannerUrl}
+              onChange={(e) => handleBannerUrlChange(e.target.value)}
               className={FIELD_CLASS}
             />
+
+            {/* Measured here once and saved, so the store page can reserve the banner's place */}
+            <input
+              type="hidden"
+              name="bannerWidth"
+              value={bannerSize?.width ?? ""}
+            />
+            <input
+              type="hidden"
+              name="bannerHeight"
+              value={bannerSize?.height ?? ""}
+            />
+
+            {showBannerPreview && (
+              <div className="mt-2">
+                {/* key: a new address gets a fresh picture, not the old one's load state */}
+                <ExternalImage
+                  key={trimmedBannerUrl}
+                  src={trimmedBannerUrl}
+                  alt="Banner preview"
+                  eager
+                  onLoaded={(img) => {
+                    const width = img.naturalWidth;
+                    const height = img.naturalHeight;
+                    if (width === 0 || height === 0) return;
+                    // Keep the same object when the size is already known: a new one
+                    // would redraw the form, and the redraw reports the loaded picture again
+                    setBannerSize((current) =>
+                      current?.width === width && current.height === height
+                        ? current
+                        : { width, height },
+                    );
+                  }}
+                  onFailed={() => {
+                    setBannerFailed(true);
+                    setBannerSize(null);
+                  }}
+                  className="w-full rounded-lg border border-line"
+                />
+                <p className="mt-1 text-xs text-ink/60">
+                  {bannerFailed
+                    ? "The banner did not load: check the address. Its size is not saved."
+                    : bannerSize
+                      ? `Size: ${bannerSize.width} × ${bannerSize.height} px, saved with the store.`
+                      : "Measuring the banner…"}
+                </p>
+              </div>
+            )}
           </div>
 
           <div>

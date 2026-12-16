@@ -10,6 +10,9 @@ export interface Store {
   lastModified?: string;
   bannerUrl?: string | null;
   bannerLink?: string | null;
+  /** Measured in the admin: lets the store page reserve the banner's place */
+  bannerWidth?: number | null;
+  bannerHeight?: number | null;
 }
 
 export interface Coupon {

@@ -33,6 +33,8 @@ export default async function EditStorePage({
           affiliateLink: store.affiliateLink,
           bannerUrl: store.bannerUrl,
           bannerLink: store.bannerLink,
+          bannerWidth: store.bannerWidth,
+          bannerHeight: store.bannerHeight,
         }}
       />
     </AdminPage>

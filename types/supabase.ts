@@ -299,8 +299,10 @@ export type Database = {
       stores: {
         Row: {
           affiliate_link: string | null
+          banner_height: number | null
           banner_link: string | null
           banner_url: string | null
+          banner_width: number | null
           created_at: string | null
           id: string
           logo_url: string
@@ -312,8 +314,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           affiliate_link?: string | null
+          banner_height?: number | null
           banner_link?: string | null
           banner_url?: string | null
+          banner_width?: number | null
           created_at?: string | null
           id?: string
           logo_url: string
@@ -324,8 +328,10 @@ export type Database = {
         }
         Update: {
           affiliate_link?: string | null
+          banner_height?: number | null
           banner_link?: string | null
           banner_url?: string | null
+          banner_width?: number | null
           created_at?: string | null
           id?: string
           logo_url?: string
