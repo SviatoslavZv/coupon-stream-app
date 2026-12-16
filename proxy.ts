@@ -29,7 +29,10 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // Renews an expiring login and writes the new cookies. getClaims() checks the
+  // token on this server (no network call while it is fresh); requireAdmin()
+  // then decides who may see the admin.
+  await supabase.auth.getClaims();
 
   return supabaseResponse;
 }
