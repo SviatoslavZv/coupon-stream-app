@@ -24,7 +24,7 @@ export default function SitePage({
 }) {
   return (
     <div
-      className={`mx-auto animate-fade-in-up px-4 py-6 sm:py-10 ${WIDTH_CLASS[width]}`}
+      className={`mx-auto animate-fade-in px-4 py-6 sm:py-10 ${WIDTH_CLASS[width]}`}
     >
       {children}
     </div>
