@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { GuideItem } from "@/types";
 import { formatShortDate } from "@/lib/utils";
+import { guideItemImageUrl } from "@/lib/guides";
 import GuideItemImage from "@/components/guides/GuideItemImage";
 import ShopLinkButton from "@/components/guides/ShopLinkButton";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -22,8 +23,7 @@ export default function GuideItemCard({
   const storeName = store.name;
   const title =
     item.source === "shop_link" ? item.link.title : item.coupon.title;
-  const imageUrl =
-    item.source === "shop_link" ? item.link.imageUrl : item.coupon.imageUrl;
+  const imageUrl = guideItemImageUrl(item);
 
   return (
     <article

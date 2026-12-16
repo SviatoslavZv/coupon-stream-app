@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 import { getStoreWithCoupons } from "@/lib/coupons";
 import { isCouponExpired, pluralize } from "@/lib/utils";
 import { bestDiscountLabel } from "@/lib/discount-rank";
+import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
+import { loadOgFonts } from "@/lib/og-fonts";
 
 export const alt = "Store Promo Codes — CouponCreek";
 export const size = {
@@ -40,20 +42,20 @@ export default async function Image({
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#FBFAF7",
+        backgroundColor: OG_COLORS.cream,
+        fontFamily: OG_FONT_FAMILY,
       }}
     >
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 6,
           fontSize: 32,
-          fontWeight: 900,
+          fontWeight: 700,
         }}
       >
-        <span style={{ color: "#1B1F3B" }}>Coupon</span>
-        <span style={{ color: "#E23E2F" }}>Creek</span>
+        <span style={{ color: OG_COLORS.navy }}>Coupon</span>
+        <span style={{ color: OG_COLORS.red }}>Creek</span>
       </div>
 
       <div
@@ -61,8 +63,8 @@ export default async function Image({
           display: "flex",
           marginTop: 32,
           fontSize: 88,
-          fontWeight: 900,
-          color: "#1B1F3B",
+          fontWeight: 700,
+          color: OG_COLORS.navy,
           textAlign: "center",
         }}
       >
@@ -74,7 +76,7 @@ export default async function Image({
           display: "flex",
           marginTop: 20,
           fontSize: 36,
-          color: "#1B1F3B",
+          color: OG_COLORS.navy,
           opacity: 0.7,
         }}
       >
@@ -90,10 +92,10 @@ export default async function Image({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#E23E2F",
-            color: "#FBFAF7",
+            backgroundColor: OG_COLORS.red,
+            color: OG_COLORS.cream,
             fontSize: 44,
-            fontWeight: 900,
+            fontWeight: 700,
             padding: "16px 40px",
             borderRadius: 999,
           }}
@@ -104,6 +106,7 @@ export default async function Image({
     </div>,
     {
       ...size,
+      fonts: await loadOgFonts(),
     },
   );
 }

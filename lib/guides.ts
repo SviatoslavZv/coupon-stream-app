@@ -193,6 +193,13 @@ export const getPublishedGuide = cache(
   },
 );
 
+/** The photo of a guide item, whichever kind it is: a product link or a coupon. */
+export function guideItemImageUrl(item: GuideItem): string | null {
+  return item.source === "shop_link"
+    ? item.link.imageUrl
+    : item.coupon.imageUrl;
+}
+
 export async function getPublishedGuides(): Promise<GuideSummary[]> {
   const supabase = getPublicClient();
 

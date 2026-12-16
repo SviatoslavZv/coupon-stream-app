@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
+import { loadOgFonts } from "@/lib/og-fonts";
 
 export const alt = "CouponCreek — Promo Codes & Deals for Top Fashion Stores";
 export const size = {
@@ -7,7 +9,7 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
   return new ImageResponse(
     <div
       style={{
@@ -17,26 +19,26 @@ export default function Image() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#FBFAF7",
+        backgroundColor: OG_COLORS.cream,
+        fontFamily: OG_FONT_FAMILY,
       }}
     >
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 8,
           fontSize: 96,
-          fontWeight: 900,
+          fontWeight: 700,
         }}
       >
-        <span style={{ color: "#1B1F3B" }}>Coupon</span>
-        <span style={{ color: "#E23E2F" }}>Creek</span>
+        <span style={{ color: OG_COLORS.navy }}>Coupon</span>
+        <span style={{ color: OG_COLORS.red }}>Creek</span>
       </div>
       <div
         style={{
           marginTop: 24,
           fontSize: 36,
-          color: "#1B1F3B",
+          color: OG_COLORS.navy,
           opacity: 0.7,
         }}
       >
@@ -45,6 +47,7 @@ export default function Image() {
     </div>,
     {
       ...size,
+      fonts: await loadOgFonts(),
     },
   );
 }
