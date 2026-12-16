@@ -1,6 +1,6 @@
-import { getGuideItemsForAdmin } from "@/lib/guides";
+import { getGuideItemsForAdmin } from "@/lib/admin-guides";
 import { getShopLinksForAdmin } from "@/lib/shop-links";
-import { getAllCouponsForAdmin } from "@/lib/coupons";
+import { getAllCouponsForAdmin } from "@/lib/admin-coupons";
 import { isCouponExpired } from "@/lib/utils";
 import GuideItemRow from "@/components/admin/GuideItemRow";
 import GuideChecklist from "@/components/admin/GuideChecklist";

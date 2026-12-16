@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getStores } from "@/lib/stores";
-import { getAllCouponsForAdmin } from "@/lib/coupons";
+import { getAllCouponsForAdmin } from "@/lib/admin-coupons";
 import { getShopLinksForAdmin } from "@/lib/shop-links";
-import { getGuidesForAdmin } from "@/lib/guides";
+import { getGuidesForAdmin } from "@/lib/admin-guides";
 import { buildDashboardSummary } from "@/lib/admin-dashboard";
 import {
   ADMIN_ROUTES,

@@ -3,8 +3,8 @@ import {
   addStoreProduct,
   fetchStoreProductDetails,
 } from "@/lib/actions/store-products";
-import { getGuidesForAdmin } from "@/lib/guides";
-import { getDeepLinkStoreOptions } from "@/lib/stores";
+import { getGuidesForAdmin } from "@/lib/admin-guides";
+import { getDeepLinkStoreOptions } from "@/lib/admin-stores";
 import { getBrands } from "@/lib/brands";
 import { parseStoreProductPrefill } from "@/lib/schemas/store-products";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";

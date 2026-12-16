@@ -7,7 +7,7 @@ import {
   STORE_PRODUCT_PREFILL_PARAMS as PARAMS,
   parseStoreProductPrefill,
 } from "@/lib/schemas/store-products";
-import { getDeepLinkStores } from "@/lib/stores";
+import { getDeepLinkStores } from "@/lib/admin-stores";
 import {
   PRODUCT_COUPON_CURRENCY,
   discountPercent,

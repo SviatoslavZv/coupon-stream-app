@@ -5,7 +5,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { quickAddHref, resolveQuickAdd } from "@/lib/quick-add";
-import { getDeepLinkStores } from "@/lib/stores";
+import { getDeepLinkStores } from "@/lib/admin-stores";
 import type { FormState } from "@/types";
 
 const QUICK_ADD_FIELD = "q";

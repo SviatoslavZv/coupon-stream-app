@@ -10,7 +10,7 @@ import type { FormState } from "@/types";
 import { fetchStoreProductDetails } from "@/lib/actions/store-products";
 import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
-import type { StoreOption } from "@/lib/stores";
+import type { StoreOption } from "@/lib/admin-stores";
 import {
   FIELD_CLASS,
   LABEL_CLASS,

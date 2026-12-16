@@ -22,7 +22,7 @@ import Link from "next/link";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
 import { getImportedAsins } from "@/lib/amazon-imported";
 import { getBrands } from "@/lib/brands";
-import { getGuidesForAdmin } from "@/lib/guides";
+import { getGuidesForAdmin } from "@/lib/admin-guides";
 import type { AmazonImportFilters } from "@/lib/schemas/amazon-import";
 import AmazonProductTable from "@/components/admin/AmazonProductTable";
 

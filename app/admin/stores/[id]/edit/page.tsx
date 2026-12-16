@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getStoreById } from "@/lib/stores";
+import { getStoreById } from "@/lib/admin-stores";
 import { updateStore } from "@/lib/actions/stores";
 import StoreForm from "@/components/admin/StoreForm";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";

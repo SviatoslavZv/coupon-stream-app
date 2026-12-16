@@ -1,4 +1,4 @@
-import type { AdminCouponRow } from "@/lib/coupons";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
 import { formatShortDate, isCouponStarted } from "@/lib/utils";
 
 /** The store's live coupons under the store field, so a duplicate is seen before saving. */

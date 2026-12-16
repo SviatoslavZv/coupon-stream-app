@@ -4,7 +4,7 @@ import { ADMIN_ROUTES, withQuery } from "@/lib/constants/admin";
 import { ASIN_PATTERN } from "@/lib/constants/amazon";
 import { extractAmazonAsin, findStoreByPage } from "@/lib/network-links";
 import { STORE_PRODUCT_PREFILL_PARAMS } from "@/lib/schemas/store-products";
-import type { DeepLinkStore } from "@/lib/stores";
+import type { DeepLinkStore } from "@/lib/admin-stores";
 
 const AMAZON_DOMAIN = "amazon.com";
 const AMAZON_SHORT_DOMAIN = "amzn.to";

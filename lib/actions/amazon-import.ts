@@ -10,7 +10,7 @@ import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
 import type { TypedSupabaseClient } from "@/lib/supabase/types";
 import { generateAmazonLinks } from "@/lib/partnerboost";
-import { getStoreIdBySlug } from "@/lib/stores";
+import { getStoreIdBySlug } from "@/lib/admin-stores";
 import { appendGuideItem, UNIQUE_VIOLATION } from "@/lib/guide-items";
 import {
   AmazonCouponSchema,

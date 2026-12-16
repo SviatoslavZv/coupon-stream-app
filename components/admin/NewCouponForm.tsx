@@ -6,9 +6,9 @@ import CouponForm, {
 } from "@/components/admin/CouponForm";
 import NetworkOfferPaste from "@/components/admin/NetworkOfferPaste";
 import { findOfferStore, type ParsedOffer } from "@/lib/network-offer";
-import type { AdminCouponRow } from "@/lib/coupons";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
 import type { Brand } from "@/lib/brands";
-import type { StoreSiteOption } from "@/lib/stores";
+import type { StoreSiteOption } from "@/lib/admin-stores";
 import type { FormState } from "@/types";
 import { isoDateInDays } from "@/lib/utils";
 

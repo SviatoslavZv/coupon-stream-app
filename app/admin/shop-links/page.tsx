@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getShopLinksForAdmin } from "@/lib/shop-links";
-import { getStoreOptions } from "@/lib/stores";
+import { getStoreOptions } from "@/lib/admin-stores";
 import { activeFilterParams, filterAdminShopLinks } from "@/lib/admin-filters";
 import {
   LINK_STATUS_FILTERS,

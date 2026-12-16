@@ -8,7 +8,7 @@ import {
   updateGuideItemComment,
 } from "@/lib/actions/guide-items";
 import { GUIDE_ITEM_SOURCE_LABELS } from "@/lib/constants/guides";
-import type { AdminDetailTone, AdminGuideItem } from "@/lib/guides";
+import type { AdminDetailTone, AdminGuideItem } from "@/lib/admin-guides";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
 import { actionClass } from "@/components/ui/button-styles";

@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { filterAdminCoupons } from "@/lib/admin-filters";
-import type { AdminCouponRow } from "@/lib/coupons";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
 
 function coupon(overrides: Partial<AdminCouponRow>): AdminCouponRow {
   return {

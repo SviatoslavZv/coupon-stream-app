@@ -4,7 +4,7 @@ import { searchAmazonProducts, type AmazonProduct } from "@/lib/partnerboost";
 import { suggestTaxonomy } from "@/lib/amazon-taxonomy";
 import { buildProductTitle, safeImportReturnTo } from "@/lib/amazon-import";
 import { getImportedAsins } from "@/lib/amazon-imported";
-import { getGuidesForAdmin } from "@/lib/guides";
+import { getGuidesForAdmin } from "@/lib/admin-guides";
 import { importAmazonProductLink } from "@/lib/actions/amazon-import";
 import { ASIN_PATTERN } from "@/lib/constants/amazon";
 import { getBrands } from "@/lib/brands";

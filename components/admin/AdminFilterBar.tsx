@@ -1,6 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
-import type { StoreOption } from "@/lib/stores";
+import type { StoreOption } from "@/lib/admin-stores";
 import { FIELD_CLASS } from "@/components/admin/form-styles";
 import { buttonClass } from "@/components/ui/button-styles";
 

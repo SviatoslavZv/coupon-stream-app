@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getShopLinkById } from "@/lib/shop-links";
-import { getStoreOptions } from "@/lib/stores";
+import { getStoreOptions } from "@/lib/admin-stores";
 import { getBrands } from "@/lib/brands";
 import { updateShopLink } from "@/lib/actions/shop-links";
 import {

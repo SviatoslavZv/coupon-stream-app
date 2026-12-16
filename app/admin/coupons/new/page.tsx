@@ -3,9 +3,9 @@ import {
   getStoreProductDeepLink,
   getStoreSiteOptions,
   type StoreOption,
-} from "@/lib/stores";
+} from "@/lib/admin-stores";
 import { getBrands, type Brand } from "@/lib/brands";
-import { getAllCouponsForAdmin, getCouponById } from "@/lib/coupons";
+import { getAllCouponsForAdmin, getCouponById } from "@/lib/admin-coupons";
 import { createCoupon } from "@/lib/actions/coupons";
 import { DUPLICATE_PARAM } from "@/lib/constants/admin";
 import NewCouponForm from "@/components/admin/NewCouponForm";

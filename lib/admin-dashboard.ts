@@ -1,7 +1,7 @@
 // lib/admin-dashboard.ts
 
-import type { AdminCouponRow } from "@/lib/coupons";
-import type { AdminGuideRow } from "@/lib/guides";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
+import type { AdminGuideRow } from "@/lib/admin-guides";
 import type { AdminShopLink } from "@/lib/shop-links";
 import type { Store } from "@/types";
 import { EXPIRING_SOON_DAYS } from "@/lib/constants/admin";

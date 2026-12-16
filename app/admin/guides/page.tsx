@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getGuidesForAdmin } from "@/lib/guides";
+import { getGuidesForAdmin } from "@/lib/admin-guides";
 import { deleteGuide } from "@/lib/actions/guides";
 import { ADMIN_ROUTES } from "@/lib/constants/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";

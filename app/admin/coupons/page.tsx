@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllCouponsForAdmin } from "@/lib/coupons";
-import { getStoreOptions } from "@/lib/stores";
+import { getAllCouponsForAdmin } from "@/lib/admin-coupons";
+import { getStoreOptions } from "@/lib/admin-stores";
 import { activeFilterParams, filterAdminCoupons } from "@/lib/admin-filters";
 import {
   COUPON_STATUS_FILTERS,

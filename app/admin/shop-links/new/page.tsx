@@ -1,4 +1,4 @@
-import { getStoreOptions } from "@/lib/stores";
+import { getStoreOptions } from "@/lib/admin-stores";
 import { getBrands } from "@/lib/brands";
 import { createShopLink } from "@/lib/actions/shop-links";
 import ShopLinkForm from "@/components/admin/ShopLinkForm";

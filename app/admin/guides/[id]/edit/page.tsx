@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getGuideForEdit } from "@/lib/guides";
+import { getGuideForEdit } from "@/lib/admin-guides";
 import { updateGuide } from "@/lib/actions/guides";
 import GuideForm from "@/components/admin/GuideForm";
 import GuideItemsEditor from "@/components/admin/GuideItemsEditor";

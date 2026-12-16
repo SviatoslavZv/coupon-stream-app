@@ -9,7 +9,7 @@ import {
 import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
 import ActiveCouponsHint from "@/components/admin/ActiveCouponsHint";
-import type { AdminCouponRow } from "@/lib/coupons";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
 import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
 import { DISCOUNT_LABEL_PRESETS } from "@/lib/constants/coupon-presets";

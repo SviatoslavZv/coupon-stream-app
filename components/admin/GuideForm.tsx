@@ -8,7 +8,7 @@ import {
 } from "@/lib/constants/guides";
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
-import type { GuideFormValues } from "@/lib/guides";
+import type { GuideFormValues } from "@/lib/admin-guides";
 import { countWords, slugify } from "@/lib/utils";
 import {
   FIELD_CLASS,

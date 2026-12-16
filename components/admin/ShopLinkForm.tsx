@@ -11,7 +11,7 @@ import type { Brand } from "@/lib/brands";
 import BrandSelect from "@/components/admin/BrandSelect";
 import { extractNetworkLinkId } from "@/lib/network-links";
 import type { AdminShopLink } from "@/lib/shop-links";
-import type { StoreOption } from "@/lib/stores";
+import type { StoreOption } from "@/lib/admin-stores";
 import {
   FIELD_CLASS,
   LABEL_CLASS,

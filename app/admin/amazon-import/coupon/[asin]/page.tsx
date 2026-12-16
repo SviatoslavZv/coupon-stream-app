@@ -11,7 +11,7 @@ import {
   safeImportReturnTo,
   type AmazonCouponDraft,
 } from "@/lib/amazon-import";
-import { getStoreIdBySlug, getStoreOptions } from "@/lib/stores";
+import { getStoreIdBySlug, getStoreOptions } from "@/lib/admin-stores";
 import { importAmazonCoupon } from "@/lib/actions/amazon-import";
 import {
   AMAZON_STORE_SLUG,

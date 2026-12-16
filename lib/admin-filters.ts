@@ -1,6 +1,6 @@
 // lib/admin-filters.ts
 
-import type { AdminCouponRow } from "@/lib/coupons";
+import type { AdminCouponRow } from "@/lib/admin-coupons";
 import type { AdminShopLink } from "@/lib/shop-links";
 import type {
   AdminCouponFilters,

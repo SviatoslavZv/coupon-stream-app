@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { getCouponById } from "@/lib/coupons";
-import { getStoreOptions } from "@/lib/stores";
+import { getCouponById } from "@/lib/admin-coupons";
+import { getStoreOptions } from "@/lib/admin-stores";
 import { getBrands } from "@/lib/brands";
 import { deleteCoupon, updateCoupon } from "@/lib/actions/coupons";
 import ConfirmSubmitButton from "@/components/admin/ConfirmSubmitButton";
