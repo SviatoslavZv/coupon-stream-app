@@ -3,7 +3,7 @@
 import "server-only";
 import { decodeEntities } from "@/lib/html-entities";
 
-export interface ProductMeta {
+interface ProductMeta {
   title: string | null;
   imageUrl: string | null;
 }
@@ -83,7 +83,7 @@ function toHttpsUrl(value: string | null, pageUrl: string): string | null {
 }
 
 /** Reads the product title and image from the page HTML. Pure function, no network. */
-export function parseProductMeta(html: string, pageUrl: string): ProductMeta {
+function parseProductMeta(html: string, pageUrl: string): ProductMeta {
   const tags = readMetaTags(html);
   const fallbackTitle = html.match(TITLE_TAG_PATTERN)?.[1] ?? null;
 

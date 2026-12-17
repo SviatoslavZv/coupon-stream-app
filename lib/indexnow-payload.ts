@@ -3,10 +3,10 @@
 // Pure helpers for IndexNow (https://www.indexnow.org): no network, easy to test.
 
 /** Where search engines read our key to check that the URLs really are ours. */
-export const INDEXNOW_KEY_PATH = "/indexnow.txt";
+const INDEXNOW_KEY_PATH = "/indexnow.txt";
 
 /** IndexNow accepts at most this many URLs in one request. */
-export const INDEXNOW_MAX_URLS = 10_000;
+const INDEXNOW_MAX_URLS = 10_000;
 
 /** The protocol allows 8 to 128 characters: letters, digits and dashes. */
 const KEY_PATTERN = /^[a-zA-Z0-9-]{8,128}$/;

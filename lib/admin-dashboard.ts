@@ -7,7 +7,7 @@ import type { Store } from "@/types";
 import { EXPIRING_SOON_DAYS } from "@/lib/constants/admin";
 import { isCouponExpired, isCouponLive, isoDateInDays } from "@/lib/utils";
 
-export interface DashboardCounts {
+interface DashboardCounts {
   stores: number;
   activeCoupons: number;
   scheduledCoupons: number;

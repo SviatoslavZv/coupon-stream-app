@@ -48,8 +48,6 @@ const BulkProductSchema = z.object({
   comment,
 });
 
-export type BulkProduct = z.infer<typeof BulkProductSchema>;
-
 export const AddProductLinksSchema = z.object({
   guideId: z.uuid("Guide not found"),
   // Where the first product goes, 1 = first; empty = at the end

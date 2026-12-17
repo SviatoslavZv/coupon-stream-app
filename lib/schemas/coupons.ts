@@ -16,7 +16,7 @@ import {
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export const CouponFieldsSchema = z.object({
+const CouponFieldsSchema = z.object({
   storeId: z.uuid("Choose a store."),
   type: z.enum(COUPON_TYPES, "Choose a coupon type."),
   discountLabel: requiredText("Discount label is required."),

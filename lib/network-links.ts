@@ -117,7 +117,7 @@ function belongsToSite(page: URL, website: URL): boolean {
   return pageHost === siteHost || pageHost.endsWith(`.${siteHost}`);
 }
 /** True when the page address is on the store's site, for example to find the store of a pasted link. */
-export function isPageOfSite(pageUrl: string, websiteUrl: string): boolean {
+function isPageOfSite(pageUrl: string, websiteUrl: string): boolean {
   const page = parseUrl(pageUrl);
   const website = parseUrl(websiteUrl);
   return page !== null && website !== null && belongsToSite(page, website);

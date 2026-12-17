@@ -31,7 +31,7 @@ function validCouponPercent(value: number | null): number | null {
 }
 
 /** Pure function: decides from the PartnerBoost response what to write into the link. */
-export function decideCheck(
+function decideCheck(
   product: AmazonProduct | undefined,
   checkedAt: string,
 ): CheckUpdate {

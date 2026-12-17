@@ -13,7 +13,7 @@ export const SHOP_LINK_KIND_LABELS: Record<ShopLinkKind, string> = {
 
 export const SHOP_LINK_COUPON_FRESH_DAYS = 3;
 
-export const SHOP_LINK_CHECK_STATUSES = [
+const SHOP_LINK_CHECK_STATUSES = [
   "ok",
   "out_of_stock",
   "no_commission",
@@ -32,7 +32,7 @@ export const SHOP_LINK_CHECK_STATUS_LABELS: Record<
   not_found: "Not found by the check",
 };
 
-export const HIDDEN_CHECK_STATUSES: readonly ShopLinkCheckStatus[] = [
+const HIDDEN_CHECK_STATUSES: readonly ShopLinkCheckStatus[] = [
   "out_of_stock",
   "no_commission",
 ];

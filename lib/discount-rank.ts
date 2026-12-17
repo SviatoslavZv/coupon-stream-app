@@ -28,7 +28,7 @@ const UP_TO_PATTERN = /\bup\s+to\b/i;
 const RANGE_PATTERN = /\d\s*[-–]\s*\d{1,3}\s*%/;
 const BOGO_PATTERN = /\bbogo\b|buy one,? get one/i;
 
-export function discountRank(label: string): DiscountRank {
+function discountRank(label: string): DiscountRank {
   const sure = UP_TO_PATTERN.test(label) || RANGE_PATTERN.test(label) ? 0 : 1;
 
   const percent = label.match(PERCENT_PATTERN)?.[1];

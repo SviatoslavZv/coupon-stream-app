@@ -120,8 +120,6 @@ export const AmazonCouponSchema = z
     },
   );
 
-export type AmazonCouponInput = z.infer<typeof AmazonCouponSchema>;
-
 export const AmazonLinkSchema = z
   .object({
     title: requiredText("Title is required."),
@@ -153,5 +151,3 @@ export const AmazonLinkSchema = z
     message: "Write a comment for the guide.",
     path: ["comment"],
   });
-
-export type AmazonLinkInput = z.infer<typeof AmazonLinkSchema>;

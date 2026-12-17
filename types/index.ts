@@ -41,7 +41,7 @@ export interface GuideLinkCoupon {
   checkedAt: string;
 }
 
-export interface GuideShopLink {
+interface GuideShopLink {
   id: string;
   kind: "product" | "section";
   title: string;
@@ -53,7 +53,7 @@ export interface GuideShopLink {
   store: GuideStore;
 }
 
-export interface GuideCoupon {
+interface GuideCoupon {
   id: string;
   type: Coupon["type"];
   discountLabel: string;

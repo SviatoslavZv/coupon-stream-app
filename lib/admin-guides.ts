@@ -92,7 +92,7 @@ export async function getGuideForEdit(
 
 export type AdminDetailTone = "success" | "warning" | "danger";
 
-export interface AdminItemDetail {
+interface AdminItemDetail {
   text: string;
   tone: AdminDetailTone;
 }

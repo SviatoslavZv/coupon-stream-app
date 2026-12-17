@@ -16,5 +16,3 @@ export const NewBrandSchema = z
   .refine((brand) => SLUG_PATTERN.test(brand.slug), {
     message: "The brand name needs at least one Latin letter or digit.",
   });
-
-export type NewBrandInput = z.infer<typeof NewBrandSchema>;

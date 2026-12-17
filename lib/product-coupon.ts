@@ -5,7 +5,7 @@ import { replaceBrandPrefix } from "@/lib/product-title";
 import { isoDateInDays } from "@/lib/utils";
 
 /** Product prices change often: a sale coupon for one product lives a week, then we check it again */
-export const PRODUCT_COUPON_DAYS = 7;
+const PRODUCT_COUPON_DAYS = 7;
 
 /** The only currency we show prices in: the site is for US shoppers */
 export const PRODUCT_COUPON_CURRENCY = "USD";

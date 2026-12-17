@@ -209,10 +209,7 @@ export function buildImportHref(
 const GENDER_WORDS =
   /(?:\bfor\s+)?\b(?:women['’]?s?|men['’]?s?|ladies|unisex|girls['’]?|boys['’]?|kids['’]?|toddlers?)(?=\s|$)/gi;
 
-export function shortProductName(
-  name: string,
-  brandNames: readonly string[],
-): string {
+function shortProductName(name: string, brandNames: readonly string[]): string {
   // Everything after the first comma, bracket or dash is usually size, color or a feature list
   let text = name.split(/[,|(]/)[0] ?? name;
 

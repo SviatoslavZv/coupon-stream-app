@@ -195,7 +195,7 @@ function readCjCard(lines: string[]): {
 }
 
 /** The longest brand name that appears in the text as a whole word, skipping the store's own name */
-export function findBrand(
+function findBrand(
   text: string,
   brandLabels: readonly string[],
   storeName: string | null,
