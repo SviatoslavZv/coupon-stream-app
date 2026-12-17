@@ -2,9 +2,9 @@
 
 import { getPublicClient } from "@/lib/supabase/public";
 import { cache } from "react";
-import { CATEGORIES } from "@/lib/constants/taxonomy";
+import { CATEGORIES, taxonomyLabel } from "@/lib/constants/taxonomy";
 import { getBrands } from "@/lib/brands";
-import { toCouponType } from "@/lib/constants/coupons";
+import { toCouponType, type CouponType } from "@/lib/constants/coupons";
 import {
   couponChangedAt,
   isCouponLive,
@@ -146,6 +146,7 @@ function rowOrder(row: {
 
 export interface CategoryCoupon {
   id: string;
+  type: CouponType;
   discountLabel: string;
   title: string;
   storeName: string;
@@ -191,6 +192,7 @@ export const getCouponsByCategory = cache(
       .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
+        type: toCouponType(row.type),
         discountLabel: row.discount_label,
         title: row.title,
         storeName: row.stores?.name ?? "Unknown store",
@@ -205,18 +207,24 @@ export const getCouponsByCategory = cache(
 );
 
 export interface FilterOption {
+  /** What goes into the address: a slug ("sneakers-athletic") or a brand name */
   value: string;
+  /** What the button says: "Sneakers & Athletic" */
+  label: string;
   count: number;
 }
 
-/** Counts how many coupons have each value, most common first; empty values are skipped. */
+/**
+ * Counts how many coupons have each value, most common first; empty values are skipped.
+ * Slugs get their readable name from the taxonomy; brand names are readable already.
+ */
 function countOptions(values: readonly (string | null)[]): FilterOption[] {
   const counts = new Map<string, number>();
   for (const value of values) {
     if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return [...counts.entries()]
-    .map(([value, count]) => ({ value, count }))
+    .map(([value, count]) => ({ value, label: taxonomyLabel(value), count }))
     .sort((a, b) => b.count - a.count);
 }
 
@@ -230,6 +238,7 @@ export function extractFilterOptions(coupons: CategoryCoupon[]) {
 
 export interface BrandCoupon {
   id: string;
+  type: CouponType;
   discountLabel: string;
   title: string;
   storeName: string;
@@ -266,6 +275,7 @@ export const getCouponsByBrand = cache(
       .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
+        type: toCouponType(row.type),
         discountLabel: row.discount_label,
         title: row.title,
         storeName: row.stores?.name ?? "Unknown store",

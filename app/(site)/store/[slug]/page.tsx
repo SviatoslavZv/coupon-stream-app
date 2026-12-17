@@ -11,6 +11,7 @@ import FaqStructuredData from "@/components/seo/FaqStructuredData";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import { isCouponExpired, pluralize } from "@/lib/utils";
+import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
 import { buttonClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 import SitePage from "@/components/layout/SitePage";
@@ -35,26 +36,17 @@ export async function generateMetadata({
   }
 
   const { store, coupons } = result;
-  const now = new Date();
-  const monthYear = now.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
+  // The loader already drops coupons that have not started; here we drop the expired ones
+  const liveCoupons = coupons.filter((c) => !isCouponExpired(c.expiresAt));
+  const { title, description } = buildPageSnippet({
+    name: store.name,
+    coupons: liveCoupons,
+    namesStores: false,
+    ...snippetMonths(),
   });
-  // Short month in the title keeps it under ~60 characters with the " | CouponCreek" suffix
-  const shortMonthYear = now.toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
-
-  const activeCoupons = coupons.filter((c) => !isCouponExpired(c.expiresAt));
-  const activeCount = activeCoupons.length;
-  const description =
-    activeCount > 0
-      ? `${activeCount} active ${store.name} promo codes and deals for ${monthYear}. Save with hand-picked ${store.name} coupons on CouponCreek.`
-      : `Find the latest ${store.name} promo codes and deals for ${monthYear} on CouponCreek.`;
 
   return buildPageMetadata({
-    title: `${store.name} Coupons & Promo Codes ${shortMonthYear}`,
+    title,
     description,
     path: `/store/${slug}`,
   });

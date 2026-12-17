@@ -97,6 +97,20 @@ export const GENDERS = [
 export type CategorySlug = (typeof CATEGORIES)[number]["slug"];
 export type GenderSlug = (typeof GENDERS)[number]["slug"];
 
+/** Every slug of the taxonomy with its readable name: categories, subcategories and genders */
+const LABEL_BY_SLUG: ReadonlyMap<string, string> = new Map<string, string>([
+  ...CATEGORIES.flatMap((category) => [
+    [category.slug, category.label] as const,
+    ...category.subcategories.map((sub) => [sub.slug, sub.label] as const),
+  ]),
+  ...GENDERS.map((gender) => [gender.slug, gender.label] as const),
+]);
+
+/** "sneakers-athletic" → "Sneakers & Athletic"; anything else (a brand name) comes back as it is */
+export function taxonomyLabel(value: string): string {
+  return LABEL_BY_SLUG.get(value) ?? value;
+}
+
 export function getSubcategories(categorySlug: string) {
   return CATEGORIES.find((c) => c.slug === categorySlug)?.subcategories ?? [];
 }

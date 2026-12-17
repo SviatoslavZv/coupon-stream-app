@@ -11,6 +11,7 @@ import ListingHeader from "@/components/coupons/ListingHeader";
 import CouponSummaryList from "@/components/coupons/CouponSummaryList";
 import { buildFilterHref } from "@/lib/filter-url";
 import { pluralize } from "@/lib/utils";
+import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
 
 export async function generateMetadata({
   params,
@@ -28,20 +29,16 @@ export async function generateMetadata({
   }
 
   const allCoupons = await getCouponsByBrand(brand.label, {});
-  const now = new Date();
-  const monthYear = now.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-  // Short month in the title keeps it under ~60 characters with the " | CouponCreek" suffix
-  const shortMonthYear = now.toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
+  const { title, description } = buildPageSnippet({
+    name: brand.label,
+    coupons: allCoupons,
+    namesStores: true,
+    ...snippetMonths(),
   });
 
   return buildPageMetadata({
-    title: `${brand.label} Coupons & Deals ${shortMonthYear}`,
-    description: `${allCoupons.length} active ${brand.label} deals across top department stores for ${monthYear}. Compare ${brand.label} offers in one place on CouponCreek.`,
+    title,
+    description,
     path: `/brand/${brand.slug}`,
     // Filtered versions repeat the main page: keep only the main one in search
     noindex: Object.keys(query).length > 0,

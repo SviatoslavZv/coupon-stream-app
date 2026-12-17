@@ -8,7 +8,7 @@ export default function FilterRow({
   hrefFor,
 }: {
   label: string;
-  options: { value: string; count: number }[];
+  options: { value: string; label: string; count: number }[];
   /** The value that is on now, if any. */
   active: string | undefined;
   /** The address of the button for one value. */
@@ -19,13 +19,13 @@ export default function FilterRow({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-medium uppercase text-ink/80">{label}</span>
-      {options.map(({ value, count }) => (
+      {options.map(({ value, label: optionLabel, count }) => (
         <FilterButton
           key={value}
           href={hrefFor(value)}
           active={active === value}
         >
-          {value} ({count})
+          {optionLabel} ({count})
         </FilterButton>
       ))}
     </div>
