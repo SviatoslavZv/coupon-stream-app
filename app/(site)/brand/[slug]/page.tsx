@@ -11,7 +11,11 @@ import ListingHeader from "@/components/coupons/ListingHeader";
 import CouponSummaryList from "@/components/coupons/CouponSummaryList";
 import { buildFilterHref } from "@/lib/filter-url";
 import { pluralize } from "@/lib/utils";
-import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
+import {
+  buildPageSnippet,
+  snippetMonths,
+  storesPhrase,
+} from "@/lib/page-snippet";
 
 export async function generateMetadata({
   params,
@@ -90,7 +94,10 @@ export default async function BrandPage({
 
       <ListingHeader
         title={`${brand.label} Deals`}
-        lead={`${pluralize(displayedCoupons.length, "offer")} across department stores`}
+        lead={`${pluralize(displayedCoupons.length, "offer")} ${storesPhrase(
+          displayedCoupons.map((coupon) => coupon.storeName),
+          false,
+        )}`.trim()}
         clearHref={hasActiveFilters ? basePath : null}
         clearLabel="Clear filter"
       />

@@ -50,7 +50,10 @@ export function bestReadableDiscount(labels: readonly string[]) {
 }
 
 /** "at Famous Footwear", "at Bloomingdale's and Zulily", "at 4 stores"; short: always the count */
-function storesPhrase(storeNames: readonly string[], short: boolean): string {
+export function storesPhrase(
+  storeNames: readonly string[],
+  short: boolean,
+): string {
   const stores = [...new Set(storeNames)];
   if (stores.length === 0) return "";
   if (stores.length === 1 && !short) return `at ${stores[0]}`;

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bestReadableDiscount,
+  storesPhrase,
   buildPageSnippet,
   DESCRIPTION_LIMIT,
   TITLE_LIMIT,
@@ -157,5 +158,19 @@ describe("buildPageSnippet descriptions", () => {
     expect(description.length).toBeLessThanOrEqual(DESCRIPTION_LIMIT);
     expect(description).not.toContain("Hand-picked");
     expect(description).toContain("at 2 stores");
+  });
+});
+
+describe("storesPhrase", () => {
+  it("names one or two stores, counts more, and says nothing for none", () => {
+    expect(storesPhrase(["The Luxury Closet"], false)).toBe(
+      "at The Luxury Closet",
+    );
+    expect(storesPhrase(["Zulily", "Bloomingdale's", "Zulily"], false)).toBe(
+      "at Zulily and Bloomingdale's",
+    );
+    expect(storesPhrase(["A", "B", "C"], false)).toBe("at 3 stores");
+    expect(storesPhrase(["A"], true)).toBe("at 1 store");
+    expect(storesPhrase([], false)).toBe("");
   });
 });
