@@ -148,12 +148,12 @@ export default async function StorePage({
           rel="noopener noreferrer sponsored"
           className="mb-6 hidden overflow-hidden rounded-2xl border border-line/60 md:block"
         >
+          {/* Not eager: React would then preload it from every page linking here, and banner URLs count impressions */}
           <ExternalImage
             src={store.bannerUrl}
             alt={`${store.name} promotional banner`}
             width={store.bannerWidth}
             height={store.bannerHeight}
-            eager
             className="w-full object-cover"
           />
         </a>
