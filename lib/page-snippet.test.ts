@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import {
   bestReadableDiscount,
+  couponsHeading,
+  hasPromoCode,
   storesPhrase,
   buildPageSnippet,
   DESCRIPTION_LIMIT,
@@ -172,5 +174,15 @@ describe("storesPhrase", () => {
     expect(storesPhrase(["A", "B", "C"], false)).toBe("at 3 stores");
     expect(storesPhrase(["A"], true)).toBe("at 1 store");
     expect(storesPhrase([], false)).toBe("");
+  });
+});
+
+describe("hasPromoCode and couponsHeading", () => {
+  it("say Promo Codes only when a code is among the coupons", () => {
+    expect(hasPromoCode([sale("SALE"), code("30% OFF")])).toBe(true);
+    expect(hasPromoCode([sale("SALE")])).toBe(false);
+    expect(hasPromoCode([])).toBe(false);
+    expect(couponsHeading(true)).toBe("Promo Codes & Coupons");
+    expect(couponsHeading(false)).toBe("Coupons & Deals");
   });
 });

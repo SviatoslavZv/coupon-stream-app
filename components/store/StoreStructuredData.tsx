@@ -14,12 +14,12 @@ export default function StoreStructuredData({
   const baseUrl = SITE_URL;
   const storeUrl = `${baseUrl}/store/${store.slug}`;
 
-  // 1. List of promo codes (ItemList of Offer)
+  // 1. List of offers (ItemList of Offer); codes are marked per offer with couponCode
   const couponsSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `${store.name} Promo Codes & Discounts`,
-    description: `Active coupon codes and promo deals for ${store.name}.`,
+    name: `${store.name} Coupons & Deals`,
+    description: `Current coupons and deals for ${store.name} on CouponCreek.`,
     url: storeUrl,
     numberOfItems: coupons.length,
     itemListElement: coupons.map((coupon, index) => {

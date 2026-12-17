@@ -11,7 +11,12 @@ import FaqStructuredData from "@/components/seo/FaqStructuredData";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import { isCouponExpired, pluralize } from "@/lib/utils";
-import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
+import {
+  buildPageSnippet,
+  couponsHeading,
+  hasPromoCode,
+  snippetMonths,
+} from "@/lib/page-snippet";
 import { buttonClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 import SitePage from "@/components/layout/SitePage";
@@ -80,7 +85,14 @@ export default async function StorePage({
     )
     .slice(0, MAX_EXPIRED_SHOW);
 
-  const faqItems = getStoreFaq(store.name, activeCoupons.length);
+  // One answer to "is there a code?" for the heading, the FAQ and the page title
+  const heading = couponsHeading(hasPromoCode(activeCoupons));
+  const expiredHeading = couponsHeading(hasPromoCode(expiredCoupons));
+  const faqItems = getStoreFaq(
+    store.name,
+    activeCoupons.length,
+    hasPromoCode(activeCoupons),
+  );
 
   return (
     <SitePage width="column">
@@ -111,7 +123,7 @@ export default async function StorePage({
           </div>
           <div>
             <h1 className="font-display text-xl sm:text-2xl font-black text-ink">
-              {store.name} Promo Codes
+              {store.name} {heading}
             </h1>
             <p className="text-xs sm:text-sm text-ink/70">
               {activeCoupons.length > 0
@@ -123,7 +135,7 @@ export default async function StorePage({
 
         <ShareButton
           path={`/store/${slug}`}
-          title={`${store.name} Promo Codes — CouponCreek`}
+          title={`${store.name} ${heading} — CouponCreek`}
           className={buttonClass(
             "outline",
             "sm",
@@ -161,10 +173,11 @@ export default async function StorePage({
             ))
           ) : (
             <div className="rounded-2xl border border-line bg-paper p-6 text-center text-sm text-ink/60">
-              <p>No active promo codes for {store.name} right now.</p>
+              <p>No active coupons for {store.name} right now.</p>
               {expiredCoupons.length > 0 && (
                 <p className="mt-1 text-xs">
-                  Try expired codes below, as some of them might still work!
+                  Try the recently expired offers below, as some of them might
+                  still work!
                 </p>
               )}
             </div>
@@ -176,7 +189,7 @@ export default async function StorePage({
           <section className="mt-4 flex flex-col gap-4 border-t border-line/60 pt-6">
             <div>
               <h2 className="font-display text-lg font-bold text-ink/80">
-                Recently Expired {store.name} Promo Codes
+                Recently Expired {store.name} {expiredHeading}
               </h2>
               <p className="mt-0.5 text-xs text-ink/70">
                 These offers have ended, but store promotional periods sometimes
@@ -196,7 +209,7 @@ export default async function StorePage({
       {/* FAQ section */}
       <div className="mt-10 sm:mt-12">
         <FaqSection
-          title={`Frequently Asked Questions about ${store.name} Promo Codes`}
+          title={`Frequently Asked Questions about ${store.name} Coupons`}
           items={faqItems}
         />
       </div>

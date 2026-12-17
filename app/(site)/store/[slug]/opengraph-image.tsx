@@ -5,7 +5,7 @@ import { bestDiscountLabel } from "@/lib/discount-rank";
 import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
 import { loadOgFonts } from "@/lib/og-fonts";
 
-export const alt = "Store Promo Codes — CouponCreek";
+export const alt = "Store coupons — CouponCreek";
 export const size = {
   width: 1200,
   height: 630,
@@ -68,7 +68,8 @@ export default async function Image({
           textAlign: "center",
         }}
       >
-        {storeName} Promo Codes
+        {/* Short and always true, with a code or without; the page itself says which */}
+        {storeName} Coupons
       </div>
 
       <div

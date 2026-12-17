@@ -21,6 +21,19 @@ export interface SnippetCoupon {
   storeName?: string;
 }
 
+/**
+ * True when one of the coupons is a code. The title, the store heading and the
+ * FAQ all ask this one function, so they never disagree about "promo codes".
+ */
+export function hasPromoCode(coupons: readonly { type: string }[]): boolean {
+  return coupons.some((coupon) => coupon.type === "code");
+}
+
+/** "Promo Codes & Coupons" only when a code is there to back it; "Coupons" stays for search */
+export function couponsHeading(hasCode: boolean): string {
+  return hasCode ? "Promo Codes & Coupons" : "Coupons & Deals";
+}
+
 /** "December 2026" for descriptions and "Dec 2026" for titles, in US English */
 export function snippetMonths(now: Date = new Date()) {
   return {
@@ -85,12 +98,8 @@ export function buildPageSnippet({
   namesStores: boolean;
 }): PageSnippet {
   const discount = bestReadableDiscount(coupons.map((c) => c.discountLabel));
-  const hasCode = coupons.some((coupon) => coupon.type === "code");
-
   // "Coupons" stays in every version: people search "<name> coupon"
-  const middles = hasCode
-    ? ["Promo Codes & Coupons", "Coupons"]
-    : ["Coupons & Deals", "Coupons"];
+  const middles = [couponsHeading(hasPromoCode(coupons)), "Coupons"];
   const withDiscount = (middle: string) =>
     discount ? `${name} ${middle}: ${discount.title}` : `${name} ${middle}`;
 
