@@ -4,10 +4,11 @@ import "server-only";
 import { AMAZON_STORE_SLUG } from "@/lib/constants/amazon";
 import type { ShopLinkCheckStatus } from "@/lib/constants/shop-links";
 import {
-  MAX_PAGE_SIZE,
-  searchAmazonProducts,
-  type AmazonProduct,
-} from "@/lib/partnerboost";
+  decideCheck,
+  outcomesForBatch,
+  type CheckOutcome,
+} from "@/lib/amazon-check";
+import { MAX_PAGE_SIZE, searchAmazonProducts } from "@/lib/partnerboost";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { writeFailure } from "@/lib/write-check";
 
@@ -16,40 +17,15 @@ interface LinkToCheck {
   asin: string;
 }
 
-interface CheckUpdate {
-  check_status: ShopLinkCheckStatus;
-  coupon_percent?: number | null;
-  last_checked_at?: string;
-}
+/** Links left as they were, and why: the PartnerBoost answer could not be trusted for them */
+type Unchanged = "unreadable" | "unconfirmed";
 
-export type RecheckReport = Record<ShopLinkCheckStatus | "failed", number> & {
+export type RecheckReport = Record<
+  ShopLinkCheckStatus | Unchanged | "failed",
+  number
+> & {
   total: number;
 };
-
-function validCouponPercent(value: number | null): number | null {
-  return value !== null && value > 0 && value < 100 ? value : null;
-}
-
-/** Pure function: decides from the PartnerBoost response what to write into the link. */
-function decideCheck(
-  product: AmazonProduct | undefined,
-  checkedAt: string,
-): CheckUpdate {
-  if (!product) {
-    return { check_status: "not_found" };
-  }
-  if (!product.inStock) {
-    return { check_status: "out_of_stock", last_checked_at: checkedAt };
-  }
-  if (product.commissionPercent === null) {
-    return { check_status: "no_commission", last_checked_at: checkedAt };
-  }
-  return {
-    check_status: "ok",
-    coupon_percent: validCouponPercent(product.couponPercent),
-    last_checked_at: checkedAt,
-  };
-}
 
 function chunk<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -95,19 +71,27 @@ export async function runAmazonRecheck(): Promise<RecheckReport> {
     out_of_stock: 0,
     no_commission: 0,
     not_found: 0,
+    unreadable: 0,
+    unconfirmed: 0,
     failed: 0,
   };
 
   for (const batch of chunk(links, MAX_PAGE_SIZE)) {
-    let products: Map<string, AmazonProduct>;
+    const asins = batch.map((link) => link.asin);
+    let outcomes: Map<string, CheckOutcome>;
     try {
       const page = await searchAmazonProducts({
-        asins: batch.map((link) => link.asin),
+        asins,
         limit: batch.length,
       });
-      products = new Map(
-        page.products.map((product) => [product.asin, product]),
-      );
+      if (page.unreadable.length > 0) {
+        // Never silent: which products PartnerBoost sent in a form we could not read, and why
+        console.warn(
+          `PartnerBoost sent ${page.unreadable.length} product(s) we could not read:`,
+          page.unreadable,
+        );
+      }
+      outcomes = outcomesForBatch(asins, page.products, page.unreadable);
     } catch (err) {
       console.error("PartnerBoost recheck request failed:", err);
       report.failed += batch.length;
@@ -116,7 +100,16 @@ export async function runAmazonRecheck(): Promise<RecheckReport> {
 
     const checkedAt = new Date().toISOString();
     for (const link of batch) {
-      const update = decideCheck(products.get(link.asin), checkedAt);
+      const outcome = outcomes.get(link.asin);
+      const update = outcome ? decideCheck(outcome, checkedAt) : null;
+
+      // In doubt: the link keeps its status and its last check date
+      if (!update) {
+        if (outcome?.kind === "unconfirmed") report.unconfirmed++;
+        else report.unreadable++;
+        continue;
+      }
+
       const failure = writeFailure(
         await supabase
           .from("shop_links")
@@ -132,6 +125,12 @@ export async function runAmazonRecheck(): Promise<RecheckReport> {
         report[update.check_status]++;
       }
     }
+  }
+
+  if (report.unconfirmed > 0) {
+    console.warn(
+      `${report.unconfirmed} link(s) were missing from a PartnerBoost answer too broken to trust; their status is unchanged`,
+    );
   }
 
   return report;

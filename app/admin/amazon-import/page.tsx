@@ -89,9 +89,12 @@ export default async function AmazonImportPage(
     byAsin || filters.brand !== undefined || filters.sub !== undefined;
   const result = canSearch ? await runSearch(filters) : null;
   const allModels = result?.ok ? groupByModel(result.page.products) : [];
-  const foundAsins = new Set(
-    result?.ok ? result.page.products.map((product) => product.asin) : [],
-  );
+  // Unreadable products did come back: they are not "missing", just shown apart
+  const unreadable = result?.ok ? result.page.unreadable : [];
+  const foundAsins = new Set([
+    ...(result?.ok ? result.page.products.map((product) => product.asin) : []),
+    ...unreadable.flatMap((item) => (item.asin ? [item.asin] : [])),
+  ]);
   const missingAsins =
     byAsin && result?.ok
       ? filters.asins.filter((asin) => !foundAsins.has(asin))
@@ -388,8 +391,8 @@ export default async function AmazonImportPage(
             {pluralize(models.length, "model")} from{" "}
             {pluralize(result.page.products.length, "variant")} on this page
             {hiddenSummary && ` · ${hiddenSummary}`}
-            {result.page.skipped > 0 &&
-              ` · ${result.page.skipped} skipped (invalid data)`}
+            {unreadable.length > 0 &&
+              ` · ${unreadable.length} unreadable (see below)`}
           </p>
           {pageSubcategories.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
@@ -415,6 +418,21 @@ export default async function AmazonImportPage(
             <p className="mb-3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink/80">
               Not available in PartnerBoost: {missingAsins.join(", ")}
             </p>
+          )}
+          {unreadable.length > 0 && (
+            <div className="mb-3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink/80">
+              <p>
+                PartnerBoost sent these, but in a form we could not read (they
+                are not shown below):
+              </p>
+              <ul className="mt-1 list-disc pl-5 font-mono text-xs">
+                {unreadable.map((item, index) => (
+                  <li key={`${item.asin ?? "unknown"}-${index}`}>
+                    {item.asin ?? "unknown ASIN"}: {item.problem}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {result.page.products.length === 0 && !byAsin ? (
             <div className="text-sm text-ink/70">

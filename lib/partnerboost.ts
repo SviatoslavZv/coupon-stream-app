@@ -7,6 +7,12 @@ import {
   PARTNERBOOST_CJ_AID,
   PARTNERBOOST_PORTAL_URL,
 } from "@/lib/constants/amazon";
+import {
+  readProductList,
+  toHttps,
+  type AmazonProduct,
+  type UnreadableProduct,
+} from "@/lib/partnerboost-products";
 
 // ── Settings ───────────────────────────────────────────
 
@@ -61,29 +67,6 @@ const ProductsDataSchema = z.object({
   cursor: z.string().nullable(),
 });
 
-const RawProductSchema = z.object({
-  product_id: z.string(),
-  asin: z.string().regex(/^[A-Z0-9]{10}$/),
-  parent_asin: z.string().nullish(),
-  product_name: z.string(),
-  image: z.string().nullish(),
-  brand_id: z.number(),
-  brand_name: z.string(),
-  category: z.string().nullish(),
-  subcategory: z.string().nullish(),
-  coupon: z.string().nullish(),
-  discount: z.string().nullish(),
-  commission: z.string().nullish(),
-  original_price: z.string().nullish(),
-  discount_price: z.string().nullish(),
-  rating: z.string().nullish(),
-  reviews: z.number().nullish(),
-  availability: z.string().nullish(),
-  update_time: z.string().nullish(),
-});
-
-type RawProduct = z.infer<typeof RawProductSchema>;
-
 const LinksDataSchema = z.array(
   z.object({
     asin: z.string(),
@@ -93,26 +76,11 @@ const LinksDataSchema = z.array(
 
 // ── Types for the rest of the app ──────────────────────
 
-export interface AmazonProduct {
-  productId: string;
-  asin: string;
-  parentAsin: string;
-  name: string;
-  imageUrl: string | null;
-  brandId: number;
-  brandName: string;
-  category: string | null;
-  subcategory: string | null;
-  couponPercent: number | null;
-  discountPercent: number | null;
-  commissionPercent: number | null;
-  currentPrice: string | null;
-  listPrice: string | null;
-  rating: number | null;
-  reviews: number;
-  inStock: boolean;
-  updatedOn: string | null;
-}
+// Reading a product is pure and lives in its own file; the rest of the app imports it from here
+export type {
+  AmazonProduct,
+  UnreadableProduct,
+} from "@/lib/partnerboost-products";
 
 export interface AmazonProductSearch {
   brandId?: number;
@@ -127,55 +95,8 @@ export interface AmazonProductSearch {
 export interface AmazonProductPage {
   products: AmazonProduct[];
   nextCursor: string | null;
-  skipped: number;
-}
-
-// ── Helpers ────────────────────────────────────────────
-
-function textOrNull(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}
-
-function parsePercent(value: string | null | undefined): number | null {
-  const match = value?.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (!match) return null;
-  const percent = Number(match[1]);
-  return percent > 0 ? percent : null;
-}
-
-function parseRating(value: string | null | undefined): number | null {
-  const rating = Number(value);
-  return Number.isFinite(rating) && rating > 0 ? rating : null;
-}
-
-function toHttps(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const secure = url.trim().replace(/^http:\/\//i, "https://");
-  return secure.startsWith("https://") ? secure : null;
-}
-
-function mapProduct(raw: RawProduct): AmazonProduct {
-  return {
-    productId: raw.product_id,
-    asin: raw.asin,
-    parentAsin: textOrNull(raw.parent_asin) ?? raw.asin,
-    name: raw.product_name.trim(),
-    imageUrl: toHttps(raw.image),
-    brandId: raw.brand_id,
-    brandName: raw.brand_name.trim(),
-    category: textOrNull(raw.category),
-    subcategory: textOrNull(raw.subcategory),
-    couponPercent: parsePercent(raw.coupon),
-    discountPercent: parsePercent(raw.discount),
-    commissionPercent: parsePercent(raw.commission),
-    currentPrice: textOrNull(raw.discount_price),
-    listPrice: textOrNull(raw.original_price),
-    rating: parseRating(raw.rating),
-    reviews: raw.reviews ?? 0,
-    inStock: raw.availability === "IN_STOCK",
-    updatedOn: textOrNull(raw.update_time),
-  };
+  /** Products PartnerBoost sent that we could not read: never to be taken for "not found" */
+  unreadable: UnreadableProduct[];
 }
 
 // ── API request ────────────────────────────────────────
@@ -243,22 +164,11 @@ export async function searchAmazonProducts(
     throw new Error("PartnerBoost returned an unexpected product list");
   }
 
-  const products: AmazonProduct[] = [];
-  let skipped = 0;
-
-  for (const item of page.data.list) {
-    const raw = RawProductSchema.safeParse(item);
-    if (raw.success) {
-      products.push(mapProduct(raw.data));
-    } else {
-      skipped++;
-    }
-  }
-
+  const { products, unreadable } = readProductList(page.data.list);
   return {
     products,
     nextCursor: page.data.has_more ? page.data.cursor : null,
-    skipped,
+    unreadable,
   };
 }
 
