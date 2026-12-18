@@ -2,6 +2,7 @@
 
 import { cache } from "react";
 import { getPublicClient } from "@/lib/supabase/public";
+import { compareOrder } from "@/lib/guide-order";
 import {
   isHiddenByCheck,
   SHOP_LINK_COUPON_FRESH_DAYS,
@@ -157,7 +158,7 @@ function mapGuide(row: GuideRow): Guide {
   const items = row.guide_items
     .map((item) => mapGuideItem(item, trackingId))
     .filter((item): item is GuideItem => item !== null)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    .sort(compareOrder);
 
   return {
     id: row.id,

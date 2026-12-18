@@ -1,7 +1,7 @@
 // lib/guide-order.test.ts
 
 import { describe, expect, it } from "vitest";
-import { planInsert, planMove } from "@/lib/guide-order";
+import { compareOrder, planInsert } from "@/lib/guide-order";
 
 const GUIDE = [
   { id: "a", sortOrder: 0 },
@@ -52,27 +52,35 @@ describe("planInsert", () => {
   });
 });
 
-describe("planMove", () => {
-  it("moves the last item to the top", () => {
-    expect(planMove(GUIDE, "c", 1)).toEqual([
+describe("compareOrder", () => {
+  it("puts the smaller sort_order first", () => {
+    expect(
+      compareOrder({ id: "b", sortOrder: 0 }, { id: "a", sortOrder: 10 }),
+    ).toBeLessThan(0);
+  });
+
+  it("breaks a tie by id, so equal numbers still have one order", () => {
+    const tied = [
+      { id: "b", sortOrder: 10 },
       { id: "a", sortOrder: 10 },
-      { id: "b", sortOrder: 20 },
-      { id: "c", sortOrder: 0 },
+    ];
+    expect([...tied].sort(compareOrder).map((item) => item.id)).toEqual([
+      "a",
+      "b",
     ]);
   });
 
-  it("moves the first item to the middle", () => {
-    expect(planMove(GUIDE, "a", 2)).toEqual([
+  it("plans an insert around tied items in that same order", () => {
+    const tied = [
       { id: "b", sortOrder: 0 },
-      { id: "a", sortOrder: 10 },
-    ]);
-  });
-
-  it("changes nothing when the item is already there", () => {
-    expect(planMove(GUIDE, "b", 2)).toEqual([]);
-  });
-
-  it("ignores an unknown item", () => {
-    expect(planMove(GUIDE, "x", 1)).toEqual([]);
+      { id: "a", sortOrder: 0 },
+    ];
+    expect(planInsert(tied, 1)).toEqual({
+      sortOrder: 0,
+      moves: [
+        { id: "a", sortOrder: 10 },
+        { id: "b", sortOrder: 20 },
+      ],
+    });
   });
 });

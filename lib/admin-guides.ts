@@ -260,7 +260,9 @@ export async function getGuideItemsForAdmin(
     .from("guide_items")
     .select(ADMIN_GUIDE_ITEMS_SELECT)
     .eq("guide_id", guideId)
-    .order("sort_order");
+    // Equal numbers are ordered by id, as on the site and in move_guide_item
+    .order("sort_order")
+    .order("id");
 
   if (error) {
     throw new Error(`Failed to fetch guide items: ${error.message}`);

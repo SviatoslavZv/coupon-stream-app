@@ -18,6 +18,13 @@ import {
   CHECKBOX_LABEL_CLASS,
 } from "@/components/admin/form-styles";
 import { buttonClass } from "@/components/ui/button-styles";
+import { useGuideEditor } from "@/components/admin/GuideEditorContext";
+
+function unsavedCommentsWarning(count: number): string {
+  const comments =
+    count === 1 ? "1 item comment is" : `${count} item comments are`;
+  return `${comments} not saved and will be lost. Save the guide anyway?`;
+}
 
 export default function GuideForm({
   action,
@@ -30,6 +37,7 @@ export default function GuideForm({
   initialValues?: GuideFormValues;
 }) {
   const [state, formAction, isPending] = useActionState(action, null);
+  const { unsavedComments } = useGuideEditor();
 
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
@@ -53,7 +61,19 @@ export default function GuideForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      action={formAction}
+      onSubmit={(e) => {
+        // Item comments have their own Save buttons: saving the guide does not save them
+        if (
+          unsavedComments > 0 &&
+          !confirm(unsavedCommentsWarning(unsavedComments))
+        ) {
+          e.preventDefault();
+        }
+      }}
+      className="flex flex-col gap-4"
+    >
       {initialValues && (
         <input type="hidden" name="id" value={initialValues.id} />
       )}

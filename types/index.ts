@@ -99,3 +99,8 @@ export interface FormState {
   error?: string;
   success?: boolean;
 }
+
+/** Result of moving a guide item: on success, the place it ended up at (1 = first) */
+export interface MoveState extends FormState {
+  position?: number;
+}

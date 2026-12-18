@@ -4,6 +4,7 @@ import { getGuideForEdit } from "@/lib/admin-guides";
 import { updateGuide } from "@/lib/actions/guides";
 import GuideForm from "@/components/admin/GuideForm";
 import GuideItemsEditor from "@/components/admin/GuideItemsEditor";
+import { GuideEditorProvider } from "@/components/admin/GuideEditorContext";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminPage from "@/components/admin/AdminPage";
 import { actionClass } from "@/components/ui/button-styles";
@@ -31,11 +32,14 @@ export default async function EditGuidePage(
           </Link>
         )}
       </AdminPageHeader>
-      <GuideForm action={updateGuide} initialValues={guide} />
-      <GuideItemsEditor
-        guideId={guide.id}
-        guide={{ intro: guide.intro, metaDescription: guide.metaDescription }}
-      />
+      {/* Shared by the form and the item rows: unsaved comments, moves in progress */}
+      <GuideEditorProvider>
+        <GuideForm action={updateGuide} initialValues={guide} />
+        <GuideItemsEditor
+          guideId={guide.id}
+          guide={{ intro: guide.intro, metaDescription: guide.metaDescription }}
+        />
+      </GuideEditorProvider>
     </AdminPage>
   );
 }

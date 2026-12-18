@@ -36,7 +36,10 @@ export const MoveGuideItemSchema = z.object({
 
 export const MoveGuideItemToSchema = z.object({
   id: z.uuid("Item not found"),
-  position: z.coerce.number().int().min(1),
+  position: z.coerce
+    .number("Enter a position")
+    .int("Enter a whole number")
+    .min(1, "Enter a position of 1 or more"),
 });
 
 /** One product of the "Add products from links" list, as the admin checked it */

@@ -8,6 +8,17 @@ export interface OrderedItem {
   sortOrder: number;
 }
 
+/**
+ * The order the site and the admin show: sort_order, then id for equal numbers.
+ * The database function move_guide_item uses the same rule, so every place agrees.
+ * Plain < compares ids like Postgres compares uuids (lowercase hex, same length).
+ */
+export function compareOrder(a: OrderedItem, b: OrderedItem): number {
+  if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+  if (a.id === b.id) return 0;
+  return a.id < b.id ? -1 : 1;
+}
+
 export interface InsertPlan {
   /** sort_order for the new item */
   sortOrder: number;
@@ -24,7 +35,7 @@ export function planInsert(
   items: readonly OrderedItem[],
   position: number | null,
 ): InsertPlan {
-  const sorted = [...items].sort((a, b) => a.sortOrder - b.sortOrder);
+  const sorted = [...items].sort(compareOrder);
   const last = sorted.at(-1);
 
   if (position === null || position > sorted.length) {
@@ -45,23 +56,4 @@ export function planInsert(
   });
 
   return { sortOrder: index * SORT_ORDER_STEP, moves };
-}
-
-/**
- * New sort_order values to put an existing item at position N (1 = first).
- * The same plan as inserting it anew: take it out, then insert it at N.
- */
-export function planMove(
-  items: readonly OrderedItem[],
-  id: string,
-  position: number,
-): OrderedItem[] {
-  const moving = items.find((item) => item.id === id);
-  if (!moving) return [];
-
-  const others = items.filter((item) => item.id !== id);
-  const plan = planInsert(others, position);
-  return plan.sortOrder === moving.sortOrder
-    ? plan.moves
-    : [...plan.moves, { id, sortOrder: plan.sortOrder }];
 }

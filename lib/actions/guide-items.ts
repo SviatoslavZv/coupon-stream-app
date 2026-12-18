@@ -5,7 +5,6 @@
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { appendGuideItem } from "@/lib/guide-items";
-import { planMove } from "@/lib/guide-order";
 import { findStoreByPage, buildDeepLink } from "@/lib/network-links";
 import { fetchProductMeta } from "@/lib/product-meta";
 import { parseProductUrls } from "@/lib/product-urls";
@@ -17,9 +16,8 @@ import {
   UpdateGuideItemSchema,
   MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
-import { writeFailure } from "@/lib/write-check";
 import { revalidateSite } from "@/lib/admin-actions";
-import type { FormState } from "@/types";
+import type { FormState, MoveState } from "@/types";
 
 export async function addGuideItem(
   _prevState: FormState | null,
@@ -74,111 +72,41 @@ export async function updateGuideItemComment(
   return { success: true };
 }
 
-export async function moveGuideItem(formData: FormData) {
+/**
+ * Moves an item one step (↑/↓) or to a position (1 = first). The database does the whole
+ * move in one transaction (move_guide_item): one request, nothing half done, and a second
+ * move waits until the first is finished. The step is counted from where the item really
+ * is now, not from what an older page showed.
+ */
+export async function moveGuideItem(
+  _prevState: MoveState | null,
+  formData: FormData,
+): Promise<MoveState> {
   const supabase = await requireAdmin();
 
-  const parsed = MoveGuideItemSchema.safeParse(Object.fromEntries(formData));
+  const raw = Object.fromEntries(formData);
+  const parsed =
+    "direction" in raw
+      ? MoveGuideItemSchema.safeParse(raw)
+      : MoveGuideItemToSchema.safeParse(raw);
   if (!parsed.success) {
-    return;
+    return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { data: item } = await supabase
-    .from("guide_items")
-    .select("id, guide_id, sort_order")
-    .eq("id", parsed.data.id)
-    .maybeSingle();
-
-  if (!item) {
-    return;
-  }
-
-  const isUp = parsed.data.direction === "up";
-  const siblings = supabase
-    .from("guide_items")
-    .select("id, sort_order")
-    .eq("guide_id", item.guide_id);
-
-  const { data: neighbor } = await (
-    isUp
-      ? siblings
-          .lt("sort_order", item.sort_order)
-          .order("sort_order", { ascending: false })
-      : siblings
-          .gt("sort_order", item.sort_order)
-          .order("sort_order", { ascending: true })
-  )
-    .limit(1)
-    .maybeSingle();
-
-  if (!neighbor) {
-    return;
-  }
-
-  // The two items swap places: both writes must land, or the order is broken
-  for (const [id, sortOrder] of [
-    [item.id, neighbor.sort_order],
-    [neighbor.id, item.sort_order],
-  ] as const) {
-    const failure = writeFailure(
-      await supabase
-        .from("guide_items")
-        .update({ sort_order: sortOrder })
-        .eq("id", id)
-        .select("id"),
-    );
-    if (failure) {
-      throw new Error(`Failed to move the guide item: ${failure}`);
-    }
-  }
-
-  revalidateSite();
-}
-
-/** Puts an item at position N (1 = first); the items in between shift by one. */
-export async function moveGuideItemTo(formData: FormData) {
-  const supabase = await requireAdmin();
-
-  const parsed = MoveGuideItemToSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return;
-  }
-
-  const { data: item } = await supabase
-    .from("guide_items")
-    .select("guide_id")
-    .eq("id", parsed.data.id)
-    .maybeSingle();
-  if (!item) {
-    return;
-  }
-
-  const { data: siblings, error } = await supabase
-    .from("guide_items")
-    .select("id, sort_order")
-    .eq("guide_id", item.guide_id);
-  if (error) {
-    throw new Error(`Failed to read the guide: ${error.message}`);
-  }
-
-  const moves = planMove(
-    siblings.map((row) => ({ id: row.id, sortOrder: row.sort_order })),
-    parsed.data.id,
-    parsed.data.position,
+  const move = parsed.data;
+  const { data: position, error } = await supabase.rpc(
+    "move_guide_item",
+    "direction" in move
+      ? { p_item_id: move.id, p_delta: move.direction === "up" ? -1 : 1 }
+      : { p_item_id: move.id, p_position: move.position },
   );
-  for (const move of moves) {
-    const failure = writeFailure(
-      await supabase
-        .from("guide_items")
-        .update({ sort_order: move.sortOrder })
-        .eq("id", move.id)
-        .select("id"),
-    );
-    if (failure) {
-      throw new Error(`Failed to move the guide item: ${failure}`);
-    }
+
+  if (error) {
+    return { error: "Could not move the item. Reload the page and try again." };
   }
 
   revalidateSite();
+  return { success: true, position };
 }
 
 export async function removeGuideItem(formData: FormData) {

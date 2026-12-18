@@ -355,6 +355,10 @@ export type Database = {
         Args: { coupon_id_input: string }
         Returns: undefined
       }
+      move_guide_item: {
+        Args: { p_delta?: number; p_item_id: string; p_position?: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
