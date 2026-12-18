@@ -20,6 +20,15 @@ export const SALES_CALENDAR: SalesEvent[] = [
     linkLabel: "Shop Clothing Deals",
   },
   {
+    slug: "valentines-day",
+    name: "Valentine's Day Gifts",
+    period: "February 14",
+    description:
+      "Jewelry, fragrance, cozy loungewear and watches go on sale in the weeks before Valentine's Day.",
+    linkHref: "/category/gifts",
+    linkLabel: "Shop Gift Deals",
+  },
+  {
     slug: "presidents-day",
     name: "Presidents' Day Sale",
     period: "Third Monday of February",
@@ -29,6 +38,15 @@ export const SALES_CALENDAR: SalesEvent[] = [
     linkLabel: "Shop Home Deals",
   },
   {
+    slug: "mothers-day",
+    name: "Mother's Day Gifts",
+    period: "Second Sunday of May",
+    description:
+      "Spring is a good time to find deals on jewelry, handbags, fragrance and comfortable shoes for Mom.",
+    linkHref: "/category/gifts",
+    linkLabel: "Shop Gift Deals",
+  },
+  {
     slug: "memorial-day",
     name: "Memorial Day Sale",
     period: "Last Monday of May",
@@ -36,6 +54,15 @@ export const SALES_CALENDAR: SalesEvent[] = [
       "The unofficial start of summer brings deals on outdoor wear and warm-weather clothing.",
     linkHref: "/category/clothing",
     linkLabel: "Shop Clothing Deals",
+  },
+  {
+    slug: "fathers-day",
+    name: "Father's Day Gifts",
+    period: "Third Sunday of June",
+    description:
+      "Watches, wallets, grooming kits and outdoor gear are popular Father's Day picks, often with early-June discounts.",
+    linkHref: "/category/gifts",
+    linkLabel: "Shop Gift Deals",
   },
   {
     slug: "independence-day",
