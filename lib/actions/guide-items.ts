@@ -8,7 +8,11 @@ import { firstErrorMessage } from "@/lib/schemas/common";
 import { appendGuideItem } from "@/lib/guide-items";
 import { findStoreByPage, buildDeepLink } from "@/lib/network-links";
 import { fetchProductMeta } from "@/lib/product-meta";
-import { parseProductUrls } from "@/lib/product-urls";
+import {
+  mapWithConcurrency,
+  parseProductUrls,
+  PRODUCT_READ_CONCURRENCY,
+} from "@/lib/product-urls";
 import { findOrCreateProductLink } from "@/lib/store-product-links";
 import {
   AddGuideItemSchema,
@@ -178,8 +182,10 @@ export async function readProductLinks(
     websiteUrl: store.website_url,
   }));
 
-  const previews = await Promise.all(
-    urls.map(async (productUrl): Promise<ProductLinkPreview> => {
+  const previews = await mapWithConcurrency(
+    urls,
+    PRODUCT_READ_CONCURRENCY,
+    async (productUrl): Promise<ProductLinkPreview> => {
       const store = findStoreByPage(productUrl, sites);
       if (!store?.website_url) {
         return {
@@ -208,7 +214,7 @@ export async function readProductLinks(
         imageUrl: meta.ok ? meta.imageUrl : null,
         warning: meta.ok ? null : meta.error,
       };
-    }),
+    },
   );
 
   return { previews, skipped, overLimit };

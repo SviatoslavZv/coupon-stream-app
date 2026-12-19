@@ -1,7 +1,36 @@
 // lib/product-urls.ts
 
-/** How many product pages one batch may read: each one is a request to a store */
-export const MAX_PRODUCT_URLS = 10;
+/** How many product pages one batch may read: a whole guide (12–13 items) fits in one */
+export const MAX_PRODUCT_URLS = 15;
+
+/** How many pages are read at the same time: a store is not hit by 15 requests at once */
+export const PRODUCT_READ_CONCURRENCY = 5;
+
+/**
+ * Runs the task for every item, at most `limit` at a time, and keeps the order of the
+ * results. Like Promise.all, but gentle on the sites it reads.
+ */
+export async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+
+  async function worker(): Promise<void> {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await task(items[index] as T);
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  return results;
+}
 
 export interface ParsedProductUrls {
   /** Unique https addresses, in the order they were pasted */

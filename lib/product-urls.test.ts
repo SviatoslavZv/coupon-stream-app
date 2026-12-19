@@ -1,7 +1,7 @@
 // lib/product-urls.test.ts
 
 import { describe, expect, it } from "vitest";
-import { parseProductUrls } from "@/lib/product-urls";
+import { mapWithConcurrency, parseProductUrls } from "@/lib/product-urls";
 
 describe("parseProductUrls", () => {
   it("reads one address per line and keeps the order", () => {
@@ -36,5 +36,29 @@ describe("parseProductUrls", () => {
       skipped: [],
       overLimit: 1,
     });
+  });
+});
+
+describe("mapWithConcurrency", () => {
+  it("keeps the order and never runs more tasks at once than allowed", async () => {
+    let running = 0;
+    let peak = 0;
+    const result = await mapWithConcurrency(
+      [30, 10, 20, 5, 15],
+      2,
+      async (ms) => {
+        running += 1;
+        peak = Math.max(peak, running);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        running -= 1;
+        return ms * 2;
+      },
+    );
+    expect(result).toEqual([60, 20, 40, 10, 30]);
+    expect(peak).toBe(2);
+  });
+
+  it("returns an empty list for no items", async () => {
+    expect(await mapWithConcurrency([], 5, async (x: number) => x)).toEqual([]);
   });
 });

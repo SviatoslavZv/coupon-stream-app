@@ -27,6 +27,19 @@ describe("differsFromSaved", () => {
     ).toBe(true);
   });
 
+  it("does not count other size settings of the same photo as a change", () => {
+    const saved = {
+      ...SAVED,
+      imageUrl: "https://x.com/belt.jpg?wid=800&qlt=90",
+    };
+    expect(
+      differsFromSaved(saved, {
+        ...saved,
+        imageUrl: "https://x.com/belt.jpg?wid=1200&fmt=webp",
+      }),
+    ).toBe(false);
+  });
+
   it("does not count an empty photo field as a change", () => {
     expect(differsFromSaved(SAVED, { ...SAVED, imageUrl: null })).toBe(false);
   });

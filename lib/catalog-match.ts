@@ -7,6 +7,14 @@ export interface ProductCard {
 }
 
 /**
+ * The photo without its query: stores ask for sizes and crops there (?wid=800&qlt=90),
+ * so two addresses that differ only after "?" show the same picture.
+ */
+function photoKey(imageUrl: string): string {
+  return imageUrl.split(/[?#]/)[0] ?? imageUrl;
+}
+
+/**
  * True when a product that is already in the catalog was typed differently this time.
  * The saved card is kept (other guides show it too), so the admin must hear about it.
  * An empty photo field is not a difference: it only means "no photo found".
@@ -16,5 +24,9 @@ export function differsFromSaved(
   typed: ProductCard,
 ): boolean {
   if (saved.title.trim() !== typed.title.trim()) return true;
-  return typed.imageUrl !== null && typed.imageUrl !== saved.imageUrl;
+  if (typed.imageUrl === null) return false;
+  return (
+    saved.imageUrl === null ||
+    photoKey(typed.imageUrl) !== photoKey(saved.imageUrl)
+  );
 }
