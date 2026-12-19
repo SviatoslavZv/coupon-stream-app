@@ -11,7 +11,7 @@ import { extractAmazonAsin, extractNetworkLinkId } from "@/lib/network-links";
 import {
   ADMIN_ROUTES,
   RETURN_TO_PARAM,
-  safeAdminReturnTo,
+  safeShopLinkReturnTo,
   withNotice,
 } from "@/lib/constants/admin";
 import { writeFailure } from "@/lib/write-check";
@@ -92,10 +92,8 @@ export async function updateShopLink(
   }
 
   revalidateSite();
-  const returnTo = safeAdminReturnTo(
-    formData.get(RETURN_TO_PARAM),
-    ADMIN_ROUTES.shopLinks,
-  );
+  // Back to the links list, or to the guide the admin came from
+  const returnTo = safeShopLinkReturnTo(formData.get(RETURN_TO_PARAM));
   redirect(withNotice(returnTo, "saved"));
 }
 

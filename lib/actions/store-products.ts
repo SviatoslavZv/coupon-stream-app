@@ -76,6 +76,8 @@ export async function addStoreProduct(
   if (!link.ok) {
     return { error: link.error };
   }
+  // Already in the catalog with another title or photo: the saved card stays, say so
+  const notice = link.keptTitle === null ? "added" : "addedKept";
 
   if (input.guideId) {
     const guideError = await appendGuideItem(supabase, {
@@ -88,9 +90,9 @@ export async function addStoreProduct(
       return { error: guideError };
     }
     revalidateSite();
-    redirect(withNotice(ADMIN_ROUTES.guideEdit(input.guideId), "added"));
+    redirect(withNotice(ADMIN_ROUTES.guideEdit(input.guideId), notice));
   }
 
   revalidateSite();
-  redirect(withNotice(ADMIN_ROUTES.shopLinks, "added"));
+  redirect(withNotice(ADMIN_ROUTES.shopLinks, notice));
 }

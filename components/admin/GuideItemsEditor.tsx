@@ -79,6 +79,7 @@ export default async function GuideItemsEditor({
           {items.map((item, index) => (
             <GuideItemRow
               key={item.id}
+              guideId={guideId}
               item={item}
               position={index + 1}
               count={items.length}

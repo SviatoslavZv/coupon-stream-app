@@ -9,6 +9,7 @@ import {
   emptyToNull,
   httpsUrl,
   optionalHttpsUrl,
+  productTitle,
   requiredText,
 } from "@/lib/schemas/common";
 import { MAX_PRODUCT_URLS } from "@/lib/product-urls";
@@ -46,7 +47,7 @@ export const MoveGuideItemToSchema = z.object({
 const BulkProductSchema = z.object({
   storeId: z.uuid("Store not found"),
   productUrl: httpsUrl("Product URL must start with https://"),
-  title: requiredText("Every product needs a title"),
+  title: productTitle("Every product needs a title"),
   imageUrl: optionalHttpsUrl("Image URL must start with https://"),
   comment,
 });

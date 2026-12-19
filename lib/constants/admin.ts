@@ -59,28 +59,45 @@ export function withQuery(
   return query ? `${path}?${query}` : path;
 }
 
+/** Green: done. Amber: done, but read this. Red: not done. */
+export type NoticeTone = "success" | "warning" | "error";
+
 /**
  * Short messages shown after an action. The key travels in the address: ?notice=saved
- * Confirmations disappear by themselves; errors (sticky) stay until closed, so they can't be missed.
+ * Confirmations disappear by themselves; warnings and errors (sticky) stay until closed, so they can't be missed.
  */
 export const ADMIN_NOTICES = {
-  saved: { text: "Saved ✓", sticky: false },
-  created: { text: "Created ✓", sticky: false },
-  added: { text: "Added ✓", sticky: false },
-  deleted: { text: "Deleted ✓", sticky: false },
-  verified: { text: "Verified ✓", sticky: false },
-  expired: { text: "Expired ✓", sticky: false },
-  started: { text: "Live now ✓", sticky: false },
+  saved: { text: "Saved ✓", tone: "success", sticky: false },
+  created: { text: "Created ✓", tone: "success", sticky: false },
+  added: { text: "Added ✓", tone: "success", sticky: false },
+  addedKept: {
+    text: "Added ✓ The product was already in the catalog, so its saved title and photo were kept. Use Edit product to change them.",
+    tone: "warning",
+    sticky: true,
+  },
+  deleted: { text: "Deleted ✓", tone: "success", sticky: false },
+  verified: { text: "Verified ✓", tone: "success", sticky: false },
+  expired: { text: "Expired ✓", tone: "success", sticky: false },
+  started: { text: "Live now ✓", tone: "success", sticky: false },
   notChanged: {
     text: "Nothing was changed: the row is missing or you have no permission.",
+    tone: "error",
     sticky: true,
   },
-  indexnowSent: { text: "Pages sent to search engines ✓", sticky: false },
+  indexnowSent: {
+    text: "Pages sent to search engines ✓",
+    tone: "success",
+    sticky: false,
+  },
   indexnowFailed: {
     text: "IndexNow did not accept the pages. Check INDEXNOW_KEY in Vercel.",
+    tone: "error",
     sticky: true,
   },
-} as const satisfies Record<string, { text: string; sticky: boolean }>;
+} as const satisfies Record<
+  string,
+  { text: string; tone: NoticeTone; sticky: boolean }
+>;
 
 export type AdminNotice = keyof typeof ADMIN_NOTICES;
 
@@ -101,6 +118,27 @@ export function withNotice(path: string, notice: AdminNotice): string {
 
 /** Hidden field and query parameter that carry "where to go back" after a save. */
 export const RETURN_TO_PARAM = "returnTo";
+
+const GUIDE_EDIT_PATH = new RegExp(
+  `^${ADMIN_ROUTES.guides}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/edit$`,
+);
+
+/**
+ * Where to go after saving a shop link: the links list (with filters), or the
+ * guide editor the admin came from ("Edit product" on a guide item).
+ */
+export function safeShopLinkReturnTo(value: unknown): string {
+  return typeof value === "string" && GUIDE_EDIT_PATH.test(value)
+    ? value
+    : safeAdminReturnTo(value, ADMIN_ROUTES.shopLinks);
+}
+
+/** Opens a shop link for editing and comes back to the guide after Save. */
+export function shopLinkEditFromGuide(linkId: string, guideId: string): string {
+  return withQuery(ADMIN_ROUTES.shopLinkEdit(linkId), {
+    [RETURN_TO_PARAM]: ADMIN_ROUTES.guideEdit(guideId),
+  });
+}
 
 /**
  * The list address to go back to, only if it is that list (with or without filters).

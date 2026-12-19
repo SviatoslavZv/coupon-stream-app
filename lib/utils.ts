@@ -38,6 +38,11 @@ export function isHttpsUrl(value: string | null | undefined): value is string {
   );
 }
 
+/** True when the text starts like a web address: a sign that two fields were swapped. */
+export function looksLikeLink(text: string): boolean {
+  return /^\s*https?:\/\//i.test(text);
+}
+
 /** The first good https address of the list, or null when none is good. */
 export function firstHttpsUrl(
   candidates: readonly (string | null | undefined)[],

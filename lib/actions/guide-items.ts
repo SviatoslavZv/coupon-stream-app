@@ -2,6 +2,7 @@
 
 "use server";
 
+import type { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { appendGuideItem } from "@/lib/guide-items";
@@ -17,6 +18,7 @@ import {
   MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
 import { revalidateSite } from "@/lib/admin-actions";
+import { shopLinkEditFromGuide } from "@/lib/constants/admin";
 import type { FormState, MoveState } from "@/types";
 
 export async function addGuideItem(
@@ -212,11 +214,32 @@ export async function readProductLinks(
   return { previews, skipped, overLimit };
 }
 
+/** A product that was already in the catalog under another title or photo */
+export interface KeptProduct {
+  productUrl: string;
+  /** The title the catalog keeps, and every guide shows */
+  savedTitle: string;
+  /** Opens the product for editing and comes back to this guide */
+  editHref: string;
+}
+
 export interface AddProductLinksState {
   error?: string;
   added?: number;
   /** "address: what went wrong" for products that were not added */
   failures?: string[];
+  /** Added, but with the saved title and photo instead of what was typed */
+  kept?: KeptProduct[];
+}
+
+/** The first problem of the list, with the number of the product it is about. */
+function listErrorMessage(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const [field, index] = issue?.path ?? [];
+  const message = firstErrorMessage(error);
+  return field === "items" && typeof index === "number"
+    ? `Product ${index + 1}: ${message}`
+    : message;
 }
 
 /**
@@ -231,12 +254,13 @@ export async function addProductLinks(
 
   const parsed = AddProductLinksSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: firstErrorMessage(parsed.error) };
+    return { error: listErrorMessage(parsed.error) };
   }
   const { guideId, position, items } = parsed.data;
 
   let added = 0;
   const failures: string[] = [];
+  const kept: KeptProduct[] = [];
 
   for (const item of items) {
     const link = await findOrCreateProductLink(supabase, {
@@ -264,8 +288,16 @@ export async function addProductLinks(
       continue;
     }
     added += 1;
+
+    if (link.keptTitle !== null) {
+      kept.push({
+        productUrl: item.productUrl,
+        savedTitle: link.keptTitle,
+        editHref: shopLinkEditFromGuide(link.id, guideId),
+      });
+    }
   }
 
   revalidateSite();
-  return { added, failures };
+  return { added, failures, kept };
 }

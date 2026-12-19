@@ -10,6 +10,7 @@ import {
   isHttpsUrl,
   isoDateInDays,
   laterDate,
+  looksLikeLink,
 } from "@/lib/utils";
 
 describe("isoDateInDays", () => {
@@ -140,5 +141,17 @@ describe("couponChangedAt", () => {
         now,
       ),
     ).toBe("2026-12-10T12:00:00Z");
+  });
+});
+
+describe("looksLikeLink", () => {
+  it("spots a web address in a text field", () => {
+    expect(looksLikeLink("https://cdn.example.com/photo.jpg")).toBe(true);
+    expect(looksLikeLink("  HTTP://example.com")).toBe(true);
+  });
+
+  it("leaves real titles alone, even with a link inside", () => {
+    expect(looksLikeLink("Leather Belt")).toBe(false);
+    expect(looksLikeLink("Belt from https://example.com")).toBe(false);
   });
 });

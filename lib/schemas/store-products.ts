@@ -9,14 +9,14 @@ import {
   httpsUrl,
   optionalHttpsUrl,
   optionalText,
-  requiredText,
+  productTitle,
 } from "@/lib/schemas/common";
 
 export const StoreProductSchema = z
   .object({
     storeId: z.uuid("Choose a store."),
     productUrl: httpsUrl("Product URL must start with https://"),
-    title: requiredText("Title is required."),
+    title: productTitle("Title is required."),
     // Any text here; the database accepts only names from the brands table (foreign key)
     brand: optionalText,
     imageUrl: optionalHttpsUrl("Image URL must start with https://"),

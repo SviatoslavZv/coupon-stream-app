@@ -13,6 +13,8 @@ import { FIELD_CLASS } from "@/components/admin/form-styles";
 import { actionClass } from "@/components/ui/button-styles";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
 import { useGuideEditor } from "@/components/admin/GuideEditorContext";
+import GuideLeaveLink from "@/components/admin/GuideLeaveLink";
+import { shopLinkEditFromGuide } from "@/lib/constants/admin";
 
 const DETAIL_TONE_CLASS: Record<AdminDetailTone, string> = {
   success: "text-green-700",
@@ -21,12 +23,14 @@ const DETAIL_TONE_CLASS: Record<AdminDetailTone, string> = {
 };
 
 export default function GuideItemRow({
+  guideId,
   item,
   position,
   count,
   isFirst,
   isLast,
 }: {
+  guideId: string;
   item: AdminGuideItem;
   position: number;
   /** How many items the guide has: the highest position */
@@ -80,6 +84,17 @@ export default function GuideItemRow({
               {item.checkLinks.map((link) => (
                 <CheckLinkAnchor key={link.href} link={link} />
               ))}
+            </p>
+          )}
+          {item.source === "shop_link" && item.targetId && (
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
+              <GuideLeaveLink
+                href={shopLinkEditFromGuide(item.targetId, guideId)}
+                className={actionClass("edit")}
+              >
+                Edit product
+              </GuideLeaveLink>
+              Title and image are shared by every guide that uses this product
             </p>
           )}
           {item.detail && (

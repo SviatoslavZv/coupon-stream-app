@@ -1,7 +1,7 @@
 // lib/schemas/common.ts
 
 import { z } from "zod";
-import { isHttpsUrl } from "@/lib/utils";
+import { isHttpsUrl, looksLikeLink } from "@/lib/utils";
 
 /** Query string values as Next.js passes them to a page. */
 export type RawSearchParams = Record<string, string | string[] | undefined>;
@@ -35,6 +35,16 @@ export const optionalText = z.preprocess(
   emptyToNull,
   z.string().trim().nullable(),
 );
+
+export const TITLE_LOOKS_LIKE_LINK =
+  "Title looks like a link — did you swap Title and Image URL?";
+
+/** A product title: required, and never a web address pasted into the wrong field. */
+export const productTitle = (message: string) =>
+  requiredText(message).refine(
+    (value) => !looksLikeLink(value),
+    TITLE_LOOKS_LIKE_LINK,
+  );
 
 /** A whole https address: the start is checked first, so the usual message comes first. */
 export const httpsUrl = (message: string) =>

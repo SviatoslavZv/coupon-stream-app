@@ -7,7 +7,14 @@ import {
   NOTICE_PARAM,
   NOTICE_VISIBLE_MS,
   isAdminNotice,
+  type NoticeTone,
 } from "@/lib/constants/admin";
+
+const TONE_CLASS: Record<NoticeTone, string> = {
+  success: "bg-green-600 text-white",
+  warning: "bg-amber-100 text-amber-900 ring-1 ring-amber-300",
+  error: "bg-coupon-dark text-white",
+};
 
 /**
  * Shows "Saved ✓" when the address has ?notice=saved, then removes the parameter.
@@ -44,9 +51,8 @@ export default function AdminNoticeToast() {
   return (
     <div
       role={current.sticky ? "alert" : "status"}
-      className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg ${
-        current.sticky ? "bg-coupon-dark" : "bg-ink"
-      }`}
+      // Top of the screen, where the eye is after a save; as wide as a form
+      className={`fixed top-4 left-1/2 z-50 flex w-[min(40rem,calc(100%-2rem))] -translate-x-1/2 items-center justify-center gap-3 rounded-2xl px-5 py-3 text-center text-sm font-semibold shadow-lg ${TONE_CLASS[current.tone]}`}
     >
       {current.text}
       {current.sticky && (
@@ -54,7 +60,7 @@ export default function AdminNoticeToast() {
           type="button"
           onClick={close}
           aria-label="Close"
-          className="cursor-pointer text-base leading-none text-white/80 hover:text-white"
+          className="cursor-pointer text-base leading-none opacity-70 hover:opacity-100"
         >
           ×
         </button>

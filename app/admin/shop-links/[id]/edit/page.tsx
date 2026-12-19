@@ -3,11 +3,7 @@ import { getShopLinkById } from "@/lib/shop-links";
 import { getStoreOptions } from "@/lib/admin-stores";
 import { getBrands } from "@/lib/brands";
 import { updateShopLink } from "@/lib/actions/shop-links";
-import {
-  ADMIN_ROUTES,
-  RETURN_TO_PARAM,
-  safeAdminReturnTo,
-} from "@/lib/constants/admin";
+import { RETURN_TO_PARAM, safeShopLinkReturnTo } from "@/lib/constants/admin";
 import ShopLinkForm from "@/components/admin/ShopLinkForm";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import CheckLinkAnchor from "@/components/admin/CheckLinkAnchor";
@@ -18,9 +14,8 @@ export default async function EditShopLinkPage(
 ) {
   const { id } = await props.params;
 
-  const returnTo = safeAdminReturnTo(
+  const returnTo = safeShopLinkReturnTo(
     (await props.searchParams)[RETURN_TO_PARAM],
-    ADMIN_ROUTES.shopLinks,
   );
 
   const [shopLink, storeOptions, brands] = await Promise.all([

@@ -5,6 +5,7 @@ import type { TypedSupabaseClient } from "@/lib/supabase/types";
 import type { Tables } from "@/types/supabase";
 import { UNIQUE_VIOLATION } from "@/lib/guide-items";
 import { buildDeepLink } from "@/lib/network-links";
+import { differsFromSaved } from "@/lib/catalog-match";
 
 /** Exactly the columns loadStoreLinks selects; the type follows the select text. */
 type StoreLinkRow = Pick<Tables<"stores">, "affiliate_link" | "website_url">;
@@ -39,14 +40,28 @@ export interface StoreProduct {
   imageUrl: string | null;
 }
 
+export type ProductLinkResult =
+  | {
+      ok: true;
+      id: string;
+      /**
+       * Set when the page was already in the catalog with another title or photo:
+       * the saved card was kept, and this is its title, to tell the admin.
+       */
+      keptTitle: string | null;
+    }
+  | { ok: false; error: string };
+
 /**
  * The catalog link for a product page of one of our stores: builds the deep link
  * and reuses the existing shop link when the same page is already in the catalog.
+ * A reused link keeps its saved title and photo (other guides show them too);
+ * keptTitle says when what was typed this time was different.
  */
 export async function findOrCreateProductLink(
   supabase: TypedSupabaseClient,
   product: StoreProduct,
-): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+): Promise<ProductLinkResult> {
   const loaded = await loadStoreLinks(supabase, product.storeId);
   if (!loaded.ok) {
     return loaded;
@@ -65,7 +80,7 @@ export async function findOrCreateProductLink(
   // Same page of the same store gives the same deep link: reuse it
   const { data: existing, error: lookupError } = await supabase
     .from("shop_links")
-    .select("id")
+    .select("id, title, image_url")
     .eq("store_id", product.storeId)
     .eq("url", deepLink.url)
     .maybeSingle();
@@ -77,7 +92,15 @@ export async function findOrCreateProductLink(
     };
   }
   if (existing) {
-    return { ok: true, id: existing.id };
+    const isDifferent = differsFromSaved(
+      { title: existing.title, imageUrl: existing.image_url },
+      { title: product.title, imageUrl: product.imageUrl },
+    );
+    return {
+      ok: true,
+      id: existing.id,
+      keptTitle: isDifferent ? existing.title : null,
+    };
   }
 
   const { data: created, error: insertError } = await supabase
@@ -107,5 +130,5 @@ export async function findOrCreateProductLink(
           : "Could not save the product. Please try again.",
     };
   }
-  return { ok: true, id: created.id };
+  return { ok: true, id: created.id, keptTitle: null };
 }
