@@ -1,0 +1,111 @@
+// lib/pins.ts
+
+// The rules of Pinterest pin images (app/pins/[slug]/[variant]/route.tsx):
+// the size, the variants and the query that lets one guide give many fresh pins.
+// Pure functions only, so the same rules serve the route, the admin and the tests.
+
+import { z } from "zod";
+
+/** Pinterest recommends 2:3; 1000×1500 is its own example size. */
+export const PIN_SIZE = { width: 1000, height: 1500 } as const;
+
+export const PIN_VARIANTS = ["collage", "hero"] as const;
+export type PinVariant = (typeof PIN_VARIANTS)[number];
+
+/**
+ * The address ends in .png: Pinterest's bulk upload expects a Media URL that
+ * links to the file itself, and "file.png?query" still ends the path in .png.
+ */
+export const PIN_FILE_EXTENSION = ".png";
+
+/** How many product photos each variant shows */
+export const PIN_PHOTO_COUNT: Record<PinVariant, number> = {
+  collage: 4,
+  hero: 1,
+};
+
+export const PIN_TEXT_LIMITS = { title: 60, sub: 80, tag: 24 } as const;
+
+/** "collage.png" → "collage"; anything else → null (the route answers 404). */
+export function parsePinVariant(segment: string): PinVariant | null {
+  if (!segment.endsWith(PIN_FILE_EXTENSION)) return null;
+  const name = segment.slice(0, -PIN_FILE_EXTENSION.length);
+  return PIN_VARIANTS.find((variant) => variant === name) ?? null;
+}
+
+/**
+ * Letters of any language, digits, spaces and everyday punctuation. Anything else
+ * (emoji, control characters, HTML) makes the text invalid: the pin then uses the
+ * guide's own title instead, so a strange address can't draw strange text.
+ */
+const PIN_TEXT_PATTERN = /^[\p{L}\p{N} .,!?'’"“”&%$€£+\-–—:;()/#@]+$/u;
+
+/** Trimmed, single-spaced text within the limit, or undefined when it doesn't fit the rules */
+function pinText(max: number) {
+  return z
+    .string()
+    .transform((value) => value.trim().replace(/\s+/g, " "))
+    .pipe(z.string().min(1).max(max).regex(PIN_TEXT_PATTERN))
+    .optional()
+    .catch(undefined);
+}
+
+/** "1,3,3,abc,7" → [1, 3, 7]: whole numbers from 1, no repeats, at most `max` */
+export function parseItemNumbers(value: string, max: number): number[] {
+  const numbers: number[] = [];
+  for (const part of value.split(",")) {
+    const text = part.trim();
+    if (!/^\d+$/.test(text)) continue;
+    const number = Number(text);
+    if (number < 1 || numbers.includes(number)) continue;
+    numbers.push(number);
+    if (numbers.length === max) break;
+  }
+  return numbers;
+}
+
+/**
+ * The query of a pin address. Every field is optional and forgiving: a wrong value
+ * is dropped, never an error, so a pin always comes out. Unknown keys such as ?v=2
+ * (a new address for Pinterest to fetch again) are simply ignored.
+ */
+export const PinQuerySchema = z.object({
+  title: pinText(PIN_TEXT_LIMITS.title),
+  sub: pinText(PIN_TEXT_LIMITS.sub),
+  tag: pinText(PIN_TEXT_LIMITS.tag).transform((tag) => tag?.toUpperCase()),
+  items: z
+    .string()
+    .transform((value) => parseItemNumbers(value, PIN_PHOTO_COUNT.collage))
+    .transform((numbers) => (numbers.length > 0 ? numbers : undefined))
+    .optional()
+    .catch(undefined),
+  item: z.coerce.number().int().min(1).optional().catch(undefined),
+});
+
+export type PinQuery = z.infer<typeof PinQuerySchema>;
+
+/** The search params of a request as the schema reads them: the first value of each key */
+export function readPinQuery(params: URLSearchParams): PinQuery {
+  return PinQuerySchema.parse(Object.fromEntries(params));
+}
+
+/**
+ * Which items the variant asks for, numbered as visitors see them (1 = first):
+ * collage uses ?items=, hero uses ?item=; null means "pick the first that load".
+ */
+export function requestedItems(
+  variant: PinVariant,
+  query: PinQuery,
+): number[] | null {
+  if (variant === "collage") return query.items ?? null;
+  return query.item ? [query.item] : null;
+}
+
+/**
+ * The title size: as large as the length allows, and readable on a phone
+ * (three lines at most). Without photos the title is the whole picture: larger.
+ */
+export function pinTitleFontSize(title: string, hasPhotos: boolean): number {
+  const base = title.length <= 24 ? 84 : title.length <= 40 ? 74 : 64;
+  return hasPhotos ? base : base + 12;
+}
