@@ -100,6 +100,18 @@ export interface FormState {
   success?: boolean;
 }
 
+/** What the admin's "Check photos" found for a guide's collage pin */
+export interface PinPhotoCheck {
+  error?: string;
+  /** How many photos loaded, of `wanted` */
+  loaded?: number;
+  wanted?: number;
+  /** The items whose photos loaded, as numbers for ?items= */
+  loadedItems?: number[];
+  /** Items whose photos did not load, with their store: usually a store behind Cloudflare */
+  failed?: { position: number; store: string }[];
+}
+
 /** Result of moving a guide item: on success, the place it ended up at (1 = first) */
 export interface MoveState extends FormState {
   position?: number;

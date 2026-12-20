@@ -2,6 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  pinDestinationUrl,
+  pinImagePath,
   parseItemNumbers,
   parsePinVariant,
   pinTitleFontSize,
@@ -12,6 +14,30 @@ import {
 function query(text: string) {
   return readPinQuery(new URLSearchParams(text));
 }
+
+describe("pinImagePath", () => {
+  it("ends the path in .png and keeps the query after it", () => {
+    expect(pinImagePath("gifts", "collage")).toBe("/pins/gifts/collage.png");
+    expect(pinImagePath("gifts", "hero", { item: "2", tag: "ON SALE" })).toBe(
+      "/pins/gifts/hero.png?item=2&tag=ON+SALE",
+    );
+  });
+
+  it("gives a path the route reads back", () => {
+    const path = pinImagePath("gifts", "hero", { title: "Dior J'adore" });
+    const url = new URL(path, "https://www.couponcreek.com");
+    expect(parsePinVariant(url.pathname.split("/").at(-1) ?? "")).toBe("hero");
+    expect(readPinQuery(url.searchParams).title).toBe("Dior J'adore");
+  });
+});
+
+describe("pinDestinationUrl", () => {
+  it("leads to the guide, marked as Pinterest traffic", () => {
+    expect(pinDestinationUrl("https://www.couponcreek.com", "gifts")).toBe(
+      "https://www.couponcreek.com/guides/gifts?utm_source=pinterest&utm_medium=social&utm_campaign=gifts",
+    );
+  });
+});
 
 describe("parsePinVariant", () => {
   it("reads the variant from a file name", () => {

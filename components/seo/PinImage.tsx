@@ -60,6 +60,10 @@ export default function PinImage({
 }: PinImageProps) {
   const hasPhotos = photos.length > 0;
   const photoAreaHeight = PHOTO_AREA_HEIGHT[variant];
+  // Without photos the pin is a designed text pin: cream type on navy, so it
+  // looks intended in the feed, not like a picture that failed to load
+  const background = hasPhotos ? OG_COLORS.cream : OG_COLORS.navy;
+  const textColor = hasPhotos ? OG_COLORS.navy : OG_COLORS.cream;
 
   return (
     <div
@@ -68,7 +72,7 @@ export default function PinImage({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: OG_COLORS.cream,
+        backgroundColor: background,
         fontFamily: OG_FONT_FAMILY,
       }}
     >
@@ -80,7 +84,7 @@ export default function PinImage({
           padding: `0 ${MARGIN}px 28px`,
         }}
       >
-        <OgWordmark fontSize={40} />
+        <OgWordmark fontSize={40} onDark={!hasPhotos} />
       </div>
 
       {hasPhotos && (
@@ -107,7 +111,7 @@ export default function PinImage({
               marginBottom: 20,
               padding: "8px 20px",
               borderRadius: 999,
-              backgroundColor: OG_COLORS.navy,
+              backgroundColor: hasPhotos ? OG_COLORS.navy : OG_COLORS.red,
               color: OG_COLORS.cream,
               fontSize: 24,
               fontWeight: 700,
@@ -118,13 +122,27 @@ export default function PinImage({
           </div>
         )}
 
+        {!hasPhotos && !tag && (
+          // A short red stroke above the title: the accent of the text pin
+          // (with a tag, the red tag is the accent already)
+          <div
+            style={{
+              width: 120,
+              height: 10,
+              marginBottom: 40,
+              borderRadius: 5,
+              backgroundColor: OG_COLORS.red,
+            }}
+          />
+        )}
+
         <div
           style={{
             display: "flex",
             fontSize: pinTitleFontSize(title, hasPhotos),
             fontWeight: 700,
             lineHeight: 1.1,
-            color: OG_COLORS.navy,
+            color: textColor,
           }}
         >
           {title}
@@ -137,8 +155,8 @@ export default function PinImage({
               marginTop: 18,
               fontSize: 36,
               lineHeight: 1.25,
-              color: OG_COLORS.navy,
-              opacity: 0.75,
+              color: textColor,
+              opacity: hasPhotos ? 0.75 : 0.85,
             }}
           >
             {sub}

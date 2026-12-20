@@ -26,6 +26,31 @@ export const PIN_PHOTO_COUNT: Record<PinVariant, number> = {
 
 export const PIN_TEXT_LIMITS = { title: 60, sub: 80, tag: 24 } as const;
 
+/** The address of a pin picture: /pins/<slug>/<variant>.png, with an optional query */
+export function pinImagePath(
+  slug: string,
+  variant: PinVariant,
+  query: Record<string, string> = {},
+): string {
+  const search = new URLSearchParams(query).toString();
+  const path = `/pins/${slug}/${variant}${PIN_FILE_EXTENSION}`;
+  return search ? `${path}?${search}` : path;
+}
+
+/**
+ * The page a pin leads to: the guide, marked as Pinterest traffic, so analytics
+ * show which guides Pinterest brings visitors to. The canonical address of the
+ * guide has no query, so search engines still see one page.
+ */
+export function pinDestinationUrl(siteUrl: string, slug: string): string {
+  const query = new URLSearchParams({
+    utm_source: "pinterest",
+    utm_medium: "social",
+    utm_campaign: slug,
+  });
+  return `${siteUrl}/guides/${slug}?${query.toString()}`;
+}
+
 /** "collage.png" → "collage"; anything else → null (the route answers 404). */
 export function parsePinVariant(segment: string): PinVariant | null {
   if (!segment.endsWith(PIN_FILE_EXTENSION)) return null;

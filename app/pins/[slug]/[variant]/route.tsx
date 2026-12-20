@@ -12,6 +12,7 @@ import PinImage from "@/components/seo/PinImage";
 import { getPublishedGuide } from "@/lib/guides";
 import { loadGuidePhotos } from "@/lib/guide-photos";
 import { loadOgFonts } from "@/lib/og-fonts";
+import { pluralize } from "@/lib/utils";
 import {
   parsePinVariant,
   PIN_CACHE_CONTROL,
@@ -58,7 +59,13 @@ export async function GET(
     <PinImage
       variant={variant}
       title={query.title ?? guide.title}
-      sub={query.sub}
+      // Without ?sub= the pin says what is behind the click: a list, not one product
+      sub={
+        query.sub ??
+        (guide.items.length > 0
+          ? pluralize(guide.items.length, "hand-picked item")
+          : undefined)
+      }
       tag={query.tag}
       photos={pick.photos.map((photo) => photo.src)}
     />,
