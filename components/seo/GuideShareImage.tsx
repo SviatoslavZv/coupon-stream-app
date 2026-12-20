@@ -7,6 +7,7 @@
 
 import { pluralize } from "@/lib/utils";
 import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
+import OgWordmark from "@/components/seo/OgWordmark";
 
 /** Long titles get a smaller font, so they fit in three or four lines. */
 function titleFontSize(title: string, hasPhoto: boolean): number {
@@ -70,10 +71,7 @@ export default function GuideShareImage({
             padding: "40px 56px",
           }}
         >
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 700 }}>
-            <span style={{ color: OG_COLORS.navy }}>Coupon</span>
-            <span style={{ color: OG_COLORS.red }}>Creek</span>
-          </div>
+          <OgWordmark fontSize={30} />
 
           <div
             style={{

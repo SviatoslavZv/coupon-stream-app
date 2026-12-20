@@ -106,6 +106,26 @@ export function requestedItems(
  * (three lines at most). Without photos the title is the whole picture: larger.
  */
 export function pinTitleFontSize(title: string, hasPhotos: boolean): number {
-  const base = title.length <= 24 ? 84 : title.length <= 40 ? 74 : 64;
+  // A guide's own title can be longer than ?title= allows: one more step for it
+  const base =
+    title.length <= 24
+      ? 84
+      : title.length <= 40
+        ? 74
+        : title.length <= 60
+          ? 64
+          : 56;
   return hasPhotos ? base : base + 12;
 }
+
+/**
+ * A pin changes only when its guide changes. The CDN keeps each address (query
+ * included) for a day and then serves the old picture for a week while it draws
+ * the new one in the background, so the image is drawn about once a day at most.
+ * Browsers keep it for an hour. A new ?v= is a new address: drawn at once.
+ */
+export const PIN_CACHE_CONTROL =
+  "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+
+/** "No such pin" is cached too, so a wrong address doesn't start the function again and again */
+export const PIN_NOT_FOUND_CACHE_CONTROL = "public, max-age=300, s-maxage=3600";

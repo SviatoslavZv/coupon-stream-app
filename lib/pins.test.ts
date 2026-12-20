@@ -104,6 +104,12 @@ describe("pinTitleFontSize", () => {
     expect(short).toBeLessThanOrEqual(84);
   });
 
+  it("has one more step for a guide title longer than ?title= allows", () => {
+    expect(pinTitleFontSize("a".repeat(61), true)).toBeLessThan(
+      pinTitleFontSize("a".repeat(60), true),
+    );
+  });
+
   it("is larger without photos", () => {
     expect(pinTitleFontSize("Gifts", false)).toBeGreaterThan(
       pinTitleFontSize("Gifts", true),
