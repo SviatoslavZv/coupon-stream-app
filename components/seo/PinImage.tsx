@@ -12,8 +12,11 @@
 //   │ [GIFT GUIDE]                 │  tag (optional)
 //   │ Title, up to three lines     │
 //   │ Subtitle, up to two lines    │
-//   │▓couponcreek.com Shop the… ▓▓▓│  red bar; the right corner is left free:
+//   │▓(C) couponcreek.com Shop… ▓▓▓│  red bar; the right corner is left free:
 //   └──────────────────────────────┘  Pinterest puts its own buttons there
+//
+// Without photos (text pin): navy, the title in the middle, and below it the
+// stores the guide picks from, so the pin still tells what is inside.
 
 import OgWordmark from "@/components/seo/OgWordmark";
 import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
@@ -23,10 +26,13 @@ import { PIN_SIZE, pinTitleFontSize, type PinVariant } from "@/lib/pins";
 const MARGIN = 56;
 /** The space between photo tiles */
 const GAP = 12;
-/** The white space inside a tile around the photo */
-const TILE_PADDING = 24;
+/** The white space inside a tile around the photo: small, so products look large */
+const TILE_PADDING = 10;
 const HEADER_HEIGHT = 120;
 const BAR_HEIGHT = 130;
+/** The round "C" badge before couponcreek.com in the bar */
+const BADGE_SIZE = 64;
+const SUB_FONT_SIZE = 42;
 /**
  * Pinterest draws its own buttons over the bottom-right corner of a pin: the
  * right text of the bar stops this far from the edge, so nothing hides under them.
@@ -49,6 +55,8 @@ export interface PinImageProps {
   tag?: string;
   /** Photos as data: URLs from loadOgPhoto, in order; empty for the text layout */
   photos: readonly string[];
+  /** Store names for the text pin (guideStoreNames); not shown when there are photos */
+  stores?: readonly string[];
 }
 
 export default function PinImage({
@@ -57,6 +65,7 @@ export default function PinImage({
   sub,
   tag,
   photos,
+  stores = [],
 }: PinImageProps) {
   const hasPhotos = photos.length > 0;
   const photoAreaHeight = PHOTO_AREA_HEIGHT[variant];
@@ -153,7 +162,7 @@ export default function PinImage({
             style={{
               display: "flex",
               marginTop: 18,
-              fontSize: 36,
+              fontSize: SUB_FONT_SIZE,
               lineHeight: 1.25,
               color: textColor,
               opacity: hasPhotos ? 0.75 : 0.85,
@@ -162,6 +171,8 @@ export default function PinImage({
             {sub}
           </div>
         )}
+
+        {!hasPhotos && stores.length > 0 && <StoreList stores={stores} />}
       </div>
 
       <div
@@ -177,8 +188,80 @@ export default function PinImage({
           fontWeight: 700,
         }}
       >
-        <span>couponcreek.com</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div
+            style={{
+              width: BADGE_SIZE,
+              height: BADGE_SIZE,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 999,
+              backgroundColor: OG_COLORS.cream,
+              color: OG_COLORS.red,
+              fontSize: 42,
+              fontWeight: 700,
+            }}
+          >
+            C
+          </div>
+          <span>couponcreek.com</span>
+        </div>
         <span>Shop the guide →</span>
+      </div>
+    </div>
+  );
+}
+
+/** The text pin's "Picks from" line: the guide's stores as cream outlined pills */
+function StoreList({ stores }: { stores: readonly string[] }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        marginTop: 64,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          marginBottom: 20,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: 3,
+          color: OG_COLORS.cream,
+          opacity: 0.7,
+        }}
+      >
+        PICKS FROM
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: 14,
+          maxWidth: CONTENT_WIDTH,
+        }}
+      >
+        {stores.map((name) => (
+          <div
+            key={name}
+            style={{
+              display: "flex",
+              padding: "10px 24px",
+              borderRadius: 999,
+              border: `3px solid ${OG_COLORS.cream}`,
+              color: OG_COLORS.cream,
+              fontSize: 32,
+              fontWeight: 700,
+            }}
+          >
+            {name}
+          </div>
+        ))}
       </div>
     </div>
   );

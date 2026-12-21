@@ -26,15 +26,45 @@ export const PIN_PHOTO_COUNT: Record<PinVariant, number> = {
 
 export const PIN_TEXT_LIMITS = { title: 60, sub: 80, tag: 24 } as const;
 
-/** The address of a pin picture: /pins/<slug>/<variant>.png, with an optional query */
+/**
+ * The version of the pin design. Every address the admin copies carries it as ?v=,
+ * so after a design change Pinterest, the CDN and browsers fetch a new picture
+ * instead of keeping the old one (PIN_CACHE_CONTROL). Raise it with every change
+ * to components/seo/PinImage.tsx. Pins already published keep their own copy.
+ */
+export const PIN_DESIGN_VERSION = "2";
+
+/** The address of a pin picture: /pins/<slug>/<variant>.png?v=<design>, plus an optional query */
 export function pinImagePath(
   slug: string,
   variant: PinVariant,
   query: Record<string, string> = {},
 ): string {
-  const search = new URLSearchParams(query).toString();
-  const path = `/pins/${slug}/${variant}${PIN_FILE_EXTENSION}`;
-  return search ? `${path}?${search}` : path;
+  const search = new URLSearchParams({
+    v: PIN_DESIGN_VERSION,
+    ...query,
+  }).toString();
+  return `/pins/${slug}/${variant}${PIN_FILE_EXTENSION}?${search}`;
+}
+
+/** How many store names the text pin lists */
+export const PIN_STORE_LIMIT = 4;
+
+/**
+ * The stores of a guide's products, in the order they first appear, each once.
+ * The text pin (no photos) shows them, so it still says what is inside.
+ */
+export function guideStoreNames(
+  stores: readonly { name: string }[],
+  limit: number = PIN_STORE_LIMIT,
+): string[] {
+  const names: string[] = [];
+  for (const { name } of stores) {
+    const trimmed = name.trim();
+    if (trimmed && !names.includes(trimmed)) names.push(trimmed);
+    if (names.length === limit) break;
+  }
+  return names;
 }
 
 /**

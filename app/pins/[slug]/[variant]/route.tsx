@@ -14,6 +14,7 @@ import { loadGuidePhotos } from "@/lib/guide-photos";
 import { loadOgFonts } from "@/lib/og-fonts";
 import { pluralize } from "@/lib/utils";
 import {
+  guideStoreNames,
   parsePinVariant,
   PIN_CACHE_CONTROL,
   PIN_NOT_FOUND_CACHE_CONTROL,
@@ -68,6 +69,11 @@ export async function GET(
       }
       tag={query.tag}
       photos={pick.photos.map((photo) => photo.src)}
+      stores={guideStoreNames(
+        guide.items.map((item) =>
+          item.source === "shop_link" ? item.link.store : item.coupon.store,
+        ),
+      )}
     />,
     {
       ...PIN_SIZE,

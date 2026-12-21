@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   pinDestinationUrl,
   pinImagePath,
+  PIN_DESIGN_VERSION,
+  guideStoreNames,
   parseItemNumbers,
   parsePinVariant,
   pinTitleFontSize,
@@ -16,10 +18,12 @@ function query(text: string) {
 }
 
 describe("pinImagePath", () => {
-  it("ends the path in .png and keeps the query after it", () => {
-    expect(pinImagePath("gifts", "collage")).toBe("/pins/gifts/collage.png");
+  it("ends the path in .png, with the design version and the query after it", () => {
+    expect(pinImagePath("gifts", "collage")).toBe(
+      `/pins/gifts/collage.png?v=${PIN_DESIGN_VERSION}`,
+    );
     expect(pinImagePath("gifts", "hero", { item: "2", tag: "ON SALE" })).toBe(
-      "/pins/gifts/hero.png?item=2&tag=ON+SALE",
+      `/pins/gifts/hero.png?v=${PIN_DESIGN_VERSION}&item=2&tag=ON+SALE`,
     );
   });
 
@@ -28,6 +32,27 @@ describe("pinImagePath", () => {
     const url = new URL(path, "https://www.couponcreek.com");
     expect(parsePinVariant(url.pathname.split("/").at(-1) ?? "")).toBe("hero");
     expect(readPinQuery(url.searchParams).title).toBe("Dior J'adore");
+  });
+});
+
+describe("guideStoreNames", () => {
+  it("lists each store once, in order, up to the limit", () => {
+    const stores = [
+      "Amazon",
+      "Famous Footwear",
+      "Amazon",
+      " ",
+      "Zulily",
+      "Brixton",
+      "UNice",
+    ].map((name) => ({ name }));
+    expect(guideStoreNames(stores)).toEqual([
+      "Amazon",
+      "Famous Footwear",
+      "Zulily",
+      "Brixton",
+    ]);
+    expect(guideStoreNames(stores, 2)).toEqual(["Amazon", "Famous Footwear"]);
   });
 });
 
