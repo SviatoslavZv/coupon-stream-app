@@ -163,7 +163,8 @@ describe("pricesFromText", () => {
 describe("findCouponCode", () => {
   it.each([
     ["Use code SAVE20 at checkout", "SAVE20"],
-    ["Code: n2580", "N2580"],
+    ["Code: n2580", "n2580"],
+    ["Use code Merry30 at checkout", "Merry30"],
     ["Sachin Babi | Merry Sale | Code: MERRY30", "MERRY30"],
   ])("%s → %s", (text, code) => {
     expect(findCouponCode(text)).toBe(code);

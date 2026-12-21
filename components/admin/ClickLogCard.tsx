@@ -17,9 +17,9 @@ const VERDICT_ROWS = [
 ] as const;
 
 const KIND_LABELS = [
-  { kind: "coupon", label: "coupons" },
-  { kind: "link", label: "guide products" },
-  { kind: "banner", label: "banners" },
+  { kind: "coupon", one: "coupon", many: "coupons" },
+  { kind: "link", one: "guide product", many: "guide products" },
+  { kind: "banner", one: "banner", many: "banners" },
 ] as const;
 
 function percent(part: number, total: number): string {
@@ -61,9 +61,10 @@ export default function ClickLogCard({
   summary: ClickSummary;
   days: number;
 }) {
-  const kinds = KIND_LABELS.map(
-    ({ kind, label }) => `${summary.humanByKind[kind]} ${label}`,
-  ).join(" · ");
+  const kinds = KIND_LABELS.map(({ kind, one, many }) => {
+    const count = summary.humanByKind[kind];
+    return `${count} ${count === 1 ? one : many}`;
+  }).join(" · ");
 
   return (
     <section

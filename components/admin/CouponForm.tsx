@@ -209,9 +209,16 @@ export default function CouponForm({
             type="text"
             placeholder="NIKE20"
             value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            // Kept exactly as typed: some stores check the case of a code
+            onChange={(e) => setCode(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="none"
             className={FIELD_CLASS}
           />
+          <p className="mt-1 text-xs text-ink/50">
+            Exactly as the store gives it, capitals included.
+          </p>
         </div>
         <div className="col-span-2">
           <label htmlFor="title" className={LABEL_CLASS}>

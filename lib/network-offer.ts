@@ -148,10 +148,9 @@ export function findCouponCode(text: string): string | null {
   const match = text.match(/\bcode[:\s]+([A-Za-z0-9]{3,20})\b/i);
   if (!match) return null;
   const code = match[1];
-  // A real code has a digit or is written in capitals
-  return /\d/.test(code) || code === code.toUpperCase()
-    ? code.toUpperCase()
-    : null;
+  // A real code has a digit or is written in capitals ("code needed" is not one).
+  // Returned exactly as written: some stores check the case of a code.
+  return /\d/.test(code) || code === code.toUpperCase() ? code : null;
 }
 
 // "Schedule: 25-Nov-2026 to 10-Dec-2026". Some cards show "Available:" instead,
