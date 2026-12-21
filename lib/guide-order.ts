@@ -57,3 +57,16 @@ export function planInsert(
 
   return { sortOrder: index * SORT_ORDER_STEP, moves };
 }
+
+/**
+ * The place the first of several new products will get in a guide of `count` items,
+ * from the admin's "position" field: empty, not a whole number, below 1 or past the
+ * end all mean "at the end" (count + 1), the same as the server and move_guide_item.
+ * The next products follow one by one, so product i (from 0) lands at start + i.
+ */
+export function firstNewPosition(input: string, count: number): number {
+  const end = count + 1;
+  const value = Number(input.trim());
+  if (input.trim() === "" || !Number.isInteger(value) || value < 1) return end;
+  return Math.min(value, end);
+}

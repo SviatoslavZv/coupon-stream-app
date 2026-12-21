@@ -1,7 +1,7 @@
 // lib/guide-order.test.ts
 
 import { describe, expect, it } from "vitest";
-import { compareOrder, planInsert } from "@/lib/guide-order";
+import { compareOrder, firstNewPosition, planInsert } from "@/lib/guide-order";
 
 const GUIDE = [
   { id: "a", sortOrder: 0 },
@@ -82,5 +82,24 @@ describe("compareOrder", () => {
         { id: "b", sortOrder: 20 },
       ],
     });
+  });
+});
+
+describe("firstNewPosition", () => {
+  it("puts new products at the end by default", () => {
+    expect(firstNewPosition("", 12)).toBe(13);
+    expect(firstNewPosition("  ", 0)).toBe(1);
+  });
+
+  it("follows the position field", () => {
+    expect(firstNewPosition("1", 12)).toBe(1);
+    expect(firstNewPosition(" 5 ", 12)).toBe(5);
+  });
+
+  it("treats anything unusable as the end", () => {
+    expect(firstNewPosition("40", 12)).toBe(13);
+    expect(firstNewPosition("0", 12)).toBe(13);
+    expect(firstNewPosition("2.5", 12)).toBe(13);
+    expect(firstNewPosition("abc", 12)).toBe(13);
   });
 });

@@ -17,6 +17,7 @@ import ExternalImage from "@/components/ui/ExternalImage";
 import GuideLeaveLink from "@/components/admin/GuideLeaveLink";
 import { isHttpsUrl, looksLikeLink, pluralize } from "@/lib/utils";
 import { TITLE_LOOKS_LIKE_LINK } from "@/lib/schemas/common";
+import { firstNewPosition } from "@/lib/guide-order";
 
 const IMAGE_NOT_LINK =
   "Image URL must be a full link that starts with https://";
@@ -124,6 +125,10 @@ export default function BulkProductLinksForm({
     return problems.title !== null || problems.image !== null;
   });
 
+  // The number each product will have in the guide, the same as after saving,
+  // so the forms can be matched with a numbered list before anything is saved
+  const startPosition = firstNewPosition(position, count);
+
   const payload = JSON.stringify(
     drafts.map(({ storeId, productUrl, title, imageUrl, comment }) => ({
       storeId,
@@ -189,6 +194,9 @@ export default function BulkProductLinksForm({
                   )}
                   <div className="flex flex-1 flex-col gap-2">
                     <p className="font-mono text-[11px] uppercase tracking-wide text-ink/50">
+                      <span className="text-sm font-bold text-ink">
+                        {startPosition + index}.
+                      </span>{" "}
                       {draft.storeName} ·{" "}
                       <a
                         href={draft.productUrl}
