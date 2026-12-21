@@ -1,0 +1,90 @@
+// lib/click-guard.test.ts
+
+import { describe, expect, it } from "vitest";
+import { judgeClick } from "@/lib/click-guard";
+
+const CHROME =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+const HOST = "www.couponcreek.com";
+
+describe("judgeClick", () => {
+  it("lets through a click on our page", () => {
+    expect(
+      judgeClick(
+        {
+          userAgent: CHROME,
+          fetchSite: "same-origin",
+          referer: `https://${HOST}/store/x`,
+        },
+        HOST,
+      ),
+    ).toBe("human");
+  });
+
+  it("accepts the bare domain and www as one site", () => {
+    expect(
+      judgeClick(
+        { userAgent: CHROME, fetchSite: "same-site", referer: null },
+        HOST,
+      ),
+    ).toBe("human");
+  });
+
+  it("stops a request that did not come from our page", () => {
+    // Typed, bookmarked or fetched by a script: Sec-Fetch-Site says none / cross-site
+    expect(
+      judgeClick({ userAgent: CHROME, fetchSite: "none", referer: null }, HOST),
+    ).toBe("not-from-page");
+    expect(
+      judgeClick(
+        {
+          userAgent: CHROME,
+          fetchSite: "cross-site",
+          referer: "https://spam.example/",
+        },
+        HOST,
+      ),
+    ).toBe("not-from-page");
+  });
+
+  it("uses the Referer when the browser sends no Sec-Fetch-Site", () => {
+    expect(
+      judgeClick(
+        {
+          userAgent: CHROME,
+          fetchSite: null,
+          referer: "https://couponcreek.com/guides/a",
+        },
+        HOST,
+      ),
+    ).toBe("human");
+    expect(
+      judgeClick({ userAgent: CHROME, fetchSite: null, referer: null }, HOST),
+    ).toBe("not-from-page");
+    expect(
+      judgeClick(
+        { userAgent: CHROME, fetchSite: null, referer: "not a url" },
+        HOST,
+      ),
+    ).toBe("not-from-page");
+  });
+
+  it("stops known robots and requests without a User-Agent", () => {
+    expect(
+      judgeClick(
+        {
+          userAgent: "Googlebot/2.1 (+http://www.google.com/bot.html)",
+          fetchSite: "same-origin",
+          referer: null,
+        },
+        HOST,
+      ),
+    ).toBe("bot");
+    expect(
+      judgeClick(
+        { userAgent: null, fetchSite: "same-origin", referer: null },
+        HOST,
+      ),
+    ).toBe("bot");
+  });
+});

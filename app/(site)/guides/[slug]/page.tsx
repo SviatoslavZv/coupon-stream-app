@@ -92,7 +92,12 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
 
       <section className="flex flex-col gap-4">
         {guide.items.map((item, index) => (
-          <GuideItemCard key={item.id} item={item} index={index} />
+          <GuideItemCard
+            key={item.id}
+            item={item}
+            index={index}
+            guideSlug={guide.slug}
+          />
         ))}
       </section>
 

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getStoreWithCoupons } from "@/lib/coupons";
+import StoreBannerButton from "@/components/store/StoreBannerButton";
 import CouponItem from "@/components/store/CouponItem";
 import ShareButton from "@/components/ui/ShareButton";
 import StoreStructuredData from "@/components/store/StoreStructuredData";
@@ -18,7 +19,6 @@ import {
   snippetMonths,
 } from "@/lib/page-snippet";
 import { buttonClass } from "@/components/ui/button-styles";
-import ExternalImage from "@/components/ui/ExternalImage";
 import SitePage from "@/components/layout/SitePage";
 
 // No store pages are built ahead: each is built on its first visit, then cached
@@ -144,23 +144,15 @@ export default async function StorePage({
         />
       </div>
 
-      {/* Store banner: desktop only, optional */}
+      {/* Store banner: desktop only, optional. The link itself stays on the server */}
       {store.bannerUrl && store.bannerLink && (
-        <a
-          href={store.bannerLink}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          className="mb-6 hidden overflow-hidden rounded-2xl border border-line/60 md:block"
-        >
-          {/* Not eager: React would then preload it from every page linking here, and banner URLs count impressions */}
-          <ExternalImage
-            src={store.bannerUrl}
-            alt={`${store.name} promotional banner`}
-            width={store.bannerWidth}
-            height={store.bannerHeight}
-            className="w-full object-cover"
-          />
-        </a>
+        <StoreBannerButton
+          storeSlug={store.slug}
+          storeName={store.name}
+          bannerUrl={store.bannerUrl}
+          width={store.bannerWidth}
+          height={store.bannerHeight}
+        />
       )}
 
       {/* Coupon list */}

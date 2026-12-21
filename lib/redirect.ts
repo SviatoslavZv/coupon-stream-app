@@ -1,10 +1,9 @@
 // lib/redirect.ts
 
-import { z } from "zod";
 import { getPublicClient } from "@/lib/supabase/public";
 import { firstHttpsUrl, isHttpsUrl } from "@/lib/utils";
-
-const CouponIdSchema = z.uuid();
+import { guideTrackingId, withTrackingId } from "@/lib/network-links";
+import type { ClickTarget } from "@/lib/click-target";
 
 export interface RedirectTarget {
   url: string;
@@ -13,19 +12,20 @@ export interface RedirectTarget {
 }
 
 /**
- * Where a "Get Deal" click goes: the coupon's own link, else the store's affiliate link,
- * else the store's site. A link that is not a whole https address is skipped, so a
- * broken field never sends a visitor nowhere.
+ * Where an outbound click goes. Each target falls back to the store's affiliate
+ * link, then the store's site; a link that is not a whole https address is skipped,
+ * so a broken field never sends a visitor nowhere. Only records of this very store
+ * are used: /api/go/a?coupon=<a coupon of store b> does not reach store b.
  */
 export async function getStoreRedirectUrl(
   slug: string,
-  couponParam: string | null,
+  target: ClickTarget,
 ): Promise<RedirectTarget | null> {
   const supabase = getPublicClient();
 
   const { data: store, error } = await supabase
     .from("stores")
-    .select("id, affiliate_link, website_url")
+    .select("id, affiliate_link, website_url, banner_link")
     .eq("slug", slug.toLowerCase())
     .maybeSingle();
 
@@ -37,17 +37,32 @@ export async function getStoreRedirectUrl(
     return null;
   }
 
-  // Not a UUID: someone typed or cut the address, there is no coupon to look up
-  const parsedId = CouponIdSchema.safeParse(couponParam);
   let couponId: string | null = null;
-  let couponLink: string | null = null;
+  let ownLink: string | null = null;
 
-  if (parsedId.success) {
-    // Only a coupon of this store: /api/go/a?coupon=<a coupon of store b> is not counted
+  if (target.kind === "banner") {
+    ownLink = store.banner_link;
+  } else if (target.kind === "link") {
+    const { data: link, error: linkError } = await supabase
+      .from("shop_links")
+      .select("url")
+      .eq("id", target.linkId)
+      .eq("store_id", store.id)
+      .maybeSingle();
+
+    if (linkError) {
+      console.error(`Failed to fetch shop link: ${linkError.message}`);
+    } else if (link) {
+      // The guide label in network reports, as the guide page used to add it
+      ownLink = target.guideSlug
+        ? withTrackingId(link.url, guideTrackingId(target.guideSlug))
+        : link.url;
+    }
+  } else if (target.couponId) {
     const { data: coupon, error: couponError } = await supabase
       .from("coupons")
       .select("id, affiliate_link")
-      .eq("id", parsedId.data)
+      .eq("id", target.couponId)
       .eq("store_id", store.id)
       .maybeSingle();
 
@@ -55,20 +70,17 @@ export async function getStoreRedirectUrl(
       console.error(`Failed to fetch coupon link: ${couponError.message}`);
     } else if (coupon) {
       couponId = coupon.id;
-      couponLink = coupon.affiliate_link;
-      if (couponLink && !isHttpsUrl(couponLink)) {
-        console.error(
-          `Coupon ${coupon.id} has a broken link, using the store link`,
-        );
-      }
+      ownLink = coupon.affiliate_link;
     }
   }
 
-  const url = firstHttpsUrl([
-    couponLink,
-    store.affiliate_link,
-    store.website_url,
-  ]);
+  if (ownLink && !isHttpsUrl(ownLink)) {
+    console.error(
+      `Store ${slug}: a broken ${target.kind} link, using the store link`,
+    );
+  }
+
+  const url = firstHttpsUrl([ownLink, store.affiliate_link, store.website_url]);
 
   return url ? { url, couponId } : null;
 }

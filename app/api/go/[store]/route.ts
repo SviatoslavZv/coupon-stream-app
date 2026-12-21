@@ -1,11 +1,24 @@
 // app/api/go/[store]/route.ts
 
+// Every way off the site: coupons, guide products, store banners. The affiliate
+// address is looked up here and given only to a click that looks like a person on
+// our page (lib/click-guard.ts). Robots and direct hits go to our store page
+// instead, so the networks only see real visitors.
+
 import { after, NextResponse, type NextRequest } from "next/server";
 import { getStoreRedirectUrl, recordClick } from "@/lib/redirect";
-import { isBotUserAgent } from "@/lib/bot";
+import { readClickTarget } from "@/lib/click-target";
+import { judgeClick } from "@/lib/click-guard";
 
 const NO_CACHE =
   "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0";
+
+function redirectWithoutCache(url: URL | string, status = 307): NextResponse {
+  const response = NextResponse.redirect(url, { status });
+  response.headers.set("Cache-Control", NO_CACHE);
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
 
 export async function GET(
   request: NextRequest,
@@ -13,26 +26,30 @@ export async function GET(
 ) {
   const { store: slug } = await params;
 
-  // Robots don't get the affiliate link and don't count as clicks:
-  // they go to our store page instead, so the networks only see real visitors.
-  if (isBotUserAgent(request.headers.get("user-agent"))) {
-    const response = NextResponse.redirect(
+  const verdict = judgeClick(
+    {
+      userAgent: request.headers.get("user-agent"),
+      fetchSite: request.headers.get("sec-fetch-site"),
+      referer: request.headers.get("referer"),
+    },
+    request.nextUrl.host,
+  );
+
+  // Not a person clicking on our page: our store page, no network, no count.
+  // Checked before the database, so these requests cost almost nothing.
+  if (verdict !== "human") {
+    return redirectWithoutCache(
       new URL(`/store/${encodeURIComponent(slug)}`, request.url),
     );
-    response.headers.set("Cache-Control", NO_CACHE);
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return response;
   }
 
   const redirectInfo = await getStoreRedirectUrl(
     slug,
-    request.nextUrl.searchParams.get("coupon"),
+    readClickTarget(request.nextUrl.searchParams),
   );
 
   if (!redirectInfo) {
-    const response = NextResponse.redirect(new URL("/", request.url));
-    response.headers.set("Cache-Control", NO_CACHE);
-    return response;
+    return redirectWithoutCache(new URL("/", request.url));
   }
 
   // Counted after the visitor is on the way: the redirect does not wait for the database
@@ -41,11 +58,8 @@ export async function GET(
     after(() => recordClick(couponId));
   }
 
-  const response = NextResponse.redirect(redirectInfo.url, { status: 307 });
-  response.headers.set("Cache-Control", NO_CACHE);
+  const response = redirectWithoutCache(redirectInfo.url);
   response.headers.set("Pragma", "no-cache");
   response.headers.set("Expires", "0");
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
-
   return response;
 }

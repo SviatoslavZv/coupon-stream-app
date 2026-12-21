@@ -24,7 +24,6 @@ export interface Coupon {
   description: string;
   expiresAt: string;
   lastVerifiedAt?: string | null;
-  affiliateLink?: string | null;
   /** Product picture, set for Amazon coupons; most store-wide offers have none. */
   imageUrl: string | null;
 }

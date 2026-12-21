@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { GuideItem } from "@/types";
 import { formatShortDate } from "@/lib/utils";
 import { guideItemImageUrl } from "@/lib/guides";
+import { linkClickPath } from "@/lib/click-target";
 import GuideItemImage from "@/components/guides/GuideItemImage";
 import ShopLinkButton from "@/components/guides/ShopLinkButton";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -14,9 +15,12 @@ const ACTION_LABEL = {
 export default function GuideItemCard({
   item,
   index,
+  guideSlug,
 }: {
   item: GuideItem;
   index: number;
+  /** Labels the click in network reports (guide-<slug>), as /api/go adds it */
+  guideSlug: string;
 }) {
   const store =
     item.source === "shop_link" ? item.link.store : item.coupon.store;
@@ -68,7 +72,7 @@ export default function GuideItemCard({
         <div className="mt-1">
           {item.source === "shop_link" ? (
             <ShopLinkButton
-              url={item.link.url}
+              href={linkClickPath(store.slug, item.link.id, guideSlug)}
               label={`${ACTION_LABEL[item.link.kind]} at ${storeName}`}
               linkId={item.link.id}
               storeName={storeName}

@@ -12,7 +12,6 @@ import {
 import { toCouponType } from "@/lib/constants/coupons";
 import { daysSince, isCouponLive } from "@/lib/utils";
 import { RELATED_GUIDES_LIMIT } from "@/lib/constants/guides";
-import { guideTrackingId, withTrackingId } from "@/lib/network-links";
 
 import type { Tables } from "@/types/supabase";
 import type {
@@ -106,7 +105,7 @@ function mapLinkCoupon(link: ShopLinkRow): GuideLinkCoupon | null {
   return { percent: link.coupon_percent, checkedAt: link.last_checked_at };
 }
 
-function mapGuideItem(row: GuideItemRow, trackingId: string): GuideItem | null {
+function mapGuideItem(row: GuideItemRow): GuideItem | null {
   const base = { id: row.id, sortOrder: row.sort_order, comment: row.comment };
 
   const link = row.shop_links;
@@ -121,7 +120,7 @@ function mapGuideItem(row: GuideItemRow, trackingId: string): GuideItem | null {
         id: link.id,
         kind: toShopLinkKind(link.kind),
         title: link.title,
-        url: withTrackingId(link.url, trackingId),
+        url: link.url,
         brand: link.brand,
         asin: link.asin,
         imageUrl: link.image_url,
@@ -154,9 +153,8 @@ function mapGuideItem(row: GuideItemRow, trackingId: string): GuideItem | null {
 }
 
 function mapGuide(row: GuideRow): Guide {
-  const trackingId = guideTrackingId(row.slug);
   const items = row.guide_items
-    .map((item) => mapGuideItem(item, trackingId))
+    .map(mapGuideItem)
     .filter((item): item is GuideItem => item !== null)
     .sort(compareOrder);
 

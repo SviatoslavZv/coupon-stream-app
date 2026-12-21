@@ -5,6 +5,7 @@ import type { Coupon } from "@/types";
 import ShareButton from "@/components/ui/ShareButton";
 import { formatShortDate, isCouponExpired } from "@/lib/utils";
 import { openInNewTab } from "@/lib/open-in-new-tab";
+import { couponClickPath } from "@/lib/click-target";
 import { buttonClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
 
@@ -54,7 +55,7 @@ export default function CouponItem({
   const [photoFailed, setPhotoFailed] = useState(false);
 
   const anchorId = `coupon-${coupon.id}`;
-  const affiliateUrl = `/api/go/${storeSlug}?coupon=${coupon.id}`;
+  const affiliateUrl = couponClickPath(storeSlug, coupon.id);
 
   useEffect(() => {
     if (window.location.hash === `#${anchorId}`) {

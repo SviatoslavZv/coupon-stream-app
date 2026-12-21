@@ -5,18 +5,20 @@ import { openInNewTab } from "@/lib/open-in-new-tab";
 import { buttonClass } from "@/components/ui/button-styles";
 
 /**
- * The "View product at …" button of a guide item. A button, not a link:
- * crawlers don't follow it, so the affiliate network only sees clicks from people.
+ * The "View product at …" button of a guide item. A button, not a link: crawlers
+ * don't follow it. It opens our /api/go, never the network directly: the affiliate
+ * address stays on the server, out of the page and its data.
  * Each click is sent to Google Analytics as a shop_link_click event.
  */
 export default function ShopLinkButton({
-  url,
+  href,
   label,
   linkId,
   storeName,
   productTitle,
 }: {
-  url: string;
+  /** Our /api/go address of this product (linkClickPath) */
+  href: string;
   label: string;
   linkId: string;
   storeName: string;
@@ -29,7 +31,7 @@ export default function ShopLinkButton({
       link_id: linkId,
       store_name: storeName,
     });
-    openInNewTab(url);
+    openInNewTab(href);
   };
 
   return (
