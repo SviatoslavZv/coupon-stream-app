@@ -9,6 +9,8 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { getStoreRedirectUrl, recordClick } from "@/lib/redirect";
 import { readClickTarget } from "@/lib/click-target";
 import { judgeClick } from "@/lib/click-guard";
+import { buildClickLogRow } from "@/lib/click-log-row";
+import { writeClickLog } from "@/lib/click-log";
 
 const NO_CACHE =
   "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0";
@@ -26,27 +28,34 @@ export async function GET(
 ) {
   const { store: slug } = await params;
 
-  const verdict = judgeClick(
-    {
-      userAgent: request.headers.get("user-agent"),
-      fetchSite: request.headers.get("sec-fetch-site"),
-      referer: request.headers.get("referer"),
-    },
-    request.nextUrl.host,
-  );
+  const clickHeaders = {
+    userAgent: request.headers.get("user-agent"),
+    fetchSite: request.headers.get("sec-fetch-site"),
+    referer: request.headers.get("referer"),
+  };
+  const target = readClickTarget(request.nextUrl.searchParams);
+  const verdict = judgeClick(clickHeaders, request.nextUrl.host);
+
+  // Every request is logged, robots included: the log is how we see what the
+  // check stops (lib/click-log.ts). Written after the response, never awaited.
+  const logRow = buildClickLogRow({
+    storeSlug: slug,
+    target,
+    verdict,
+    ...clickHeaders,
+    country: request.headers.get("x-vercel-ip-country"),
+  });
+  after(() => writeClickLog(logRow));
 
   // Not a person clicking on our page: our store page, no network, no count.
-  // Checked before the database, so these requests cost almost nothing.
+  // No store lookup for these: only the small log write after the response.
   if (verdict !== "human") {
     return redirectWithoutCache(
       new URL(`/store/${encodeURIComponent(slug)}`, request.url),
     );
   }
 
-  const redirectInfo = await getStoreRedirectUrl(
-    slug,
-    readClickTarget(request.nextUrl.searchParams),
-  );
+  const redirectInfo = await getStoreRedirectUrl(slug, target);
 
   if (!redirectInfo) {
     return redirectWithoutCache(new URL("/", request.url));

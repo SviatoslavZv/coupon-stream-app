@@ -36,6 +36,43 @@ export type Database = {
         }
         Relationships: []
       }
+      click_log: {
+        Row: {
+          country: string | null
+          created_at: string
+          device: string
+          fetch_site: string | null
+          has_referer: boolean
+          id: number
+          kind: string
+          store_slug: string
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string | null
+          created_at?: string
+          device: string
+          fetch_site?: string | null
+          has_referer: boolean
+          id?: never
+          kind: string
+          store_slug: string
+          verdict: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          device?: string
+          fetch_site?: string | null
+          has_referer?: boolean
+          id?: never
+          kind?: string
+          store_slug?: string
+          verdict?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           affiliate_link: string | null
@@ -347,6 +384,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      click_log_summary: {
+        Args: { p_days?: number }
+        Returns: {
+          clicks: number
+          country: string | null
+          kind: string
+          verdict: string
+        }[]
+      }
       delete_old_expired_coupons: {
         Args: Record<PropertyKey, never>
         Returns: undefined

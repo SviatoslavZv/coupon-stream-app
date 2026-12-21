@@ -4,6 +4,8 @@ import { getAllCouponsForAdmin } from "@/lib/admin-coupons";
 import { getShopLinksForAdmin } from "@/lib/shop-links";
 import { getGuidesForAdmin } from "@/lib/admin-guides";
 import { buildDashboardSummary } from "@/lib/admin-dashboard";
+import { getClickSummaryForAdmin } from "@/lib/admin-clicks";
+import { CLICK_SUMMARY_DAYS } from "@/lib/click-summary";
 import {
   ADMIN_ROUTES,
   EXPIRING_SOON_DAYS,
@@ -17,6 +19,7 @@ import AttentionList, {
 import QuickAddForm from "@/components/admin/QuickAddForm";
 import BookmarkletCard from "@/components/admin/BookmarkletCard";
 import IndexNowCard from "@/components/admin/IndexNowCard";
+import ClickLogCard from "@/components/admin/ClickLogCard";
 import { buttonClass } from "@/components/ui/button-styles";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminPage from "@/components/admin/AdminPage";
@@ -30,11 +33,12 @@ const QUICK_ACTIONS = [
 
 export default async function AdminDashboard() {
   // Each admin data function checks the admin rights itself; getStores is public data
-  const [stores, coupons, links, guides] = await Promise.all([
+  const [stores, coupons, links, guides, clicks] = await Promise.all([
     getStores(),
     getAllCouponsForAdmin(),
     getShopLinksForAdmin(),
     getGuidesForAdmin(),
+    getClickSummaryForAdmin(CLICK_SUMMARY_DAYS),
   ]);
   const { counts, expiringCoupons, problemLinks, draftGuides } =
     buildDashboardSummary({
@@ -129,6 +133,10 @@ export default async function AdminDashboard() {
             {action.label}
           </Link>
         ))}
+      </div>
+
+      <div className="mb-8">
+        <ClickLogCard summary={clicks} days={CLICK_SUMMARY_DAYS} />
       </div>
 
       <h2 className="mb-3 font-display text-xl font-black text-ink">
