@@ -1,0 +1,36 @@
+<ns1:getMerchByAppStatusResponse xmlns:ns1="http://endpoint.linkservice.linkshare.com/">
+<ns1:return>
+<ns1:applicationStatus>Approved</ns1:applicationStatus>
+<ns1:categories> 154 3 246 18 107 109 153</ns1:categories>
+<ns1:mid>13867</ns1:mid>
+<ns1:name>Bloomingdale's</ns1:name>
+<ns1:offer>
+<ns1:alsoName>4454.1</ns1:alsoName>
+<ns1:commissionTerms>sale : 0 and above 2%</ns1:commissionTerms>
+<ns1:offerId>1170371</ns1:offerId>
+<ns1:offerName>2% Bloomingdale's Program Baseline - Public</ns1:offerName>
+</ns1:offer>
+</ns1:return><ns1:return>
+<ns1:applicationStatus>Approved</ns1:applicationStatus>
+<ns1:categories> 3 246 107 207 108 109</ns1:categories>
+<ns1:mid>37436</ns1:mid>
+<ns1:name>Crazy Shirts</ns1:name>
+<ns1:offer>
+<ns1:alsoName>43.1</ns1:alsoName>
+<ns1:commissionTerms>sale : 0 and above 6%</ns1:commissionTerms>
+<ns1:offerId>2074351</ns1:offerId>
+<ns1:offerName>2026_07_Baseline_Coupon_CashBack_Offer</ns1:offerName>
+</ns1:offer>
+</ns1:return><ns1:return>
+<ns1:applicationStatus>Approved</ns1:applicationStatus>
+<ns1:categories> 14 3 107 207 108 109 140</ns1:categories>
+<ns1:mid>38507</ns1:mid>
+<ns1:name>Famous Footwear</ns1:name>
+<ns1:offer>
+<ns1:alsoName>365.1</ns1:alsoName>
+<ns1:commissionTerms>sale : 0 and above 1%</ns1:commissionTerms>
+<ns1:offerId>1532876</ns1:offerId>
+<ns1:offerName>New 2019 Baseline 1% Commission</ns1:offerName>
+</ns1:offer>
+</ns1:return>
+</ns1:getMerchByAppStatusResponse>

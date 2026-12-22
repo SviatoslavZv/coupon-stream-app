@@ -22,6 +22,8 @@
 
 # misc
 .DS_Store
+# raw answers of the network APIs (scripts/network-samples.mjs)
+/tmp/
 *.pem
 
 # debug

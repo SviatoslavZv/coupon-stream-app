@@ -1,0 +1,43 @@
+{
+  "_metadata": {
+    "api_name_version": "partnerships-v1.0.0",
+    "page": 1,
+    "limit": 20,
+    "total": 13,
+    "_links": {
+      "self": "/v1/partnerships?page=1&limit=20"
+    }
+  },
+  "partnerships": [
+    {
+      "advertiser": {
+        "id": 54250,
+        "network": 1,
+        "name": "Brixton",
+        "status": "active",
+        "categories": ["Accessories", "Clothing", "Men", "Women"],
+        "details": "/v2/advertisers/54250"
+      },
+      "status": "active",
+      "status_update_datetime": "2026-09-25T16:00:03Z",
+      "approve_datetime": "2026-08-28T16:43:39Z",
+      "apply_datetime": "2026-08-27T15:22:36Z",
+      "offers": "/v1/offers?offer_status=active&advertiser=54250"
+    },
+    {
+      "advertiser": {
+        "id": 41342,
+        "network": 1,
+        "name": "Giuseppe Zanotti US",
+        "status": "active",
+        "categories": ["Accessories", "Clothing", "Men", "Women"],
+        "details": "/v2/advertisers/41342"
+      },
+      "status": "active",
+      "status_update_datetime": "2026-08-31T09:09:00Z",
+      "approve_datetime": "2026-08-31T09:09:00Z",
+      "apply_datetime": "2026-08-30T15:54:36Z",
+      "offers": "/v1/offers?offer_status=active&advertiser=41342"
+    }
+  ]
+}
