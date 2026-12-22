@@ -7,6 +7,8 @@ import "server-only";
 import { requireAdmin } from "@/lib/auth";
 import { getPublicClient } from "@/lib/supabase/public";
 import { buildDeepLink } from "@/lib/network-links";
+import type { FaqItem } from "@/lib/constants/faq";
+import { readStoredFaq } from "@/lib/schemas/faq";
 
 export interface StoreOption {
   id: string;
@@ -63,6 +65,8 @@ export interface AdminStoreRow {
   bannerLink: string | null;
   bannerWidth: number | null;
   bannerHeight: number | null;
+  about: string | null;
+  faq: FaqItem[];
 }
 
 export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
@@ -71,7 +75,7 @@ export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
   const { data, error } = await supabase
     .from("stores")
     .select(
-      "id, slug, name, logo_url, affiliate_link, website_url, banner_url, banner_link, banner_width, banner_height",
+      "id, slug, name, logo_url, affiliate_link, website_url, banner_url, banner_link, banner_width, banner_height, about, faq",
     )
     .eq("id", id)
     .maybeSingle();
@@ -95,6 +99,8 @@ export async function getStoreById(id: string): Promise<AdminStoreRow | null> {
     bannerLink: data.banner_link,
     bannerWidth: data.banner_width,
     bannerHeight: data.banner_height,
+    about: data.about,
+    faq: readStoredFaq(data.faq),
   };
 }
 

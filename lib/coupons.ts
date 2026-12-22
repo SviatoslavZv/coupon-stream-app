@@ -14,6 +14,8 @@ import {
 import { compareCoupons, type CouponOrder } from "@/lib/discount-rank";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
+import type { FaqItem } from "@/lib/constants/faq";
+import { readStoredFaq } from "@/lib/schemas/faq";
 
 /** The coupon columns the store page selects. */
 type CouponRow = Pick<
@@ -89,7 +91,12 @@ export const getStoreWithCoupons = cache(
       | "bannerLink"
       | "bannerWidth"
       | "bannerHeight"
-    >;
+    > & {
+      /** Plain text (lib/plain-text.ts) for "About <Store>"; null when not written */
+      about: string | null;
+      /** Questions written for this store, shown before the shared ones */
+      faq: FaqItem[];
+    };
     coupons: Coupon[];
   } | null> => {
     const supabase = getPublicClient();
@@ -97,7 +104,7 @@ export const getStoreWithCoupons = cache(
     const { data, error } = await supabase
       .from("stores")
       .select(
-        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url)",
+        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, about, faq, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url)",
       )
       .eq("slug", slug.toLowerCase())
       .maybeSingle();
@@ -119,6 +126,8 @@ export const getStoreWithCoupons = cache(
         bannerLink: data.banner_link,
         bannerWidth: data.banner_width,
         bannerHeight: data.banner_height,
+        about: data.about,
+        faq: readStoredFaq(data.faq),
       },
       // A coupon added ahead of its start stays off the page until that day
       coupons: data.coupons

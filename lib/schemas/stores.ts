@@ -5,9 +5,12 @@ import {
   emptyToNull,
   httpsUrl,
   optionalHttpsUrl,
+  optionalText,
   requiredText,
   SLUG_PATTERN,
 } from "@/lib/schemas/common";
+import { STORE_ABOUT_MAX, STORE_FAQ_MAX } from "@/lib/constants/faq";
+import { faqPairsSchema } from "@/lib/schemas/faq";
 
 /** Largest banner side we accept, in pixels: anything bigger is a measuring mistake. */
 const MAX_BANNER_SIDE = 10_000;
@@ -36,6 +39,13 @@ export const StoreSchema = z.object({
   bannerLink: optionalHttpsUrl("Banner link must start with https://"),
   bannerWidth: bannerSide,
   bannerHeight: bannerSide,
+  about: optionalText
+    .transform((value) => value?.replace(/\r\n?/g, "\n") ?? null)
+    .refine((value) => value === null || value.length <= STORE_ABOUT_MAX, {
+      message: `About must be ${STORE_ABOUT_MAX} characters or less`,
+    }),
+  // The form sends the pairs as repeated fields (readFaqPairs); none means no FAQ
+  faq: faqPairsSchema(STORE_FAQ_MAX).default([]),
 });
 
 export type StoreInput = z.infer<typeof StoreSchema>;

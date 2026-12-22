@@ -341,12 +341,14 @@ export type Database = {
       }
       stores: {
         Row: {
+          about: string | null
           affiliate_link: string | null
           banner_height: number | null
           banner_link: string | null
           banner_url: string | null
           banner_width: number | null
           created_at: string | null
+          faq: Json
           id: string
           logo_url: string
           name: string
@@ -356,12 +358,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          about?: string | null
           affiliate_link?: string | null
           banner_height?: number | null
           banner_link?: string | null
           banner_url?: string | null
           banner_width?: number | null
           created_at?: string | null
+          faq?: Json
           id?: string
           logo_url: string
           name: string
@@ -370,12 +374,14 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          about?: string | null
           affiliate_link?: string | null
           banner_height?: number | null
           banner_link?: string | null
           banner_url?: string | null
           banner_width?: number | null
           created_at?: string | null
+          faq?: Json
           id?: string
           logo_url?: string
           name?: string

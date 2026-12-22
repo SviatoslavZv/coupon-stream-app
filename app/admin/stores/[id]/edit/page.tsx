@@ -35,6 +35,8 @@ export default async function EditStorePage({
           bannerLink: store.bannerLink,
           bannerWidth: store.bannerWidth,
           bannerHeight: store.bannerHeight,
+          about: store.about,
+          faq: store.faq,
         }}
       />
     </AdminPage>

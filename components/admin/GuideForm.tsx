@@ -11,6 +11,7 @@ import {
   META_DESCRIPTION_MAX,
 } from "@/lib/constants/guides";
 import FaqFields from "@/components/admin/FaqFields";
+import PlainTextField from "@/components/admin/PlainTextField";
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
 import type { GuideFormValues } from "@/lib/admin-guides";
@@ -57,15 +58,6 @@ export default function GuideForm({
     introWords >= INTRO_RECOMMENDED_WORDS.min &&
     introWords <= INTRO_RECOMMENDED_WORDS.max;
   const isMetaTooLong = metaDescription.length > META_DESCRIPTION_MAX;
-
-  const [howToChoose, setHowToChoose] = useState(
-    initialValues?.howToChoose ?? "",
-  );
-  const howToChooseWords = countWords(howToChoose);
-  const isHowToChooseInRange =
-    howToChooseWords >= HOW_TO_CHOOSE_RECOMMENDED_WORDS.min &&
-    howToChooseWords <= HOW_TO_CHOOSE_RECOMMENDED_WORDS.max;
-  const isHowToChooseTooLong = howToChoose.length > HOW_TO_CHOOSE_MAX;
 
   function handleTitleChange(value: string) {
     setTitle(value);
@@ -177,38 +169,18 @@ export default function GuideForm({
         </p>
       </div>
 
-      <div>
-        <label htmlFor="howToChoose" className={LABEL_CLASS}>
-          How to choose (optional)
-        </label>
-        <textarea
-          id="howToChoose"
-          name="howToChoose"
-          rows={12}
-          placeholder={
-            "### Waterproof or water-resistant?\nA short paragraph…\n\n- A list item\n- Another item"
-          }
-          value={howToChoose}
-          onChange={(e) => setHowToChoose(e.target.value)}
-          className={FIELD_CLASS}
-        />
-        <p
-          className={`mt-1 text-xs ${
-            isHowToChooseTooLong
-              ? "text-coupon"
-              : isHowToChooseInRange
-                ? "text-green-700"
-                : "text-ink/50"
-          }`}
-        >
-          {howToChooseWords} words · aim for{" "}
-          {HOW_TO_CHOOSE_RECOMMENDED_WORDS.min}–
-          {HOW_TO_CHOOSE_RECOMMENDED_WORDS.max} · {howToChoose.length}/
-          {HOW_TO_CHOOSE_MAX} characters. Shown under the products. Plain text:
-          an empty line between paragraphs, «### » starts a subheading, «- »
-          starts a list item.
-        </p>
-      </div>
+      <PlainTextField
+        name="howToChoose"
+        label="How to choose (optional)"
+        initialValue={initialValues?.howToChoose}
+        maxLength={HOW_TO_CHOOSE_MAX}
+        recommendedWords={HOW_TO_CHOOSE_RECOMMENDED_WORDS}
+        rows={12}
+        placeholder={
+          "### Waterproof or water-resistant?\nA short paragraph…\n\n- A list item\n- Another item"
+        }
+        where="Shown under the products."
+      />
 
       <FaqFields
         initialItems={initialValues?.faq}

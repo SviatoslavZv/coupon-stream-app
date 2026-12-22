@@ -5,6 +5,13 @@ export interface FaqItem {
   answer: string;
 }
 
+/** Questions written for one store, shown before the shared ones; the database allows at most this */
+export const STORE_FAQ_MAX = 2;
+
+/** "About <Store>" on the store page */
+export const STORE_ABOUT_MAX = 1200;
+export const STORE_ABOUT_RECOMMENDED_WORDS = { min: 60, max: 150 } as const;
+
 /**
  * Questions and answers for a store page. Codes are mentioned only when the store
  * has a live code (hasCode); otherwise the same questions are asked about coupons

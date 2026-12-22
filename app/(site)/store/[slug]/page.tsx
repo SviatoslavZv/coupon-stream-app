@@ -9,6 +9,7 @@ import StoreStructuredData from "@/components/store/StoreStructuredData";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import FaqSection from "@/components/ui/FaqSection";
 import FaqStructuredData from "@/components/seo/FaqStructuredData";
+import PlainText from "@/components/ui/PlainText";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import { isCouponExpired, pluralize } from "@/lib/utils";
@@ -88,11 +89,15 @@ export default async function StorePage({
   // One answer to "is there a code?" for the heading, the FAQ and the page title
   const heading = couponsHeading(hasPromoCode(activeCoupons));
   const expiredHeading = couponsHeading(hasPromoCode(expiredCoupons));
-  const faqItems = getStoreFaq(
-    store.name,
-    activeCoupons.length,
-    hasPromoCode(activeCoupons),
-  );
+  // Questions written for this store first, then the ones every store page has
+  const faqItems = [
+    ...store.faq,
+    ...getStoreFaq(
+      store.name,
+      activeCoupons.length,
+      hasPromoCode(activeCoupons),
+    ),
+  ];
 
   return (
     <SitePage width="column">
@@ -197,6 +202,22 @@ export default async function StorePage({
           </section>
         )}
       </div>
+
+      {/* Our own words about the store: shown only when written */}
+      {store.about && (
+        <section
+          aria-labelledby="about-store-heading"
+          className="mt-10 rounded-2xl border border-line bg-white p-6 sm:mt-12 sm:p-8"
+        >
+          <h2
+            id="about-store-heading"
+            className="mb-4 font-display text-2xl font-bold text-ink"
+          >
+            About {store.name}
+          </h2>
+          <PlainText text={store.about} />
+        </section>
+      )}
 
       {/* FAQ section */}
       <div className="mt-10 sm:mt-12">

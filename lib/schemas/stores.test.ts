@@ -44,3 +44,21 @@ describe("StoreSchema banner size", () => {
     }
   });
 });
+
+describe("StoreSchema about and FAQ", () => {
+  it("has no FAQ when the form sends none", () => {
+    const parsed = StoreSchema.parse(FORM);
+    expect(parsed.about).toBeNull();
+    expect(parsed.faq).toEqual([]);
+  });
+
+  it("keeps the store's own text and at most two questions", () => {
+    const pair = { question: "Does it ship to Canada?", answer: "Yes." };
+    expect(
+      StoreSchema.parse({ ...FORM, about: " Shoes.\r\nBoots. ", faq: [pair] }),
+    ).toMatchObject({ about: "Shoes.\nBoots.", faq: [pair] });
+    expect(
+      StoreSchema.safeParse({ ...FORM, faq: [pair, pair, pair] }).success,
+    ).toBe(false);
+  });
+});

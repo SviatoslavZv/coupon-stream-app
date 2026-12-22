@@ -10,6 +10,14 @@ import {
 } from "@/components/admin/form-styles";
 import { buttonClass } from "@/components/ui/button-styles";
 import ExternalImage from "@/components/ui/ExternalImage";
+import FaqFields from "@/components/admin/FaqFields";
+import PlainTextField from "@/components/admin/PlainTextField";
+import {
+  STORE_ABOUT_MAX,
+  STORE_ABOUT_RECOMMENDED_WORDS,
+  STORE_FAQ_MAX,
+  type FaqItem,
+} from "@/lib/constants/faq";
 
 interface StoreFormValues {
   id?: string;
@@ -22,6 +30,8 @@ interface StoreFormValues {
   bannerLink?: string | null;
   bannerWidth?: number | null;
   bannerHeight?: number | null;
+  about?: string | null;
+  faq?: FaqItem[];
 }
 
 /** The banner's real size, read from its preview; null until the preview loads. */
@@ -360,6 +370,23 @@ export default function StoreForm({
           </div>
         </div>
       </div>
+
+      <PlainTextField
+        name="about"
+        label="About (optional)"
+        initialValue={initialValues?.about}
+        maxLength={STORE_ABOUT_MAX}
+        recommendedWords={STORE_ABOUT_RECOMMENDED_WORDS}
+        rows={6}
+        placeholder="What the store sells, who it suits, what to know before ordering…"
+        where="Shown as «About <Store>» above the store FAQ."
+      />
+
+      <FaqFields
+        initialItems={initialValues?.faq}
+        max={STORE_FAQ_MAX}
+        hint="Questions about this store only, shown before the shared questions every store has."
+      />
 
       <button
         type="submit"

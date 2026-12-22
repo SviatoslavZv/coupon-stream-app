@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { readFormId, requireFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { StoreSchema, type StoreInput } from "@/lib/schemas/stores";
+import { readFaqPairs } from "@/lib/schemas/faq";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
 import { writeFailure } from "@/lib/write-check";
 import type { FormState } from "@/types";
@@ -30,7 +31,17 @@ function toRow(input: StoreInput) {
     banner_link: input.bannerLink,
     banner_width: hasSize ? input.bannerWidth : null,
     banner_height: hasSize ? input.bannerHeight : null,
+    about: input.about,
+    faq: input.faq,
   };
+}
+
+/** The form as the schema reads it: the FAQ pairs come from repeated fields */
+function readStoreForm(formData: FormData) {
+  return StoreSchema.safeParse({
+    ...Object.fromEntries(formData),
+    faq: readFaqPairs(formData),
+  });
 }
 
 function saveErrorMessage(code: string | undefined): string {
@@ -46,7 +57,7 @@ export async function createStore(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const parsed = StoreSchema.safeParse(Object.fromEntries(formData));
+  const parsed = readStoreForm(formData);
   if (!parsed.success) {
     return { error: firstErrorMessage(parsed.error) };
   }
@@ -71,7 +82,7 @@ export async function updateStore(
     return { error: "Store not found." };
   }
 
-  const parsed = StoreSchema.safeParse(Object.fromEntries(formData));
+  const parsed = readStoreForm(formData);
   if (!parsed.success) {
     return { error: firstErrorMessage(parsed.error) };
   }
