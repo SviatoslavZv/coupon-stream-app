@@ -18,7 +18,7 @@ export default async function GuideItemsEditor({
   guide,
 }: {
   guideId: string;
-  /** The saved intro and meta description, for the checklist */
+  /** The saved texts of the guide, for the checklist */
   guide: ChecklistGuide;
 }) {
   const [items, shopLinks, coupons] = await Promise.all([

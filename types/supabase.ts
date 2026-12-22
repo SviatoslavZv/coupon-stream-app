@@ -219,7 +219,9 @@ export type Database = {
           category: string | null
           created_at: string
           event_slug: string | null
+          faq: Json
           gender: string | null
+          how_to_choose: string | null
           id: string
           intro: string
           is_published: boolean
@@ -234,7 +236,9 @@ export type Database = {
           category?: string | null
           created_at?: string
           event_slug?: string | null
+          faq?: Json
           gender?: string | null
+          how_to_choose?: string | null
           id?: string
           intro: string
           is_published?: boolean
@@ -248,7 +252,9 @@ export type Database = {
           category?: string | null
           created_at?: string
           event_slug?: string | null
+          faq?: Json
           gender?: string | null
+          how_to_choose?: string | null
           id?: string
           intro?: string
           is_published?: boolean

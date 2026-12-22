@@ -12,6 +12,8 @@ import {
 import { formatShortDate, isCouponExpired, isCouponStarted } from "@/lib/utils";
 import { directCheckLink, type CheckLink } from "@/lib/check-link";
 import type { Tables } from "@/types/supabase";
+import type { FaqItem } from "@/lib/constants/faq";
+import { readStoredFaq } from "@/lib/schemas/faq";
 
 export interface AdminGuideRow {
   id: string;
@@ -53,6 +55,8 @@ export interface GuideFormValues {
   category: string | null;
   gender: string | null;
   eventSlug: string | null;
+  howToChoose: string | null;
+  faq: FaqItem[];
   isPublished: boolean;
 }
 
@@ -64,7 +68,7 @@ export async function getGuideForEdit(
   const { data, error } = await supabase
     .from("guides")
     .select(
-      "id, title, slug, intro, meta_description, category, gender, event_slug, is_published",
+      "id, title, slug, intro, meta_description, category, gender, event_slug, how_to_choose, faq, is_published",
     )
     .eq("id", id)
     .maybeSingle();
@@ -86,6 +90,8 @@ export async function getGuideForEdit(
     category: data.category,
     gender: data.gender,
     eventSlug: data.event_slug,
+    howToChoose: data.how_to_choose,
+    faq: readStoredFaq(data.faq),
     isPublished: data.is_published,
   };
 }

@@ -10,6 +10,9 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import GuideItemCard from "@/components/guides/GuideItemCard";
 import RelatedGuides from "@/components/guides/RelatedGuides";
 import GuideStructuredData from "@/components/seo/GuideStructuredData";
+import FaqStructuredData from "@/components/seo/FaqStructuredData";
+import FaqSection from "@/components/ui/FaqSection";
+import PlainText from "@/components/ui/PlainText";
 import { truncateAtWord, formatLongDate } from "@/lib/utils";
 import { META_DESCRIPTION_MAX } from "@/lib/constants/guides";
 import PageTitle from "@/components/ui/PageTitle";
@@ -100,6 +103,29 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
           />
         ))}
       </section>
+
+      {/* Our own text under the picks: shown only when written, old guides stay as they were */}
+      {guide.howToChoose && (
+        <section
+          aria-labelledby="how-to-choose-heading"
+          className="mt-12 rounded-2xl border border-line bg-white p-6 sm:p-8"
+        >
+          <h2
+            id="how-to-choose-heading"
+            className="mb-4 font-display text-2xl font-bold text-ink"
+          >
+            How to choose
+          </h2>
+          <PlainText text={guide.howToChoose} />
+        </section>
+      )}
+
+      {guide.faq.length > 0 && (
+        <>
+          <FaqStructuredData items={guide.faq} />
+          <FaqSection items={guide.faq} />
+        </>
+      )}
 
       <RelatedGuides guides={relatedGuides} />
     </SitePage>

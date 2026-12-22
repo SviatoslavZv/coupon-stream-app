@@ -3,9 +3,14 @@
 import { useActionState, useState } from "react";
 import type { FormState } from "@/types";
 import {
+  GUIDE_FAQ_MAX,
+  GUIDE_FAQ_RECOMMENDED,
+  HOW_TO_CHOOSE_MAX,
+  HOW_TO_CHOOSE_RECOMMENDED_WORDS,
   INTRO_RECOMMENDED_WORDS,
   META_DESCRIPTION_MAX,
 } from "@/lib/constants/guides";
+import FaqFields from "@/components/admin/FaqFields";
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
 import type { GuideFormValues } from "@/lib/admin-guides";
@@ -52,6 +57,15 @@ export default function GuideForm({
     introWords >= INTRO_RECOMMENDED_WORDS.min &&
     introWords <= INTRO_RECOMMENDED_WORDS.max;
   const isMetaTooLong = metaDescription.length > META_DESCRIPTION_MAX;
+
+  const [howToChoose, setHowToChoose] = useState(
+    initialValues?.howToChoose ?? "",
+  );
+  const howToChooseWords = countWords(howToChoose);
+  const isHowToChooseInRange =
+    howToChooseWords >= HOW_TO_CHOOSE_RECOMMENDED_WORDS.min &&
+    howToChooseWords <= HOW_TO_CHOOSE_RECOMMENDED_WORDS.max;
+  const isHowToChooseTooLong = howToChoose.length > HOW_TO_CHOOSE_MAX;
 
   function handleTitleChange(value: string) {
     setTitle(value);
@@ -162,6 +176,45 @@ export default function GuideForm({
           {metaDescription.length}/{META_DESCRIPTION_MAX} characters
         </p>
       </div>
+
+      <div>
+        <label htmlFor="howToChoose" className={LABEL_CLASS}>
+          How to choose (optional)
+        </label>
+        <textarea
+          id="howToChoose"
+          name="howToChoose"
+          rows={12}
+          placeholder={
+            "### Waterproof or water-resistant?\nA short paragraph…\n\n- A list item\n- Another item"
+          }
+          value={howToChoose}
+          onChange={(e) => setHowToChoose(e.target.value)}
+          className={FIELD_CLASS}
+        />
+        <p
+          className={`mt-1 text-xs ${
+            isHowToChooseTooLong
+              ? "text-coupon"
+              : isHowToChooseInRange
+                ? "text-green-700"
+                : "text-ink/50"
+          }`}
+        >
+          {howToChooseWords} words · aim for{" "}
+          {HOW_TO_CHOOSE_RECOMMENDED_WORDS.min}–
+          {HOW_TO_CHOOSE_RECOMMENDED_WORDS.max} · {howToChoose.length}/
+          {HOW_TO_CHOOSE_MAX} characters. Shown under the products. Plain text:
+          an empty line between paragraphs, «### » starts a subheading, «- »
+          starts a list item.
+        </p>
+      </div>
+
+      <FaqFields
+        initialItems={initialValues?.faq}
+        max={GUIDE_FAQ_MAX}
+        hint={`Shown under "How to choose". Aim for ${GUIDE_FAQ_RECOMMENDED.min}–${GUIDE_FAQ_RECOMMENDED.max} questions shoppers really ask.`}
+      />
 
       <div className="grid grid-cols-3 gap-4">
         <div>

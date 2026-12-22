@@ -2,7 +2,12 @@
 
 import { z } from "zod";
 import { CATEGORIES, GENDERS } from "@/lib/constants/taxonomy";
-import { META_DESCRIPTION_MAX } from "@/lib/constants/guides";
+import {
+  GUIDE_FAQ_MAX,
+  HOW_TO_CHOOSE_MAX,
+  META_DESCRIPTION_MAX,
+} from "@/lib/constants/guides";
+import { faqPairsSchema } from "@/lib/schemas/faq";
 import { SALES_CALENDAR } from "@/lib/constants/sales-calendar";
 import { slugify } from "@/lib/utils";
 import {
@@ -38,6 +43,12 @@ export const GuideSchema = z
       SALES_CALENDAR.map((event) => event.slug),
       "Choose an event from the list",
     ),
+    howToChoose: optionalText
+      .transform((value) => value?.replace(/\r\n?/g, "\n") ?? null)
+      .refine((value) => value === null || value.length <= HOW_TO_CHOOSE_MAX, {
+        message: `How to choose must be ${HOW_TO_CHOOSE_MAX} characters or less`,
+      }),
+    faq: faqPairsSchema(GUIDE_FAQ_MAX),
     isPublished: checkbox,
   })
   .transform((data) => ({ ...data, slug: data.slug ?? slugify(data.title) }))

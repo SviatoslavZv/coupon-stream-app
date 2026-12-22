@@ -37,7 +37,12 @@ export default async function EditGuidePage(
         <GuideForm action={updateGuide} initialValues={guide} />
         <GuideItemsEditor
           guideId={guide.id}
-          guide={{ intro: guide.intro, metaDescription: guide.metaDescription }}
+          guide={{
+            intro: guide.intro,
+            metaDescription: guide.metaDescription,
+            howToChoose: guide.howToChoose,
+            faqCount: guide.faq.length,
+          }}
         />
       </GuideEditorProvider>
     </AdminPage>

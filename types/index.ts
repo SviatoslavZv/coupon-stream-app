@@ -1,4 +1,5 @@
 import type { CouponType } from "@/lib/constants/coupons";
+import type { FaqItem } from "@/lib/constants/faq";
 
 export interface Store {
   id: string;
@@ -83,6 +84,9 @@ export interface Guide {
   category: string | null;
   gender: string | null;
   eventSlug: string | null;
+  /** Plain text (lib/plain-text.ts) shown under the products; null when not written */
+  howToChoose: string | null;
+  faq: FaqItem[];
   publishedAt: string | null;
   updatedAt: string;
   items: GuideItem[];

@@ -18,7 +18,12 @@ function item(overrides: Partial<ChecklistItem> = {}): ChecklistItem {
 }
 
 const GOOD_ITEMS = Array.from({ length: 6 }, () => item());
-const GOOD_GUIDE = { intro: GOOD_INTRO, metaDescription: "Cozy hoodies." };
+const GOOD_GUIDE = {
+  intro: GOOD_INTRO,
+  metaDescription: "Cozy hoodies.",
+  howToChoose: Array.from({ length: 200 }, () => "word").join(" "),
+  faqCount: 4,
+};
 
 function problems(results: ReturnType<typeof buildGuideChecklist>) {
   return results.filter((result) => !result.ok).map((result) => result.id);
@@ -59,9 +64,20 @@ describe("buildGuideChecklist", () => {
 
   it("catches <br> in the intro and a missing meta description", () => {
     const results = buildGuideChecklist(
-      { intro: `${GOOD_INTRO}<br>More`, metaDescription: null },
+      { ...GOOD_GUIDE, intro: `${GOOD_INTRO}<br>More`, metaDescription: null },
       GOOD_ITEMS,
     );
     expect(problems(results)).toEqual(["html", "meta"]);
+  });
+
+  it("asks for How to choose and an FAQ, without blocking", () => {
+    const results = buildGuideChecklist(
+      { ...GOOD_GUIDE, howToChoose: null, faqCount: 1 },
+      GOOD_ITEMS,
+    );
+    expect(problems(results)).toEqual(["howToChoose", "faq"]);
+    expect(
+      results.find((result) => result.id === "howToChoose")?.text,
+    ).toContain('No "How to choose" yet');
   });
 });

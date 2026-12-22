@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import { readFormId, revalidateSite } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
+import { readFaqPairs } from "@/lib/schemas/faq";
 import { ADMIN_ROUTES, withNotice } from "@/lib/constants/admin";
 import { SITE_URL } from "@/lib/constants/site";
 import { submitToIndexNow } from "@/lib/indexnow";
@@ -25,8 +26,18 @@ function toRow(input: GuideInput) {
     category: input.category,
     gender: input.gender,
     event_slug: input.eventSlug,
+    how_to_choose: input.howToChoose,
+    faq: input.faq,
     is_published: input.isPublished,
   };
+}
+
+/** The form as the schema reads it: the FAQ pairs come from repeated fields */
+function readGuideForm(formData: FormData) {
+  return GuideSchema.safeParse({
+    ...Object.fromEntries(formData),
+    faq: readFaqPairs(formData),
+  });
 }
 
 function saveErrorMessage(code: string | undefined): string {
@@ -60,7 +71,7 @@ export async function createGuide(
 ): Promise<FormState> {
   const supabase = await requireAdmin();
 
-  const parsed = GuideSchema.safeParse(Object.fromEntries(formData));
+  const parsed = readGuideForm(formData);
   if (!parsed.success) {
     return { error: firstErrorMessage(parsed.error) };
   }
@@ -94,7 +105,7 @@ export async function updateGuide(
     return { error: "Guide not found." };
   }
 
-  const parsed = GuideSchema.safeParse(Object.fromEntries(formData));
+  const parsed = readGuideForm(formData);
   if (!parsed.success) {
     return { error: firstErrorMessage(parsed.error) };
   }

@@ -1,6 +1,8 @@
 // lib/guide-checklist.ts
 
 import {
+  GUIDE_FAQ_RECOMMENDED,
+  HOW_TO_CHOOSE_RECOMMENDED_WORDS,
   GUIDE_COMMENT_MIN_LENGTH,
   GUIDE_MIN_ITEMS,
   INTRO_RECOMMENDED_WORDS,
@@ -19,6 +21,8 @@ export interface ChecklistItem {
 export interface ChecklistGuide {
   intro: string;
   metaDescription: string | null;
+  howToChoose: string | null;
+  faqCount: number;
 }
 
 export interface CheckResult {
@@ -66,6 +70,7 @@ export function buildGuideChecklist(
   const visible = items.filter((item) => item.isVisible).length;
   const words = countWords(guide.intro);
   const meta = guide.metaDescription?.trim() ?? "";
+  const howToChooseWords = countWords(guide.howToChoose ?? "");
 
   return [
     visible >= GUIDE_MIN_ITEMS
@@ -122,13 +127,36 @@ export function buildGuideChecklist(
           ok: false,
           text: `Intro: ${words} words, aim for ${INTRO_RECOMMENDED_WORDS.min}–${INTRO_RECOMMENDED_WORDS.max}`,
         },
-    HTML_TAG_PATTERN.test(guide.intro)
+    howToChooseWords >= HOW_TO_CHOOSE_RECOMMENDED_WORDS.min &&
+    howToChooseWords <= HOW_TO_CHOOSE_RECOMMENDED_WORDS.max
+      ? {
+          id: "howToChoose",
+          ok: true,
+          text: `How to choose: ${howToChooseWords} words`,
+        }
+      : {
+          id: "howToChoose",
+          ok: false,
+          text: howToChooseWords
+            ? `How to choose: ${howToChooseWords} words, aim for ${HOW_TO_CHOOSE_RECOMMENDED_WORDS.min}–${HOW_TO_CHOOSE_RECOMMENDED_WORDS.max}`
+            : `No "How to choose" yet: ${HOW_TO_CHOOSE_RECOMMENDED_WORDS.min}–${HOW_TO_CHOOSE_RECOMMENDED_WORDS.max} words of our own help the page get indexed`,
+        },
+    guide.faqCount >= GUIDE_FAQ_RECOMMENDED.min &&
+    guide.faqCount <= GUIDE_FAQ_RECOMMENDED.max
+      ? { id: "faq", ok: true, text: `FAQ: ${guide.faqCount} questions` }
+      : {
+          id: "faq",
+          ok: false,
+          text: `FAQ: ${guide.faqCount} questions, aim for ${GUIDE_FAQ_RECOMMENDED.min}–${GUIDE_FAQ_RECOMMENDED.max}`,
+        },
+    HTML_TAG_PATTERN.test(guide.intro) ||
+    HTML_TAG_PATTERN.test(guide.howToChoose ?? "")
       ? {
           id: "html",
           ok: false,
-          text: "The intro has HTML tags like <br>: use an empty line between paragraphs",
+          text: "The intro or How to choose has HTML tags like <br>: use an empty line between paragraphs",
         }
-      : { id: "html", ok: true, text: "Intro is plain text" },
+      : { id: "html", ok: true, text: "Texts are plain text" },
     meta && meta.length <= META_DESCRIPTION_MAX
       ? { id: "meta", ok: true, text: "Meta description is set" }
       : {

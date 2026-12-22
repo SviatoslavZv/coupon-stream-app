@@ -14,6 +14,7 @@ import { daysSince, isCouponLive } from "@/lib/utils";
 import { RELATED_GUIDES_LIMIT } from "@/lib/constants/guides";
 
 import type { Tables } from "@/types/supabase";
+import { readStoredFaq } from "@/lib/schemas/faq";
 import type {
   Guide,
   GuideItem,
@@ -71,13 +72,15 @@ type GuideRow = Pick<
   | "category"
   | "gender"
   | "event_slug"
+  | "how_to_choose"
+  | "faq"
   | "published_at"
   | "updated_at"
 > & { guide_items: GuideItemRow[] };
 
 const GUIDE_SELECT = `
   id, slug, title, intro, meta_description, category, gender, event_slug,
-  published_at, updated_at,
+  how_to_choose, faq, published_at, updated_at,
   guide_items (
     id, sort_order, comment,
     shop_links (
@@ -167,6 +170,8 @@ function mapGuide(row: GuideRow): Guide {
     category: row.category,
     gender: row.gender,
     eventSlug: row.event_slug,
+    howToChoose: row.how_to_choose,
+    faq: readStoredFaq(row.faq),
     publishedAt: row.published_at,
     updatedAt: row.updated_at,
     items,
