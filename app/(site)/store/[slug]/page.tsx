@@ -222,7 +222,8 @@ export default async function StorePage({
       {/* FAQ section */}
       <div className="mt-10 sm:mt-12">
         <FaqSection
-          title={`Frequently Asked Questions about ${store.name} Coupons`}
+          // With questions about the store itself, "Coupons" in the title would be too narrow
+          title={`Frequently Asked Questions about ${store.name}${store.faq.length > 0 ? "" : " Coupons"}`}
           items={faqItems}
         />
       </div>
