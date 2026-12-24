@@ -2,10 +2,19 @@
 
 // Does a request to /api/go look like a person's click on our page?
 // A person clicks a button on couponcreek.com; the browser then says where the
-// request comes from: Sec-Fetch-Site "same-origin" (or "same-site" between www
-// and the bare domain) and a Referer on our host. A robot that found the address
-// and requests it directly has neither. Clicks that fail go to our store page,
-// never to the network: a person loses one click, a network never sees a robot.
+// request comes from with Sec-Fetch-Site: "same-origin" (or "same-site" between
+// www and the bare domain). Every current browser sends it (Safari since 16.4).
+// Only such a click goes to the affiliate network.
+//
+// The click log of 21–23.12 showed why the Referer alone is not enough: 232 of
+// 235 "human" clicks had no Sec-Fetch-Site and a Referer copied from our domain,
+// all desktop, from many countries — robots. So:
+//   human          Sec-Fetch-Site is ours            → the network (affiliate link)
+//   no-fetch-site  no Sec-Fetch-Site, Referer is ours → the store's own site, no
+//                  affiliate link: an old browser still reaches the store, a robot
+//                  never reaches the network
+//   not-from-page  anything else                     → our store page
+//   bot            a known robot User-Agent          → our store page
 
 import { isBotUserAgent } from "@/lib/bot";
 
@@ -16,7 +25,7 @@ export interface ClickHeaders {
   referer: string | null;
 }
 
-export type ClickVerdict = "human" | "bot" | "not-from-page";
+export type ClickVerdict = "human" | "bot" | "not-from-page" | "no-fetch-site";
 
 const OUR_FETCH_SITES = new Set(["same-origin", "same-site"]);
 
@@ -44,9 +53,10 @@ export function judgeClick(
     return OUR_FETCH_SITES.has(headers.fetchSite) ? "human" : "not-from-page";
   }
 
-  // An old browser without Sec-Fetch-Site: the Referer must be our own page
+  // No Sec-Fetch-Site: an old browser or a robot with a copied Referer.
+  // Either way not the network; from our page it may still go to the store itself.
   const from = refererHost(headers.referer);
   return from !== null && bareHost(from) === bareHost(siteHost)
-    ? "human"
+    ? "no-fetch-site"
     : "not-from-page";
 }

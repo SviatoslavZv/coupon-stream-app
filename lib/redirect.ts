@@ -85,6 +85,25 @@ export async function getStoreRedirectUrl(
   return url ? { url, couponId } : null;
 }
 
+/**
+ * The store's own site, without an affiliate link: where a click that may be a
+ * person but is not trusted enough for the network goes (verdict "no-fetch-site").
+ * Null when the store has no usable site or does not exist.
+ */
+export async function getStoreWebsiteUrl(slug: string): Promise<string | null> {
+  const { data, error } = await getPublicClient()
+    .from("stores")
+    .select("website_url")
+    .eq("slug", slug.toLowerCase())
+    .maybeSingle();
+
+  if (error) {
+    console.error(`Failed to fetch store site: ${error.message}`);
+    return null;
+  }
+  return firstHttpsUrl([data?.website_url]);
+}
+
 export async function recordClick(couponId: string): Promise<void> {
   const supabase = getPublicClient();
 

@@ -13,12 +13,14 @@ describe("summarizeClicks", () => {
       { verdict: "not-from-page", kind: "coupon", country: "SG", clicks: 5 },
       { verdict: "not-from-page", kind: "coupon", country: null, clicks: 1 },
     ]);
+    // no-fetch-site counts as stopped: it never reached the network
 
     expect(summary.total).toBe(52);
     expect(summary.byVerdict).toEqual({
       human: 6,
       bot: 40,
       "not-from-page": 6,
+      "no-fetch-site": 0,
     });
     expect(summary.humanByKind).toEqual({ coupon: 3, link: 2, banner: 1 });
     expect(summary.humanCountries).toEqual([

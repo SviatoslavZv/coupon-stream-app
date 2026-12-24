@@ -1,8 +1,9 @@
 // components/admin/ClickLogCard.tsx
 
 // Dashboard tile: what /api/go did with outbound clicks over the last days.
-// "People" reached a network; "Robots" and "Not from our page" were sent to the
-// store page instead (lib/click-guard.ts). Data: lib/admin-clicks.ts.
+// "People" reached a network; "Robots" and "Not from our page" were sent to our
+// store page, "No Sec-Fetch-Site" to the store's own site without an affiliate
+// link (lib/click-guard.ts). Data: lib/admin-clicks.ts.
 
 import type { ClickSummary, CountryCount } from "@/lib/click-summary";
 
@@ -13,6 +14,11 @@ const VERDICT_ROWS = [
     key: "not-from-page",
     label: "Not from our page",
     hint: "no same-site click",
+  },
+  {
+    key: "no-fetch-site",
+    label: "No Sec-Fetch-Site",
+    hint: "sent to the store's own site",
   },
 ] as const;
 
@@ -81,7 +87,7 @@ export default function ClickLogCard({
         <p className="text-xs text-ink/50">last {days} days, /api/go</p>
       </div>
 
-      <dl className="mb-4 grid grid-cols-3 gap-3">
+      <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {VERDICT_ROWS.map(({ key, label, hint }) => (
           <div key={key}>
             <dt className="text-xs text-ink/60">{label}</dt>

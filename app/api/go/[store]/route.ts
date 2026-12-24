@@ -2,11 +2,16 @@
 
 // Every way off the site: coupons, guide products, store banners. The affiliate
 // address is looked up here and given only to a click that looks like a person on
-// our page (lib/click-guard.ts). Robots and direct hits go to our store page
-// instead, so the networks only see real visitors.
+// our page (lib/click-guard.ts). A click without Sec-Fetch-Site goes to the
+// store's own site with no affiliate link; robots and direct hits go to our store
+// page. So the networks only see real visitors.
 
 import { after, NextResponse, type NextRequest } from "next/server";
-import { getStoreRedirectUrl, recordClick } from "@/lib/redirect";
+import {
+  getStoreRedirectUrl,
+  getStoreWebsiteUrl,
+  recordClick,
+} from "@/lib/redirect";
 import { readClickTarget } from "@/lib/click-target";
 import { judgeClick } from "@/lib/click-guard";
 import { buildClickLogRow } from "@/lib/click-log-row";
@@ -47,12 +52,23 @@ export async function GET(
   });
   after(() => writeClickLog(logRow));
 
+  const ourStorePage = new URL(
+    `/store/${encodeURIComponent(slug)}`,
+    request.url,
+  );
+
+  // Maybe an old browser, maybe a robot with a copied Referer: the store itself,
+  // never the network. One small query; our store page if the store has no site.
+  if (verdict === "no-fetch-site") {
+    return redirectWithoutCache(
+      (await getStoreWebsiteUrl(slug)) ?? ourStorePage,
+    );
+  }
+
   // Not a person clicking on our page: our store page, no network, no count.
   // No store lookup for these: only the small log write after the response.
   if (verdict !== "human") {
-    return redirectWithoutCache(
-      new URL(`/store/${encodeURIComponent(slug)}`, request.url),
-    );
+    return redirectWithoutCache(ourStorePage);
   }
 
   const redirectInfo = await getStoreRedirectUrl(slug, target);

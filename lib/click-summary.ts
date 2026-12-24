@@ -26,14 +26,19 @@ export interface ClickSummary {
   humanByKind: Record<ClickTarget["kind"], number>;
   /** Where the people come from, most first */
   humanCountries: CountryCount[];
-  /** Where the stopped requests (robots and not-from-page) come from, most first */
+  /** Where the requests kept from the network (every verdict but human) come from, most first */
   stoppedCountries: CountryCount[];
 }
 
 export const CLICK_SUMMARY_DAYS = 7;
 export const CLICK_SUMMARY_TOP_COUNTRIES = 5;
 
-const VERDICTS: readonly ClickVerdict[] = ["human", "bot", "not-from-page"];
+const VERDICTS: readonly ClickVerdict[] = [
+  "human",
+  "bot",
+  "not-from-page",
+  "no-fetch-site",
+];
 const KINDS: readonly ClickTarget["kind"][] = ["coupon", "link", "banner"];
 
 function isVerdict(value: string): value is ClickVerdict {
@@ -62,6 +67,7 @@ export function summarizeClicks(
     human: 0,
     bot: 0,
     "not-from-page": 0,
+    "no-fetch-site": 0,
   };
   const humanByKind: Record<ClickTarget["kind"], number> = {
     coupon: 0,
@@ -85,7 +91,7 @@ export function summarizeClicks(
   }
 
   return {
-    total: byVerdict.human + byVerdict.bot + byVerdict["not-from-page"],
+    total: VERDICTS.reduce((sum, verdict) => sum + byVerdict[verdict], 0),
     byVerdict,
     humanByKind,
     humanCountries: topCountries(human, limit),

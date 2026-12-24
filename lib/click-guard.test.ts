@@ -47,7 +47,8 @@ describe("judgeClick", () => {
     ).toBe("not-from-page");
   });
 
-  it("uses the Referer when the browser sends no Sec-Fetch-Site", () => {
+  it("never sends a click without Sec-Fetch-Site to the network", () => {
+    // Our Referer is easy to copy: robots did exactly that (click log, 21–23.12)
     expect(
       judgeClick(
         {
@@ -57,7 +58,7 @@ describe("judgeClick", () => {
         },
         HOST,
       ),
-    ).toBe("human");
+    ).toBe("no-fetch-site");
     expect(
       judgeClick({ userAgent: CHROME, fetchSite: null, referer: null }, HOST),
     ).toBe("not-from-page");
