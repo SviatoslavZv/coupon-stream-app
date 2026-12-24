@@ -36,32 +36,23 @@ const nextConfig: NextConfig = {
     ]);
   },
   images: {
+    // Store logos: Google's favicon service and, for one store, ui-avatars.com,
+    // which can answer with SVG. SVG may carry a script, so Next.js asks for the
+    // two settings below together with it: the browser gets the picture as a
+    // download-type file in a sandbox where no script runs.
+    // Other pictures (products, banners) are plain <img> (components/ui/ExternalImage.tsx).
     dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "placehold.co",
-      },
-      {
-        protocol: "https",
         hostname: "www.google.com",
+        pathname: "/s2/**",
       },
-      {
-        protocol: "https",
-        hostname: "logo.clearbit.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-      },
-      {
-        protocol: "https",
-        hostname: "dummyimage.com",
-      },
-      {
-        protocol: "https",
-        hostname: "ui-avatars.com",
-      },
+      { protocol: "https", hostname: "ui-avatars.com" },
+      // Our own storage (logos uploaded later)
+      { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
 };
