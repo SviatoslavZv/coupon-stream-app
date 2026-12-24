@@ -1,5 +1,6 @@
 // lib/redirect.ts
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getPublicClient } from "@/lib/supabase/public";
 import { firstHttpsUrl, isHttpsUrl } from "@/lib/utils";
 import { guideTrackingId, withTrackingId } from "@/lib/network-links";
@@ -104,14 +105,21 @@ export async function getStoreWebsiteUrl(slug: string): Promise<string | null> {
   return firstHttpsUrl([data?.website_url]);
 }
 
+/**
+ * Adds one to the coupon's click count. Runs in after(), with the secret key:
+ * the counting function is closed to visitors (20261224200000), so nobody can
+ * call it straight through the public API and inflate the numbers.
+ */
 export async function recordClick(couponId: string): Promise<void> {
-  const supabase = getPublicClient();
-
-  const { error } = await supabase.rpc("increment_coupon_click", {
-    coupon_id_input: couponId,
-  });
-
-  if (error) {
-    console.error(`Failed to record click: ${error.message}`);
+  try {
+    const { error } = await createAdminClient().rpc("increment_coupon_click", {
+      coupon_id_input: couponId,
+    });
+    if (error) {
+      console.error(`Failed to record click: ${error.message}`);
+    }
+  } catch (error) {
+    // e.g. SUPABASE_SECRET_KEY missing locally: the click itself is unaffected
+    console.error("Click count unavailable:", error);
   }
 }
