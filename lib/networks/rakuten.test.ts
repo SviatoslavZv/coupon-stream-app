@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  readRakutenToken,
   parseRakutenCoupons,
   parseRakutenMerchants,
   parseRakutenPartnerships,
@@ -83,7 +84,33 @@ describe("parseRakutenPartnerships", () => {
     ]);
   });
 
+  it("leaves out advertisers of other Rakuten networks", () => {
+    const json: unknown = JSON.parse(
+      fixture("rakuten-partnerships.json").replace(
+        '"network": 1,',
+        '"network": 5,',
+      ),
+    );
+    expect(
+      parseRakutenPartnerships(json).partners.map((p) => p.advertiserId),
+    ).toEqual(["41342"]);
+  });
+
   it("ignores an answer that is not the expected object", () => {
     expect(parseRakutenPartnerships(null)).toEqual({ partners: [], total: 0 });
+  });
+});
+
+describe("readRakutenToken", () => {
+  it("reads the token and its lifetime", () => {
+    expect(readRakutenToken({ access_token: "abc", expires_in: 3600 })).toEqual(
+      { accessToken: "abc", expiresInMs: 3_600_000 },
+    );
+  });
+
+  it("throws without a token", () => {
+    expect(() => readRakutenToken({ error: "invalid_client" })).toThrow(
+      "no access_token",
+    );
   });
 });

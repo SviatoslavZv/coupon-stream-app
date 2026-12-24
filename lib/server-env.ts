@@ -18,6 +18,13 @@ const ServerEnvSchema = z.object({
   PARTNERBOOST_API_URL: optional(z.url()),
   PARTNERBOOST_PID: optional(z.string().regex(/^\d+$/, "digits only")),
   PARTNERBOOST_CID: optional(z.string().regex(/^\d+$/, "digits only")),
+  /** Network APIs (stage C): lib/networks/config.ts. Each network works only with all of its values */
+  CJ_PERSONAL_ACCESS_TOKEN: optional(z.string()),
+  CJ_COMPANY_ID: optional(z.string().regex(/^\d+$/, "digits only")),
+  CJ_WEBSITE_ID: optional(z.string().regex(/^\d+$/, "digits only")),
+  RAKUTEN_CLIENT_ID: optional(z.string()),
+  RAKUTEN_CLIENT_SECRET: optional(z.string()),
+  RAKUTEN_SID: optional(z.string().regex(/^\d+$/, "digits only")),
   /** Set by Vercel itself; not set when the site runs on your computer */
   VERCEL_ENV: optional(z.enum(["production", "preview", "development"])),
 });

@@ -136,7 +136,13 @@ export function parseRakutenMerchants(xml: string): NetworkPartner[] {
   return partners;
 }
 
-/** Partnerships v1 (JSON): the active partnerships, with the advertiser's network */
+/** The Rakuten network we import from: the US one */
+export const RAKUTEN_US_NETWORK = 1;
+
+/**
+ * Partnerships v1 (JSON): the active partnerships in the US network. Others
+ * (Famous Footwear Canada…) are left out: their offers are not for our visitors.
+ */
 export function parseRakutenPartnerships(json: unknown): {
   partners: NetworkPartner[];
   total: number;
@@ -149,6 +155,7 @@ export function parseRakutenPartnerships(json: unknown): {
     if (!isNode(entry) || entry.status !== "active") continue;
     const advertiser = entry.advertiser;
     if (!isNode(advertiser)) continue;
+    if (advertiser.network !== RAKUTEN_US_NETWORK) continue;
     const { id, name } = advertiser;
     const advertiserId =
       typeof id === "number" || typeof id === "string" ? String(id) : "";
@@ -167,4 +174,19 @@ export function parseRakutenPartnerships(json: unknown): {
       ? metadata.total
       : partners.length;
   return { partners, total };
+}
+
+/** The answer of POST /token: the access token and how long it lives */
+export function readRakutenToken(json: unknown): {
+  accessToken: string;
+  expiresInMs: number;
+} {
+  if (!isNode(json) || typeof json.access_token !== "string") {
+    throw new Error("Rakuten token answer has no access_token");
+  }
+  const seconds =
+    typeof json.expires_in === "number" && json.expires_in > 0
+      ? json.expires_in
+      : 3600;
+  return { accessToken: json.access_token, expiresInMs: seconds * 1000 };
 }
