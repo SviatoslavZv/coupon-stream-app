@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
@@ -88,7 +88,10 @@ export type Database = {
           gender: string | null
           id: string
           image_url: string | null
+          landing_url: string | null
           last_verified_at: string | null
+          network_offer_id: string | null
+          source: string
           starts_at: string | null
           store_id: string
           subcategory: string | null
@@ -111,7 +114,10 @@ export type Database = {
           gender?: string | null
           id?: string
           image_url?: string | null
+          landing_url?: string | null
           last_verified_at?: string | null
+          network_offer_id?: string | null
+          source?: string
           starts_at?: string | null
           store_id: string
           subcategory?: string | null
@@ -133,7 +139,10 @@ export type Database = {
           gender?: string | null
           id?: string
           image_url?: string | null
+          landing_url?: string | null
           last_verified_at?: string | null
+          network_offer_id?: string | null
+          source?: string
           starts_at?: string | null
           store_id?: string
           subcategory?: string | null
@@ -148,6 +157,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "brands"
             referencedColumns: ["label"]
+          },
+          {
+            foreignKeyName: "coupons_network_offer_id_fkey"
+            columns: ["network_offer_id"]
+            isOneToOne: true
+            referencedRelation: "network_offers"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "coupons_store_id_fkey"
@@ -219,7 +235,7 @@ export type Database = {
           category: string | null
           created_at: string
           event_slug: string | null
-          faq: Json
+          faq: NonNullable<Json>
           gender: string | null
           how_to_choose: string | null
           id: string
@@ -236,7 +252,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           event_slug?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           gender?: string | null
           how_to_choose?: string | null
           id?: string
@@ -252,7 +268,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           event_slug?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           gender?: string | null
           how_to_choose?: string | null
           id?: string
@@ -265,6 +281,87 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      network_offers: {
+        Row: {
+          advertiser_id: string
+          click_url: string
+          code: string | null
+          content_hash: string
+          countries: string[]
+          decided_by: string
+          description: string | null
+          ends_at: string | null
+          external_id: string
+          first_seen_at: string
+          id: string
+          landing_url: string | null
+          last_seen_at: string
+          network: string
+          raw: NonNullable<Json>
+          reason: string | null
+          starts_at: string | null
+          status: string
+          store_network_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          advertiser_id: string
+          click_url: string
+          code?: string | null
+          content_hash: string
+          countries?: string[]
+          decided_by?: string
+          description?: string | null
+          ends_at?: string | null
+          external_id: string
+          first_seen_at?: string
+          id?: string
+          landing_url?: string | null
+          last_seen_at?: string
+          network: string
+          raw?: NonNullable<Json>
+          reason?: string | null
+          starts_at?: string | null
+          status: string
+          store_network_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          advertiser_id?: string
+          click_url?: string
+          code?: string | null
+          content_hash?: string
+          countries?: string[]
+          decided_by?: string
+          description?: string | null
+          ends_at?: string | null
+          external_id?: string
+          first_seen_at?: string
+          id?: string
+          landing_url?: string | null
+          last_seen_at?: string
+          network?: string
+          raw?: NonNullable<Json>
+          reason?: string | null
+          starts_at?: string | null
+          status?: string
+          store_network_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "network_offers_store_network_id_fkey"
+            columns: ["store_network_id"]
+            isOneToOne: false
+            referencedRelation: "store_networks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shop_links: {
         Row: {
@@ -339,6 +436,54 @@ export type Database = {
           },
         ]
       }
+      store_networks: {
+        Row: {
+          advertiser_id: string
+          advertiser_name: string | null
+          created_at: string
+          id: string
+          import_mode: string
+          last_seen_at: string | null
+          network: string
+          relationship: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          advertiser_id: string
+          advertiser_name?: string | null
+          created_at?: string
+          id?: string
+          import_mode?: string
+          last_seen_at?: string | null
+          network: string
+          relationship?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          advertiser_id?: string
+          advertiser_name?: string | null
+          created_at?: string
+          id?: string
+          import_mode?: string
+          last_seen_at?: string | null
+          network?: string
+          relationship?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_networks_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stores: {
         Row: {
           about: string | null
@@ -348,11 +493,12 @@ export type Database = {
           banner_url: string | null
           banner_width: number | null
           created_at: string | null
-          faq: Json
+          faq: NonNullable<Json>
           id: string
           logo_url: string
           name: string
           slug: string
+          source: string
           updated_at: string | null
           website_url: string | null
         }
@@ -365,11 +511,12 @@ export type Database = {
           banner_url?: string | null
           banner_width?: number | null
           created_at?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           id?: string
           logo_url: string
           name: string
           slug: string
+          source?: string
           updated_at?: string | null
           website_url?: string | null
         }
@@ -381,11 +528,12 @@ export type Database = {
           banner_url?: string | null
           banner_width?: number | null
           created_at?: string | null
-          faq?: Json
+          faq?: NonNullable<Json>
           id?: string
           logo_url?: string
           name?: string
           slug?: string
+          source?: string
           updated_at?: string | null
           website_url?: string | null
         }
@@ -400,7 +548,7 @@ export type Database = {
         Args: { p_days?: number }
         Returns: {
           clicks: number
-          country: string | null
+          country: string
           kind: string
           verdict: string
         }[]
