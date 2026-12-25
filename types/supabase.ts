@@ -544,6 +544,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      brand_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          label: string
+          last_modified: string
+          offer_count: number
+          slug: string
+        }[]
+      }
+      category_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          last_modified: string
+          offer_count: number
+        }[]
+      }
       click_log_summary: {
         Args: { p_days?: number }
         Returns: {
@@ -564,6 +581,18 @@ export type Database = {
       move_guide_item: {
         Args: { p_delta?: number; p_item_id: string; p_position?: number }
         Returns: number
+      }
+      store_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          last_modified: string
+          live_labels: string[]
+          logo_url: string
+          name: string
+          offer_count: number
+          slug: string
+        }[]
       }
     }
     Enums: {

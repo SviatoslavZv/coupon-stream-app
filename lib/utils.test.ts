@@ -2,16 +2,23 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  couponChangedAt,
   firstHttpsUrl,
   isCouponExpired,
   isCouponLive,
   isCouponStarted,
   isHttpsUrl,
   isoDateInDays,
-  laterDate,
   looksLikeLink,
+  todayUtc,
 } from "@/lib/utils";
+
+describe("todayUtc", () => {
+  it("gives the UTC date, not the local one", () => {
+    expect(todayUtc(new Date("2026-12-25T21:30:00Z"))).toBe("2026-12-25");
+    // Ten past midnight in Kyiv on the 25th is still the 24th in UTC
+    expect(todayUtc(new Date("2026-12-25T00:10:00+02:00"))).toBe("2026-12-24");
+  });
+});
 
 describe("isoDateInDays", () => {
   it("counts days forward and back across a month end", () => {
@@ -99,48 +106,6 @@ describe("firstHttpsUrl", () => {
 
   it("returns null when no link is good", () => {
     expect(firstHttpsUrl([null, undefined, "not a link"])).toBeNull();
-  });
-});
-
-describe("laterDate", () => {
-  it("picks the later date and survives a missing one", () => {
-    expect(laterDate("2026-12-01T10:00:00Z", "2026-12-03T00:00:00Z")).toBe(
-      "2026-12-03T00:00:00Z",
-    );
-    expect(laterDate(null, "2026-12-03T00:00:00Z")).toBe(
-      "2026-12-03T00:00:00Z",
-    );
-    expect(laterDate(undefined, null)).toBeUndefined();
-  });
-});
-
-describe("couponChangedAt", () => {
-  const now = new Date("2026-12-15T06:00:00Z");
-
-  it("uses the start day when the coupon went live after its last edit", () => {
-    expect(
-      couponChangedAt(
-        {
-          updated_at: "2026-12-10T12:00:00Z",
-          created_at: "2026-12-10T12:00:00Z",
-          starts_at: "2026-12-15",
-        },
-        now,
-      ),
-    ).toBe("2026-12-15T00:00:00.000Z");
-  });
-
-  it("ignores a start day that has not come yet", () => {
-    expect(
-      couponChangedAt(
-        {
-          updated_at: "2026-12-10T12:00:00Z",
-          created_at: "2026-12-10T12:00:00Z",
-          starts_at: "2026-12-20",
-        },
-        now,
-      ),
-    ).toBe("2026-12-10T12:00:00Z");
   });
 });
 

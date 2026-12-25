@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CATEGORIES } from "@/lib/constants/taxonomy";
-import { getCouponsByCategory, extractFilterOptions } from "@/lib/coupons";
+import { extractFilterOptions, getCouponsByCategory } from "@/lib/coupons";
+import { filterCategoryCoupons } from "@/lib/coupon-filters";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CategoryStructuredData from "@/components/seo/CategoryStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
@@ -29,7 +30,7 @@ export async function generateMetadata({
     return notFoundMetadata("Category Not Found");
   }
 
-  const allCoupons = await getCouponsByCategory(lowerSlug, {});
+  const allCoupons = await getCouponsByCategory(lowerSlug);
   const { title, description } = buildPageSnippet({
     name: category.label,
     coupons: allCoupons,
@@ -66,7 +67,7 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const allCategoryCoupons = await getCouponsByCategory(slug, {});
+  const allCategoryCoupons = await getCouponsByCategory(category.slug);
   const filterOptions = extractFilterOptions(allCategoryCoupons);
 
   // Is at least one filter active?
@@ -74,8 +75,9 @@ export default async function CategoryPage({
     filters.subcategory || filters.gender || filters.brand,
   );
 
+  // One database query per category: the filters work on the loaded list
   const displayedCoupons = hasActiveFilters
-    ? await getCouponsByCategory(slug, filters)
+    ? filterCategoryCoupons(allCategoryCoupons, filters)
     : allCategoryCoupons;
 
   const basePath = `/category/${slug}`;

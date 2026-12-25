@@ -100,37 +100,6 @@ export function isCouponLive(
   return isCouponStarted(startsAt, now) && !isCouponExpired(expiresAt, now);
 }
 
-/** The later of two dates (ISO strings); undefined only when both are missing. */
-export function laterDate(
-  a: string | null | undefined,
-  b: string | null | undefined,
-): string | undefined {
-  if (!a) return b ?? undefined;
-  if (!b) return a;
-  return new Date(a) > new Date(b) ? a : b;
-}
-
-/**
- * When a coupon last changed what a page shows: its last edit, or its start day
- * if that came later (a coupon that went live today changes the page today,
- * though nobody edited it). Feeds the sitemap and IndexNow.
- */
-export function couponChangedAt(
-  row: {
-    updated_at: string | null;
-    created_at: string | null;
-    starts_at: string | null;
-  },
-  now: Date = new Date(),
-): string | undefined {
-  const edited = row.updated_at ?? row.created_at;
-  const started =
-    row.starts_at && isCouponStarted(row.starts_at, now)
-      ? new Date(row.starts_at).toISOString()
-      : null;
-  return laterDate(edited, started);
-}
-
 export function truncateAtWord(text: string, maxLength: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= maxLength) return clean;
@@ -163,6 +132,11 @@ export function isoDateInDays(days: number, from: Date = new Date()): string {
   const date = new Date(from.getTime());
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+/** Today's date in UTC ("2026-12-25"): the day coupons start and expire by */
+export function todayUtc(now: Date = new Date()): string {
+  return isoDateInDays(0, now);
 }
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;

@@ -3,14 +3,8 @@
 import { getPublicClient } from "@/lib/supabase/public";
 import { cache } from "react";
 import { CATEGORIES, taxonomyLabel } from "@/lib/constants/taxonomy";
-import { getBrands } from "@/lib/brands";
 import { toCouponType, type CouponType } from "@/lib/constants/coupons";
-import {
-  couponChangedAt,
-  isCouponLive,
-  isCouponStarted,
-  laterDate,
-} from "@/lib/utils";
+import { isCouponStarted, todayUtc } from "@/lib/utils";
 import { compareCoupons, type CouponOrder } from "@/lib/discount-rank";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
@@ -46,35 +40,12 @@ function mapCoupon(row: CouponRow): Coupon {
   };
 }
 
-type DatedCouponRow = {
-  starts_at: string | null;
-  expires_at: string;
-  updated_at: string | null;
-  created_at: string | null;
-};
-
 /**
- * Live coupons grouped by one field (brand, category): how many, and when the
- * group last changed (an edit or a coupon going live), for the sitemap.
+ * PostgREST filter for "started": no start date, or a start not after today.
+ * Together with expires_at >= today this is lib/utils.ts isCouponLive, in SQL.
  */
-function summarizeLiveCoupons<Row extends DatedCouponRow>(
-  rows: readonly Row[],
-  keyOf: (row: Row) => string | null,
-): Map<string, { count: number; lastModified?: string }> {
-  const summary = new Map<string, { count: number; lastModified?: string }>();
-
-  for (const row of rows) {
-    const key = keyOf(row);
-    if (!key || !isCouponLive(row.starts_at, row.expires_at)) continue;
-
-    const existing = summary.get(key);
-    summary.set(key, {
-      count: (existing?.count ?? 0) + 1,
-      lastModified: laterDate(existing?.lastModified, couponChangedAt(row)),
-    });
-  }
-
-  return summary;
+function startedBy(today: string): string {
+  return `starts_at.is.null,starts_at.lte.${today}`;
 }
 
 // cache(): generateMetadata and the page ask for the same store, the database is asked once
@@ -164,38 +135,28 @@ export interface CategoryCoupon {
   brandSlug: string | null;
 }
 
+/**
+ * Every live coupon of a category, best first. One query per category: the
+ * page filters this list in memory (filterCategoryCoupons), so a filter click
+ * does not ask the database again.
+ */
 export const getCouponsByCategory = cache(
-  async (
-    category: string,
-    filters: { subcategory?: string; gender?: string; brand?: string },
-  ): Promise<CategoryCoupon[]> => {
-    const supabase = getPublicClient();
-
-    let query = supabase
+  async (category: string): Promise<CategoryCoupon[]> => {
+    const today = todayUtc();
+    const { data, error } = await getPublicClient()
       .from("coupons")
       .select(
-        "id, type, discount_label, title, subcategory, gender, brand, starts_at, expires_at, stores(name, slug), brands(slug)",
+        "id, type, discount_label, title, subcategory, gender, brand, expires_at, stores(name, slug), brands(slug)",
       )
-      .eq("category", category.toLowerCase());
-
-    if (filters.subcategory) {
-      query = query.eq("subcategory", filters.subcategory);
-    }
-    if (filters.gender) {
-      query = query.eq("gender", filters.gender);
-    }
-    if (filters.brand) {
-      query = query.eq("brand", filters.brand);
-    }
-
-    const { data, error } = await query;
+      .eq("category", category.toLowerCase())
+      .gte("expires_at", today)
+      .or(startedBy(today));
 
     if (error) {
       throw new Error(`Failed to fetch category coupons: ${error.message}`);
     }
 
     return data
-      .filter((row) => isCouponLive(row.starts_at, row.expires_at))
       .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
@@ -253,32 +214,24 @@ export interface BrandCoupon {
   category: string | null;
 }
 
+/** Every live coupon of a brand, best first; the page filters by category in memory */
 export const getCouponsByBrand = cache(
-  async (
-    brand: string,
-    filters: { category?: string },
-  ): Promise<BrandCoupon[]> => {
-    const supabase = getPublicClient();
-
-    let query = supabase
+  async (brand: string): Promise<BrandCoupon[]> => {
+    const today = todayUtc();
+    const { data, error } = await getPublicClient()
       .from("coupons")
       .select(
-        "id, type, discount_label, title, category, starts_at, expires_at, stores(name, slug)",
+        "id, type, discount_label, title, category, expires_at, stores(name, slug)",
       )
-      .eq("brand", brand);
-
-    if (filters.category) {
-      query = query.eq("category", filters.category);
-    }
-
-    const { data, error } = await query;
+      .eq("brand", brand)
+      .gte("expires_at", today)
+      .or(startedBy(today));
 
     if (error) {
       throw new Error(`Failed to fetch brand coupons: ${error.message}`);
     }
 
     return data
-      .filter((row) => isCouponLive(row.starts_at, row.expires_at))
       .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
       .map((row) => ({
         id: row.id,
@@ -291,6 +244,7 @@ export const getCouponsByBrand = cache(
       }));
   },
 );
+
 export function extractCategoryOptions(
   coupons: { category: string | null }[],
 ): FilterOption[] {
@@ -304,31 +258,22 @@ export interface BrandSummary {
   lastModified?: string;
 }
 
+/** Brands with live offers, A to Z, counted by the database (brand_summaries) */
 export async function getBrandsWithCoupons(): Promise<BrandSummary[]> {
-  const supabase = getPublicClient();
-
-  const [{ data, error }, brands] = await Promise.all([
-    supabase
-      .from("coupons")
-      .select("brand, starts_at, expires_at, updated_at, created_at")
-      .not("brand", "is", null),
-    getBrands(),
-  ]);
+  const { data, error } = await getPublicClient()
+    .rpc("brand_summaries")
+    .order("label");
 
   if (error) {
     throw new Error(`Failed to fetch brands: ${error.message}`);
   }
 
-  const brandMeta = summarizeLiveCoupons(data, (row) => row.brand);
-
-  return brands
-    .filter((b) => brandMeta.has(b.label))
-    .map((b) => ({
-      slug: b.slug,
-      label: b.label,
-      count: brandMeta.get(b.label)?.count ?? 0,
-      lastModified: brandMeta.get(b.label)?.lastModified,
-    }));
+  return data.map((row) => ({
+    slug: row.slug,
+    label: row.label,
+    count: row.offer_count,
+    lastModified: row.last_modified ?? undefined,
+  }));
 }
 
 export interface CategorySummary {
@@ -338,24 +283,26 @@ export interface CategorySummary {
   lastModified?: string;
 }
 
+/** Categories with live offers, in taxonomy order, counted by the database (category_summaries) */
 export async function getCategoriesWithCoupons(): Promise<CategorySummary[]> {
-  const supabase = getPublicClient();
-
-  const { data, error } = await supabase
-    .from("coupons")
-    .select("category, starts_at, expires_at, updated_at, created_at")
-    .not("category", "is", null);
+  const { data, error } = await getPublicClient().rpc("category_summaries");
 
   if (error) {
     throw new Error(`Failed to fetch categories: ${error.message}`);
   }
 
-  const categoryMeta = summarizeLiveCoupons(data, (row) => row.category);
-
-  return CATEGORIES.filter((c) => categoryMeta.has(c.slug)).map((c) => ({
-    slug: c.slug,
-    label: c.label,
-    count: categoryMeta.get(c.slug)?.count ?? 0,
-    lastModified: categoryMeta.get(c.slug)?.lastModified,
-  }));
+  const bySlug = new Map(data.map((row) => [row.category, row]));
+  return CATEGORIES.flatMap((category) => {
+    const row = bySlug.get(category.slug);
+    return row
+      ? [
+          {
+            slug: category.slug,
+            label: category.label,
+            count: row.offer_count,
+            lastModified: row.last_modified ?? undefined,
+          },
+        ]
+      : [];
+  });
 }

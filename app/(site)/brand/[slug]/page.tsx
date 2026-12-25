@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBrandBySlug } from "@/lib/brands";
-import { getCouponsByBrand, extractCategoryOptions } from "@/lib/coupons";
+import { extractCategoryOptions, getCouponsByBrand } from "@/lib/coupons";
+import { filterBrandCoupons } from "@/lib/coupon-filters";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BrandStructuredData from "@/components/seo/BrandStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
@@ -32,7 +33,7 @@ export async function generateMetadata({
     return notFoundMetadata("Brand Not Found");
   }
 
-  const allCoupons = await getCouponsByBrand(brand.label, {});
+  const allCoupons = await getCouponsByBrand(brand.label);
   const { title, description } = buildPageSnippet({
     name: brand.label,
     coupons: allCoupons,
@@ -65,13 +66,14 @@ export default async function BrandPage({
     notFound();
   }
 
-  const allBrandCoupons = await getCouponsByBrand(brand.label, {});
+  const allBrandCoupons = await getCouponsByBrand(brand.label);
   const categoryOptions = extractCategoryOptions(allBrandCoupons);
 
   const hasActiveFilters = Boolean(category);
 
+  // One database query per brand: the category filter works on the loaded list
   const displayedCoupons = hasActiveFilters
-    ? await getCouponsByBrand(brand.label, { category })
+    ? filterBrandCoupons(allBrandCoupons, category)
     : allBrandCoupons;
 
   const basePath = `/brand/${slug}`;
