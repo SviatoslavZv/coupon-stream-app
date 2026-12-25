@@ -1,53 +1,42 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { Store } from "@/types";
+import { useStoreIndex } from "@/components/layout/useStoreIndex";
+import { popularStores, searchStores } from "@/lib/store-index";
 
 interface StoreSearchProps {
-  stores: Store[];
   isMobileOverlay?: boolean;
   onCloseMobile?: () => void;
 }
 
 export default function StoreSearch({
-  stores,
   isMobileOverlay = false,
   onCloseMobile,
 }: StoreSearchProps) {
   const [query, setQuery] = useState("");
-  const [filteredStores, setFilteredStores] = useState<Store[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { state, load } = useStoreIndex();
 
-  // Focus the input when the mobile overlay opens
+  // Typing stays responsive: the list is filtered with the deferred query
+  const deferredQuery = useDeferredValue(query);
+  const stores = state.status === "ready" ? state.stores : [];
+  const filteredStores = searchStores(stores, deferredQuery);
+  const isLoading = state.status === "idle" || state.status === "loading";
+
+  // The mobile overlay opens with the cursor in the box: load the list at once
   useEffect(() => {
-    if (isMobileOverlay && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isMobileOverlay]);
+    if (!isMobileOverlay) return;
+    inputRef.current?.focus();
+    load();
+  }, [isMobileOverlay, load]);
 
-  // Filtering inside a transition so typing stays responsive
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setQuery(val);
-
-    if (!val.trim()) {
-      setFilteredStores([]);
-      setIsOpen(false);
-      return;
-    }
-
-    startTransition(() => {
-      const matches = stores.filter((store) =>
-        store.name.toLowerCase().includes(val.toLowerCase()),
-      );
-      setFilteredStores(matches.slice(0, 8)); // Show at most 8 results
-      setIsOpen(true);
-    });
+    setQuery(e.target.value);
+    setIsOpen(Boolean(e.target.value.trim()));
   };
 
   const handleSelect = () => {
@@ -73,9 +62,7 @@ export default function StoreSearch({
   }, [isMobileOverlay]);
 
   // Most popular stores for a quick pick, sorted by number of offers
-  const popularStores = [...stores]
-    .sort((a, b) => b.offerCount - a.offerCount)
-    .slice(0, 5);
+  const popular = popularStores(stores);
 
   return (
     <div
@@ -90,6 +77,7 @@ export default function StoreSearch({
           type="text"
           value={query}
           onChange={handleSearch}
+          onFocus={load}
           placeholder="Search stores (e.g. Nike, ASOS)..."
           className="w-full rounded-full border border-line bg-white py-2.5 pl-10 pr-10 text-sm text-ink placeholder:text-ink/40 focus:border-coupon focus:outline-none focus:ring-2 focus:ring-coupon/20 transition-all"
         />
@@ -112,7 +100,6 @@ export default function StoreSearch({
             type="button"
             onClick={() => {
               setQuery("");
-              setFilteredStores([]);
               setIsOpen(false);
             }}
             className="absolute right-3 text-ink/40 hover:text-ink text-xs p-1"
@@ -138,7 +125,7 @@ export default function StoreSearch({
                 Popular Stores
               </p>
               <div className="flex flex-wrap gap-2">
-                {popularStores.map((store) => (
+                {popular.map((store) => (
                   <Link
                     key={store.slug}
                     href={`/store/${store.slug}`}
@@ -188,12 +175,26 @@ export default function StoreSearch({
             </div>
           )}
 
-          {/* Nothing found */}
-          {query.trim() && filteredStores.length === 0 && !isPending && (
+          {/* The list is still on its way, or could not be loaded */}
+          {query.trim() && isLoading && (
             <div className="p-4 text-center text-xs text-ink/60">
-              No stores found for &quot;{query}&quot;
+              Loading stores…
             </div>
           )}
+          {query.trim() && state.status === "failed" && (
+            <div className="p-4 text-center text-xs text-ink/60">
+              Search is unavailable right now. Try again in a moment.
+            </div>
+          )}
+
+          {/* Nothing found */}
+          {query.trim() &&
+            state.status === "ready" &&
+            filteredStores.length === 0 && (
+              <div className="p-4 text-center text-xs text-ink/60">
+                No stores found for &quot;{query}&quot;
+              </div>
+            )}
         </div>
       )}
     </div>

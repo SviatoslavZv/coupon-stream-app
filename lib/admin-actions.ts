@@ -5,6 +5,7 @@
 // because those may export only the actions themselves.
 
 import "server-only";
+import { STORE_INDEX_PATH } from "@/lib/store-index";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -33,6 +34,7 @@ export function requireFormId(formData: FormData, what: string): string {
  */
 export function revalidateSite(): void {
   revalidatePath("/", "layout");
-  // The sitemap is a route of its own, outside the page layouts
+  // Routes of their own, outside the page layouts
   revalidatePath("/sitemap.xml");
+  revalidatePath(STORE_INDEX_PATH);
 }

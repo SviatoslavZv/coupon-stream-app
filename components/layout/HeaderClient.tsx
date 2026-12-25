@@ -6,18 +6,13 @@ import { usePathname } from "next/navigation";
 import ShareButton from "@/components/ui/ShareButton";
 import StoreSearch from "@/components/layout/StoreSearch";
 import { NAV_LINKS, type NavLink } from "@/lib/constants/navigation";
-import type { Store } from "@/types";
 import { buttonClass } from "@/components/ui/button-styles";
 
 /** The round menu and search toggles on mobile. */
 const ICON_BUTTON_CLASS =
   "flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition active:scale-95";
 
-interface HeaderClientProps {
-  stores: Store[];
-}
-
-export default function HeaderClient({ stores }: HeaderClientProps) {
+export default function HeaderClient() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const pathname = usePathname();
@@ -42,7 +37,7 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
 
           {/* Desktop Search */}
           <div className="hidden flex-1 max-w-md lg:block">
-            <StoreSearch stores={stores} />
+            <StoreSearch />
           </div>
 
           {/* Desktop Nav */}
@@ -188,7 +183,6 @@ export default function HeaderClient({ stores }: HeaderClientProps) {
           </div>
 
           <StoreSearch
-            stores={stores}
             isMobileOverlay={true}
             onCloseMobile={() => setIsSearchOpen(false)}
           />
