@@ -34,3 +34,28 @@ export function filterBrandCoupons(
     ? coupons.filter((coupon) => coupon.category === category)
     : [...coupons];
 }
+
+/** The brand page has one filter */
+export const BRAND_FILTER_KEY = "category";
+
+/** What the filters read from: URLSearchParams or Next's read-only version */
+type AddressParams = Pick<URLSearchParams, "get">;
+
+/** Reads one filter from the address: the first value, or undefined when empty */
+function readParam(params: AddressParams, key: string): string | undefined {
+  return params.get(key)?.trim() || undefined;
+}
+
+/** The category page filters in the address (?subcategory=…&gender=…&brand=…) */
+export function readCategoryFilters(params: AddressParams): CategoryFilters {
+  return {
+    subcategory: readParam(params, "subcategory"),
+    gender: readParam(params, "gender"),
+    brand: readParam(params, "brand"),
+  };
+}
+
+/** The brand page filter in the address (?category=…) */
+export function readBrandFilter(params: AddressParams): string | undefined {
+  return readParam(params, BRAND_FILTER_KEY);
+}

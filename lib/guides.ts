@@ -2,6 +2,7 @@
 
 import { cache } from "react";
 import { getPublicClient } from "@/lib/supabase/public";
+import { CACHE_TAGS, cachedDaily, guideTag } from "@/lib/data-cache";
 import { compareOrder } from "@/lib/guide-order";
 import {
   isHiddenByCheck,
@@ -179,22 +180,26 @@ function mapGuide(row: GuideRow): Guide {
 }
 
 export const getPublishedGuide = cache(
-  async (slug: string): Promise<Guide | null> => {
-    const supabase = getPublicClient();
+  cachedDaily(
+    "guide",
+    async (slug: string): Promise<Guide | null> => {
+      const supabase = getPublicClient();
 
-    const { data, error } = await supabase
-      .from("guides")
-      .select(GUIDE_SELECT)
-      .eq("slug", slug.toLowerCase())
-      .eq("is_published", true)
-      .maybeSingle();
+      const { data, error } = await supabase
+        .from("guides")
+        .select(GUIDE_SELECT)
+        .eq("slug", slug.toLowerCase())
+        .eq("is_published", true)
+        .maybeSingle();
 
-    if (error) {
-      throw new Error(`Failed to fetch guide: ${error.message}`);
-    }
+      if (error) {
+        throw new Error(`Failed to fetch guide: ${error.message}`);
+      }
 
-    return data ? mapGuide(data) : null;
-  },
+      return data ? mapGuide(data) : null;
+    },
+    (slug) => [CACHE_TAGS.guides, guideTag(slug)],
+  ),
 );
 
 /** The photo of a guide item, whichever kind it is: a product link or a coupon. */
@@ -204,28 +209,32 @@ export function guideItemImageUrl(item: GuideItem): string | null {
     : item.coupon.imageUrl;
 }
 
-export async function getPublishedGuides(): Promise<GuideSummary[]> {
-  const supabase = getPublicClient();
+export const getPublishedGuides = cachedDaily(
+  "guides",
+  async (): Promise<GuideSummary[]> => {
+    const supabase = getPublicClient();
 
-  const { data, error } = await supabase
-    .from("guides")
-    .select("slug, title, intro, meta_description, event_slug, updated_at")
-    .eq("is_published", true)
-    .order("updated_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("guides")
+      .select("slug, title, intro, meta_description, event_slug, updated_at")
+      .eq("is_published", true)
+      .order("updated_at", { ascending: false });
 
-  if (error) {
-    throw new Error(`Failed to fetch guides: ${error.message}`);
-  }
+    if (error) {
+      throw new Error(`Failed to fetch guides: ${error.message}`);
+    }
 
-  return data.map((row) => ({
-    slug: row.slug,
-    title: row.title,
-    intro: row.intro,
-    metaDescription: row.meta_description,
-    eventSlug: row.event_slug,
-    updatedAt: row.updated_at,
-  }));
-}
+    return data.map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      intro: row.intro,
+      metaDescription: row.meta_description,
+      eventSlug: row.event_slug,
+      updatedAt: row.updated_at,
+    }));
+  },
+  () => [CACHE_TAGS.guides],
+);
 
 /** Other guides: the same event first, then the rest, up to the limit. */
 export function pickRelatedGuides(

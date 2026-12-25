@@ -5,6 +5,13 @@ import { cache } from "react";
 import { CATEGORIES, taxonomyLabel } from "@/lib/constants/taxonomy";
 import { toCouponType, type CouponType } from "@/lib/constants/coupons";
 import { isCouponStarted, todayUtc } from "@/lib/utils";
+import {
+  CACHE_TAGS,
+  brandTag,
+  cachedDaily,
+  categoryTag,
+  storeTag,
+} from "@/lib/data-cache";
 import { compareCoupons, type CouponOrder } from "@/lib/discount-rank";
 import type { Store, Coupon } from "@/types";
 import type { Tables } from "@/types/supabase";
@@ -48,65 +55,70 @@ function startedBy(today: string): string {
   return `starts_at.is.null,starts_at.lte.${today}`;
 }
 
-// cache(): generateMetadata and the page ask for the same store, the database is asked once
+// cache(): generateMetadata and the page ask for the same store in one request;
+// cachedDaily: every page and function shares the result until the store changes
 export const getStoreWithCoupons = cache(
-  async (
-    slug: string,
-  ): Promise<{
-    store: Pick<
-      Store,
-      | "slug"
-      | "name"
-      | "logoUrl"
-      | "bannerUrl"
-      | "bannerLink"
-      | "bannerWidth"
-      | "bannerHeight"
-    > & {
-      /** Plain text (lib/plain-text.ts) for "About <Store>"; null when not written */
-      about: string | null;
-      /** Questions written for this store, shown before the shared ones */
-      faq: FaqItem[];
-    };
-    coupons: Coupon[];
-  } | null> => {
-    const supabase = getPublicClient();
+  cachedDaily(
+    "store-page",
+    async (
+      slug: string,
+    ): Promise<{
+      store: Pick<
+        Store,
+        | "slug"
+        | "name"
+        | "logoUrl"
+        | "bannerUrl"
+        | "bannerLink"
+        | "bannerWidth"
+        | "bannerHeight"
+      > & {
+        /** Plain text (lib/plain-text.ts) for "About <Store>"; null when not written */
+        about: string | null;
+        /** Questions written for this store, shown before the shared ones */
+        faq: FaqItem[];
+      };
+      coupons: Coupon[];
+    } | null> => {
+      const supabase = getPublicClient();
 
-    const { data, error } = await supabase
-      .from("stores")
-      .select(
-        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, about, faq, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url)",
-      )
-      .eq("slug", slug.toLowerCase())
-      .maybeSingle();
+      const { data, error } = await supabase
+        .from("stores")
+        .select(
+          "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, about, faq, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url)",
+        )
+        .eq("slug", slug.toLowerCase())
+        .maybeSingle();
 
-    if (error) {
-      throw new Error(`Failed to fetch store: ${error.message}`);
-    }
+      if (error) {
+        throw new Error(`Failed to fetch store: ${error.message}`);
+      }
 
-    if (!data) {
-      return null;
-    }
+      if (!data) {
+        return null;
+      }
 
-    return {
-      store: {
-        slug: data.slug,
-        name: data.name,
-        logoUrl: data.logo_url,
-        bannerUrl: data.banner_url,
-        bannerLink: data.banner_link,
-        bannerWidth: data.banner_width,
-        bannerHeight: data.banner_height,
-        about: data.about,
-        faq: readStoredFaq(data.faq),
-      },
-      // A coupon added ahead of its start stays off the page until that day
-      coupons: data.coupons
-        .filter((coupon) => isCouponStarted(coupon.starts_at))
-        .map(mapCoupon)
-        .sort(compareCoupons),
-    };
-  },
+      return {
+        store: {
+          slug: data.slug,
+          name: data.name,
+          logoUrl: data.logo_url,
+          bannerUrl: data.banner_url,
+          bannerLink: data.banner_link,
+          bannerWidth: data.banner_width,
+          bannerHeight: data.banner_height,
+          about: data.about,
+          faq: readStoredFaq(data.faq),
+        },
+        // A coupon added ahead of its start stays off the page until that day
+        coupons: data.coupons
+          .filter((coupon) => isCouponStarted(coupon.starts_at))
+          .map(mapCoupon)
+          .sort(compareCoupons),
+      };
+    },
+    (slug) => [CACHE_TAGS.stores, storeTag(slug)],
+  ),
 );
 
 /** A coupon row as the list order needs it (category and brand pages) */
@@ -141,37 +153,41 @@ export interface CategoryCoupon {
  * does not ask the database again.
  */
 export const getCouponsByCategory = cache(
-  async (category: string): Promise<CategoryCoupon[]> => {
-    const today = todayUtc();
-    const { data, error } = await getPublicClient()
-      .from("coupons")
-      .select(
-        "id, type, discount_label, title, subcategory, gender, brand, expires_at, stores(name, slug), brands(slug)",
-      )
-      .eq("category", category.toLowerCase())
-      .gte("expires_at", today)
-      .or(startedBy(today));
+  cachedDaily(
+    "category-coupons",
+    async (category: string): Promise<CategoryCoupon[]> => {
+      const today = todayUtc();
+      const { data, error } = await getPublicClient()
+        .from("coupons")
+        .select(
+          "id, type, discount_label, title, subcategory, gender, brand, expires_at, stores(name, slug), brands(slug)",
+        )
+        .eq("category", category.toLowerCase())
+        .gte("expires_at", today)
+        .or(startedBy(today));
 
-    if (error) {
-      throw new Error(`Failed to fetch category coupons: ${error.message}`);
-    }
+      if (error) {
+        throw new Error(`Failed to fetch category coupons: ${error.message}`);
+      }
 
-    return data
-      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
-      .map((row) => ({
-        id: row.id,
-        type: toCouponType(row.type),
-        discountLabel: row.discount_label,
-        title: row.title,
-        storeName: row.stores?.name ?? "Unknown store",
-        storeSlug: row.stores?.slug ?? "",
-        subcategory: row.subcategory,
-        gender: row.gender,
-        brand: row.brand,
-        // coupons.brand points at brands.label, so the brand page address comes with the coupon
-        brandSlug: row.brands?.slug ?? null,
-      }));
-  },
+      return data
+        .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
+        .map((row) => ({
+          id: row.id,
+          type: toCouponType(row.type),
+          discountLabel: row.discount_label,
+          title: row.title,
+          storeName: row.stores?.name ?? "Unknown store",
+          storeSlug: row.stores?.slug ?? "",
+          subcategory: row.subcategory,
+          gender: row.gender,
+          brand: row.brand,
+          // coupons.brand points at brands.label, so the brand page address comes with the coupon
+          brandSlug: row.brands?.slug ?? null,
+        }));
+    },
+    (category) => [categoryTag(category)],
+  ),
 );
 
 export interface FilterOption {
@@ -216,33 +232,37 @@ export interface BrandCoupon {
 
 /** Every live coupon of a brand, best first; the page filters by category in memory */
 export const getCouponsByBrand = cache(
-  async (brand: string): Promise<BrandCoupon[]> => {
-    const today = todayUtc();
-    const { data, error } = await getPublicClient()
-      .from("coupons")
-      .select(
-        "id, type, discount_label, title, category, expires_at, stores(name, slug)",
-      )
-      .eq("brand", brand)
-      .gte("expires_at", today)
-      .or(startedBy(today));
+  cachedDaily(
+    "brand-coupons",
+    async (brand: string): Promise<BrandCoupon[]> => {
+      const today = todayUtc();
+      const { data, error } = await getPublicClient()
+        .from("coupons")
+        .select(
+          "id, type, discount_label, title, category, expires_at, stores(name, slug)",
+        )
+        .eq("brand", brand)
+        .gte("expires_at", today)
+        .or(startedBy(today));
 
-    if (error) {
-      throw new Error(`Failed to fetch brand coupons: ${error.message}`);
-    }
+      if (error) {
+        throw new Error(`Failed to fetch brand coupons: ${error.message}`);
+      }
 
-    return data
-      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
-      .map((row) => ({
-        id: row.id,
-        type: toCouponType(row.type),
-        discountLabel: row.discount_label,
-        title: row.title,
-        storeName: row.stores?.name ?? "Unknown store",
-        storeSlug: row.stores?.slug ?? "",
-        category: row.category,
-      }));
-  },
+      return data
+        .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
+        .map((row) => ({
+          id: row.id,
+          type: toCouponType(row.type),
+          discountLabel: row.discount_label,
+          title: row.title,
+          storeName: row.stores?.name ?? "Unknown store",
+          storeSlug: row.stores?.slug ?? "",
+          category: row.category,
+        }));
+    },
+    (brand) => [brandTag(brand)],
+  ),
 );
 
 export function extractCategoryOptions(
@@ -259,22 +279,26 @@ export interface BrandSummary {
 }
 
 /** Brands with live offers, A to Z, counted by the database (brand_summaries) */
-export async function getBrandsWithCoupons(): Promise<BrandSummary[]> {
-  const { data, error } = await getPublicClient()
-    .rpc("brand_summaries")
-    .order("label");
+export const getBrandsWithCoupons = cachedDaily(
+  "brand-summaries",
+  async (): Promise<BrandSummary[]> => {
+    const { data, error } = await getPublicClient()
+      .rpc("brand_summaries")
+      .order("label");
 
-  if (error) {
-    throw new Error(`Failed to fetch brands: ${error.message}`);
-  }
+    if (error) {
+      throw new Error(`Failed to fetch brands: ${error.message}`);
+    }
 
-  return data.map((row) => ({
-    slug: row.slug,
-    label: row.label,
-    count: row.offer_count,
-    lastModified: row.last_modified ?? undefined,
-  }));
-}
+    return data.map((row) => ({
+      slug: row.slug,
+      label: row.label,
+      count: row.offer_count,
+      lastModified: row.last_modified ?? undefined,
+    }));
+  },
+  () => [CACHE_TAGS.offerSummaries],
+);
 
 export interface CategorySummary {
   slug: string;
@@ -284,25 +308,29 @@ export interface CategorySummary {
 }
 
 /** Categories with live offers, in taxonomy order, counted by the database (category_summaries) */
-export async function getCategoriesWithCoupons(): Promise<CategorySummary[]> {
-  const { data, error } = await getPublicClient().rpc("category_summaries");
+export const getCategoriesWithCoupons = cachedDaily(
+  "category-summaries",
+  async (): Promise<CategorySummary[]> => {
+    const { data, error } = await getPublicClient().rpc("category_summaries");
 
-  if (error) {
-    throw new Error(`Failed to fetch categories: ${error.message}`);
-  }
+    if (error) {
+      throw new Error(`Failed to fetch categories: ${error.message}`);
+    }
 
-  const bySlug = new Map(data.map((row) => [row.category, row]));
-  return CATEGORIES.flatMap((category) => {
-    const row = bySlug.get(category.slug);
-    return row
-      ? [
-          {
-            slug: category.slug,
-            label: category.label,
-            count: row.offer_count,
-            lastModified: row.last_modified ?? undefined,
-          },
-        ]
-      : [];
-  });
-}
+    const bySlug = new Map(data.map((row) => [row.category, row]));
+    return CATEGORIES.flatMap((category) => {
+      const row = bySlug.get(category.slug);
+      return row
+        ? [
+            {
+              slug: category.slug,
+              label: category.label,
+              count: row.offer_count,
+              lastModified: row.last_modified ?? undefined,
+            },
+          ]
+        : [];
+    });
+  },
+  () => [CACHE_TAGS.offerSummaries],
+);

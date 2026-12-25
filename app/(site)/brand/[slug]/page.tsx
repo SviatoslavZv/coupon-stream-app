@@ -1,42 +1,41 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getBrandBySlug } from "@/lib/brands";
 import { extractCategoryOptions, getCouponsByBrand } from "@/lib/coupons";
-import { filterBrandCoupons } from "@/lib/coupon-filters";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BrandStructuredData from "@/components/seo/BrandStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import SitePage from "@/components/layout/SitePage";
-import FilterRow from "@/components/coupons/FilterRow";
-import ListingHeader from "@/components/coupons/ListingHeader";
-import CouponSummaryList from "@/components/coupons/CouponSummaryList";
-import { buildFilterHref } from "@/lib/filter-url";
-import { pluralize } from "@/lib/utils";
-import {
-  buildPageSnippet,
-  snippetMonths,
-  storesPhrase,
-} from "@/lib/page-snippet";
+import BrandListing from "@/components/coupons/BrandListing";
+import BrandListingView, {
+  type BrandListingProps,
+} from "@/components/coupons/BrandListingView";
+import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
+
+/**
+ * Brand pages are built on their first visit and then served from the CDN,
+ * like store pages. The category filter (?category=…) narrows the list in the
+ * browser (BrandListing), so a filtered visit runs no function and no query.
+ */
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const query = await searchParams;
-  const brand = await getBrandBySlug(slug);
+  const brand = await getBrandBySlug((await params).slug);
 
   if (!brand) {
     return notFoundMetadata("Brand Not Found");
   }
 
-  const allCoupons = await getCouponsByBrand(brand.label);
   const { title, description } = buildPageSnippet({
     name: brand.label,
-    coupons: allCoupons,
+    coupons: await getCouponsByBrand(brand.label),
     namesStores: true,
     ...snippetMonths(),
   });
@@ -45,45 +44,34 @@ export async function generateMetadata({
     title,
     description,
     path: `/brand/${brand.slug}`,
-    // Filtered versions repeat the main page: keep only the main one in search
-    noindex: Object.keys(query).length > 0,
   });
 }
 
 export default async function BrandPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ category?: string }>;
 }) {
-  const { slug } = await params;
-  const { category } = await searchParams;
-
-  const brand = await getBrandBySlug(slug);
+  const brand = await getBrandBySlug((await params).slug);
 
   if (!brand) {
     notFound();
   }
 
-  const allBrandCoupons = await getCouponsByBrand(brand.label);
-  const categoryOptions = extractCategoryOptions(allBrandCoupons);
-
-  const hasActiveFilters = Boolean(category);
-
-  // One database query per brand: the category filter works on the loaded list
-  const displayedCoupons = hasActiveFilters
-    ? filterBrandCoupons(allBrandCoupons, category)
-    : allBrandCoupons;
-
-  const basePath = `/brand/${slug}`;
+  const coupons = await getCouponsByBrand(brand.label);
+  const listing: BrandListingProps = {
+    title: `${brand.label} Deals`,
+    basePath: `/brand/${brand.slug}`,
+    coupons,
+    categoryOptions: extractCategoryOptions(coupons),
+  };
 
   return (
     <SitePage width="wide">
       <BrandStructuredData
         brandName={brand.label}
-        brandSlug={slug}
-        coupons={displayedCoupons}
+        brandSlug={brand.slug}
+        coupons={coupons}
       />
 
       <Breadcrumbs
@@ -94,32 +82,12 @@ export default async function BrandPage({
         ]}
       />
 
-      <ListingHeader
-        title={`${brand.label} Deals`}
-        lead={`${pluralize(displayedCoupons.length, "offer")} ${storesPhrase(
-          displayedCoupons.map((coupon) => coupon.storeName),
-          false,
-        )}`.trim()}
-        clearHref={hasActiveFilters ? basePath : null}
-        clearLabel="Clear filter"
-      />
-
-      <div className="mt-6">
-        <FilterRow
-          label="Category"
-          options={categoryOptions}
-          active={category}
-          hrefFor={(value) =>
-            buildFilterHref(basePath, { category }, "category", value)
-          }
-        />
-      </div>
-
-      <CouponSummaryList
-        coupons={displayedCoupons}
-        emptyText="No offers found for this category."
-        clearHref={basePath}
-      />
+      {/* The static page shows the whole list; the browser then applies the address filter */}
+      <Suspense
+        fallback={<BrandListingView {...listing} category={undefined} />}
+      >
+        <BrandListing {...listing} />
+      </Suspense>
     </SitePage>
   );
 }

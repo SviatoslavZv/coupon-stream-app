@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   filterBrandCoupons,
   filterCategoryCoupons,
+  readBrandFilter,
+  readCategoryFilters,
 } from "@/lib/coupon-filters";
 import type { BrandCoupon, CategoryCoupon } from "@/lib/coupons";
 
@@ -59,5 +61,17 @@ describe("filterBrandCoupons", () => {
   it("narrows to one category, or keeps all without one", () => {
     expect(filterBrandCoupons(coupons, "bags").map((c) => c.id)).toEqual(["1"]);
     expect(filterBrandCoupons(coupons, undefined)).toHaveLength(3);
+  });
+});
+
+describe("readCategoryFilters and readBrandFilter", () => {
+  it("reads the filters from the address, empty ones as unset", () => {
+    expect(
+      readCategoryFilters(new URLSearchParams("brand=Nike&gender=&utm_x=1")),
+    ).toEqual({ subcategory: undefined, gender: undefined, brand: "Nike" });
+    expect(readBrandFilter(new URLSearchParams("category=shoes"))).toBe(
+      "shoes",
+    );
+    expect(readBrandFilter(new URLSearchParams(""))).toBeUndefined();
   });
 });

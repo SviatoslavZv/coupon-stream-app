@@ -1,13 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 import { chipClass } from "@/components/ui/button-styles";
 
 /**
  * A filter chip on category and brand pages. A button, not a link: crawlers follow
  * every <a href>, and links to all filter combinations turned into thousands of
- * near-empty pages for them. People click and get the same filtered page as before.
+ * near-empty pages for them.
+ *
+ * The click only changes the address (history.pushState, which Next.js follows
+ * through useSearchParams): the page already has every coupon and narrows the
+ * list in the browser, so there is no request to the server at all. Back and
+ * forward still step through the filters.
  */
 export default function FilterButton({
   href,
@@ -18,17 +21,11 @@ export default function FilterButton({
   active: boolean;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
   return (
     <button
       type="button"
       aria-pressed={active}
-      disabled={isPending}
-      onClick={() =>
-        startTransition(() => router.push(href, { scroll: false }))
-      }
+      onClick={() => window.history.pushState(null, "", href)}
       className={chipClass(active)}
     >
       {children}
