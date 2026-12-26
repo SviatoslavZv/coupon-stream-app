@@ -1,11 +1,10 @@
 // lib/admin-actions.ts
 
-// Small steps that every admin server action repeats: reading the row id from the
-// form and refreshing the admin pages afterwards. Kept outside the "use server" files,
-// because those may export only the actions themselves.
+// Small steps that every admin server action repeats: reading the row id from
+// the form. Kept outside the "use server" files, because those may export only
+// the actions themselves. Rebuilding public pages after a write: lib/revalidate.ts.
 
 import "server-only";
-import { revalidateEverything } from "@/lib/revalidate";
 import { z } from "zod";
 
 /** The hidden "id" field of an admin form, or null when it is missing or not a UUID. */
@@ -24,14 +23,4 @@ export function requireFormId(formData: FormData, what: string): string {
     throw new Error(`${what} not found.`);
   }
   return id;
-}
-
-/**
- * After any admin write: the whole site is rebuilt on its next visits, from
- * fresh data (lib/revalidate.ts). The admin sees the change right away.
- * Admin saves are rare, so dropping everything is simplest for now; the
- * network import rebuilds only the pages it changed.
- */
-export function revalidateSite(): void {
-  revalidateEverything();
 }

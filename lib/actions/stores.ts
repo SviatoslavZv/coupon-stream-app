@@ -4,7 +4,9 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, requireFormId, revalidateSite } from "@/lib/admin-actions";
+import { readFormId, requireFormId } from "@/lib/admin-actions";
+import { revalidateOfferPages } from "@/lib/revalidate";
+import { storePages } from "@/lib/touched-pages";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { StoreSchema, type StoreInput } from "@/lib/schemas/stores";
 import { readFaqPairs } from "@/lib/schemas/faq";
@@ -67,7 +69,8 @@ export async function createStore(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateSite();
+  // A new store has no coupons yet: its own page and the store lists
+  revalidateOfferPages([{ kind: "store", key: parsed.data.slug }]);
   redirect(withNotice(ADMIN_ROUTES.stores, "created"));
 }
 
@@ -87,6 +90,10 @@ export async function updateStore(
     return { error: firstErrorMessage(parsed.error) };
   }
 
+  // Before the save: a new slug leaves the old address behind, and the
+  // category and brand pages print the store's name next to its coupons
+  const before = await storePages(supabase, id);
+
   const { data, error } = await supabase
     .from("stores")
     .update(toRow(parsed.data))
@@ -101,7 +108,7 @@ export async function updateStore(
     };
   }
 
-  revalidateSite();
+  revalidateOfferPages([...before, { kind: "store", key: parsed.data.slug }]);
   redirect(withNotice(ADMIN_ROUTES.stores, "saved"));
 }
 
@@ -109,6 +116,8 @@ export async function deleteStore(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
   const id = requireFormId(formData, "Store");
+  // Read before the delete: the store's coupons go with it
+  const before = await storePages(supabase, id);
 
   const failure = writeFailure(
     await supabase.from("stores").delete().eq("id", id).select("id"),
@@ -117,6 +126,6 @@ export async function deleteStore(formData: FormData): Promise<void> {
     console.error(`Failed to delete store: ${failure}`);
   }
 
-  revalidateSite();
+  revalidateOfferPages(before);
   redirect(withNotice(ADMIN_ROUTES.stores, failure ? "notChanged" : "deleted"));
 }

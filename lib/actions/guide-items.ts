@@ -2,6 +2,7 @@
 
 "use server";
 
+import { revalidateGuides } from "@/lib/revalidate";
 import type { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { firstErrorMessage } from "@/lib/schemas/common";
@@ -21,7 +22,6 @@ import {
   UpdateGuideItemSchema,
   MoveGuideItemToSchema,
 } from "@/lib/schemas/guide-items";
-import { revalidateSite } from "@/lib/admin-actions";
 import { shopLinkEditFromGuide } from "@/lib/constants/admin";
 import type { FormState, MoveState } from "@/types";
 
@@ -47,7 +47,7 @@ export async function addGuideItem(
     return { error };
   }
 
-  revalidateSite();
+  revalidateGuides();
   return { success: true };
 }
 
@@ -74,7 +74,7 @@ export async function updateGuideItemComment(
     return { error: "Could not save the comment. Please try again." };
   }
 
-  revalidateSite();
+  revalidateGuides();
   return { success: true };
 }
 
@@ -111,7 +111,7 @@ export async function moveGuideItem(
     return { error: "Could not move the item. Reload the page and try again." };
   }
 
-  revalidateSite();
+  revalidateGuides();
   return { success: true, position };
 }
 
@@ -137,7 +137,7 @@ export async function removeGuideItem(formData: FormData) {
     throw new Error(`Failed to remove guide item: ${error.message}`);
   }
 
-  revalidateSite();
+  revalidateGuides();
 }
 
 /** One pasted address after reading: ready to add, or what went wrong */
@@ -304,6 +304,6 @@ export async function addProductLinks(
     }
   }
 
-  revalidateSite();
+  revalidateGuides();
   return { added, failures, kept };
 }

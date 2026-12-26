@@ -2,10 +2,11 @@
 
 "use server";
 
+import { revalidateGuides } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, revalidateSite } from "@/lib/admin-actions";
+import { readFormId } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { GuideSchema, type GuideInput } from "@/lib/schemas/guides";
 import { readFaqPairs } from "@/lib/schemas/faq";
@@ -89,7 +90,7 @@ export async function createGuide(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateSite();
+  revalidateGuides();
   announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guideEdit(data.id), "created"));
 }
@@ -140,7 +141,7 @@ export async function updateGuide(
     };
   }
 
-  revalidateSite();
+  revalidateGuides();
   announcePublishedGuide(parsed.data.slug, parsed.data.isPublished);
   redirect(withNotice(ADMIN_ROUTES.guides, "saved"));
 }
@@ -160,6 +161,6 @@ export async function deleteGuide(formData: FormData) {
     console.error(`Failed to delete guide: ${failure}`);
   }
 
-  revalidateSite();
+  revalidateGuides();
   redirect(withNotice(ADMIN_ROUTES.guides, failure ? "notChanged" : "deleted"));
 }

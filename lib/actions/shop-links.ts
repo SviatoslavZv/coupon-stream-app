@@ -2,9 +2,10 @@
 
 "use server";
 
+import { revalidateGuides } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, revalidateSite } from "@/lib/admin-actions";
+import { readFormId } from "@/lib/admin-actions";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { ShopLinkSchema, type ShopLinkInput } from "@/lib/schemas/shop-links";
 import { extractAmazonAsin, extractNetworkLinkId } from "@/lib/network-links";
@@ -59,7 +60,7 @@ export async function createShopLink(
     return { error: saveErrorMessage(error.code) };
   }
 
-  revalidateSite();
+  revalidateGuides();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, "created"));
 }
 
@@ -91,7 +92,7 @@ export async function updateShopLink(
     return { error: "Link not found, or you have no permission to change it." };
   }
 
-  revalidateSite();
+  revalidateGuides();
   // Back to the links list, or to the guide the admin came from
   const returnTo = safeShopLinkReturnTo(formData.get(RETURN_TO_PARAM));
   redirect(withNotice(returnTo, "saved"));
@@ -128,6 +129,6 @@ export async function deleteShopLink(
     return { error: "Link not found, or you have no permission to delete it." };
   }
 
-  revalidateSite();
+  revalidateGuides();
   return {};
 }

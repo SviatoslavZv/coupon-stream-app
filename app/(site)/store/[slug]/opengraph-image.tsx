@@ -11,7 +11,7 @@ export const size = {
   height: 630,
 };
 export const contentType = "image/png";
-// A day: the picture shows no dates, and any admin save redraws it at once (revalidateSite).
+// A day: the picture shows no dates; after an admin save it catches up within a day.
 // Drawing a PNG is the heaviest thing the site does, so it should happen rarely.
 export const revalidate = 86400;
 

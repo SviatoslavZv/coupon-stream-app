@@ -4,7 +4,9 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { readFormId, requireFormId, revalidateSite } from "@/lib/admin-actions";
+import { readFormId, requireFormId } from "@/lib/admin-actions";
+import { revalidateOfferPages } from "@/lib/revalidate";
+import { couponPages } from "@/lib/touched-pages";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isoDateInDays } from "@/lib/utils";
 import { CouponSchema, type CouponInput } from "@/lib/schemas/coupons";
@@ -17,6 +19,7 @@ import {
   type AdminNotice,
 } from "@/lib/constants/admin";
 import type { FormState } from "@/types";
+import type { TypedSupabaseClient } from "@/lib/supabase/types";
 
 function toRow(input: CouponInput) {
   return {
@@ -48,7 +51,11 @@ export async function createCoupon(
     return { error: firstErrorMessage(parsed.error) };
   }
 
-  const { error } = await supabase.from("coupons").insert(toRow(parsed.data));
+  const { data, error } = await supabase
+    .from("coupons")
+    .insert(toRow(parsed.data))
+    .select("id")
+    .single();
   if (error) {
     return {
       error:
@@ -56,7 +63,7 @@ export async function createCoupon(
     };
   }
 
-  revalidateSite();
+  revalidateOfferPages(await couponPages(supabase, [data.id]));
   redirect(withNotice(ADMIN_ROUTES.coupons, "created"));
 }
 
@@ -76,6 +83,9 @@ export async function updateCoupon(
     return { error: firstErrorMessage(parsed.error) };
   }
 
+  // Where the coupon was: a new store, category or brand leaves the old pages behind
+  const before = await couponPages(supabase, [id]);
+
   const failure = writeFailure(
     await supabase
       .from("coupons")
@@ -89,7 +99,7 @@ export async function updateCoupon(
     };
   }
 
-  revalidateSite();
+  revalidateOfferPages([...before, ...(await couponPages(supabase, [id]))]);
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.coupons,
@@ -101,12 +111,14 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
   const supabase = await requireAdmin();
 
   const id = requireFormId(formData, "Coupon");
+  // Read before the delete: afterwards the coupon is gone
+  const before = await couponPages(supabase, [id]);
 
   const failure = writeFailure(
     await supabase.from("coupons").delete().eq("id", id).select("id"),
   );
 
-  revalidateSite();
+  revalidateOfferPages(before);
   // Delete lives on the edit page, which no longer exists after a success
   redirect(
     withNotice(ADMIN_ROUTES.coupons, failure ? "notChanged" : "deleted"),
@@ -116,16 +128,19 @@ export async function deleteCoupon(formData: FormData): Promise<void> {
 /**
  * Row buttons of the coupon list: back to the same filtered list, with a short
  * notice of the result. A failed write shows the sticky "Nothing was changed".
+ * The buttons change only dates, so the coupon stays on the same pages.
  */
-function backToCouponList(
+async function backToCouponList(
+  supabase: TypedSupabaseClient,
+  id: string,
   formData: FormData,
   failure: string | null,
   success: AdminNotice,
-): never {
+): Promise<never> {
   if (failure) {
     console.error(`Coupon list action failed: ${failure}`);
   }
-  revalidateSite();
+  revalidateOfferPages(await couponPages(supabase, [id]));
   const returnTo = safeAdminReturnTo(
     formData.get(RETURN_TO_PARAM),
     ADMIN_ROUTES.coupons,
@@ -150,7 +165,7 @@ export async function expireCoupon(formData: FormData): Promise<void> {
       .select("id"),
   );
 
-  backToCouponList(formData, failure, "expired");
+  await backToCouponList(supabase, id, formData, failure, "expired");
 }
 
 /** Makes a scheduled coupon live right away: the start date is cleared. */
@@ -167,7 +182,7 @@ export async function startCouponNow(formData: FormData): Promise<void> {
       .select("id"),
   );
 
-  backToCouponList(formData, failure, "started");
+  await backToCouponList(supabase, id, formData, failure, "started");
 }
 
 export async function markCouponVerified(formData: FormData): Promise<void> {
@@ -183,5 +198,5 @@ export async function markCouponVerified(formData: FormData): Promise<void> {
       .select("id"),
   );
 
-  backToCouponList(formData, failure, "verified");
+  await backToCouponList(supabase, id, formData, failure, "verified");
 }

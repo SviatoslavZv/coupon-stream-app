@@ -2,9 +2,9 @@
 
 "use server";
 
+import { revalidateGuides } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateSite } from "@/lib/admin-actions";
 import type { FormState } from "@/types";
 import { appendGuideItem } from "@/lib/guide-items";
 import { buildDeepLink } from "@/lib/network-links";
@@ -89,10 +89,10 @@ export async function addStoreProduct(
     if (guideError) {
       return { error: guideError };
     }
-    revalidateSite();
+    revalidateGuides();
     redirect(withNotice(ADMIN_ROUTES.guideEdit(input.guideId), notice));
   }
 
-  revalidateSite();
+  revalidateGuides();
   redirect(withNotice(ADMIN_ROUTES.shopLinks, notice));
 }

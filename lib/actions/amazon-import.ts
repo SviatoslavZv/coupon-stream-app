@@ -4,7 +4,8 @@
 
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateSite } from "@/lib/admin-actions";
+import { revalidateGuides, revalidateOfferPages } from "@/lib/revalidate";
+import { couponPages } from "@/lib/touched-pages";
 import { firstErrorMessage } from "@/lib/schemas/common";
 import { isCouponExpired } from "@/lib/utils";
 import type { FormState } from "@/types";
@@ -45,22 +46,26 @@ export async function importAmazonCoupon(
     return { error: "An active coupon for this product already exists." };
   }
 
-  const { error } = await supabase.from("coupons").insert({
-    store_id: input.storeId,
-    type: input.type,
-    discount_label: input.discountLabel,
-    title: input.title,
-    code: input.code,
-    description: input.description,
-    expires_at: input.expiresAt,
-    category: input.category,
-    subcategory: input.subcategory,
-    gender: input.gender,
-    brand: input.brand,
-    affiliate_link: input.affiliateLink,
-    asin: input.asin,
-    image_url: input.imageUrl,
-  });
+  const { data, error } = await supabase
+    .from("coupons")
+    .insert({
+      store_id: input.storeId,
+      type: input.type,
+      discount_label: input.discountLabel,
+      title: input.title,
+      code: input.code,
+      description: input.description,
+      expires_at: input.expiresAt,
+      category: input.category,
+      subcategory: input.subcategory,
+      gender: input.gender,
+      brand: input.brand,
+      affiliate_link: input.affiliateLink,
+      asin: input.asin,
+      image_url: input.imageUrl,
+    })
+    .select("id")
+    .single();
 
   if (error) {
     return {
@@ -69,7 +74,7 @@ export async function importAmazonCoupon(
     };
   }
 
-  revalidateSite();
+  revalidateOfferPages(await couponPages(supabase, [data.id]));
   redirect(withNotice(input.returnTo, "added"));
 }
 
@@ -178,6 +183,7 @@ export async function importAmazonProductLink(
     }
   }
 
-  revalidateSite();
+  // Product links show only in guides
+  revalidateGuides();
   redirect(withNotice(input.returnTo, "added"));
 }

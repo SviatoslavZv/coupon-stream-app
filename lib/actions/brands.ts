@@ -2,7 +2,7 @@
 
 "use server";
 
-import { revalidateSite } from "@/lib/admin-actions";
+import { revalidateBrandList } from "@/lib/revalidate";
 import { requireAdmin } from "@/lib/auth";
 import type { Brand } from "@/lib/brands";
 import { firstErrorMessage } from "@/lib/schemas/common";
@@ -40,8 +40,9 @@ export async function createBrand(
     };
   }
 
-  // A new brand changes the public brand list and the sitemap
-  revalidateSite();
+  // The forms list brands from the shared cache. Public pages change only
+  // when a coupon uses the brand, and that coupon's save rebuilds them.
+  revalidateBrandList();
 
   return { ok: true, brand: data };
 }
