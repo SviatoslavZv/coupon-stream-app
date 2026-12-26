@@ -117,10 +117,16 @@ export function formatLongDate(iso: string): string {
   });
 }
 
+/**
+ * "Dec 26". In UTC: coupon dates are UTC days, and the server and the
+ * browser must print the same text (no hydration mismatch, no day shift
+ * for visitors west of London).
+ */
 export function formatShortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 

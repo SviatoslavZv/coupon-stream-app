@@ -2,7 +2,7 @@
 
 import { cache } from "react";
 import { getPublicClient } from "@/lib/supabase/public";
-import { CACHE_TAGS, cachedDaily, guideTag } from "@/lib/data-cache";
+import { CACHE_TAGS, cachedShared } from "@/lib/data-cache";
 import { compareOrder } from "@/lib/guide-order";
 import {
   isHiddenByCheck,
@@ -179,27 +179,25 @@ function mapGuide(row: GuideRow): Guide {
   };
 }
 
+// cache(): the page, its metadata and its picture ask in one request.
+// No data cache: only this guide's own pages use it, and they are cached themselves.
 export const getPublishedGuide = cache(
-  cachedDaily(
-    "guide",
-    async (slug: string): Promise<Guide | null> => {
-      const supabase = getPublicClient();
+  async (slug: string): Promise<Guide | null> => {
+    const supabase = getPublicClient();
 
-      const { data, error } = await supabase
-        .from("guides")
-        .select(GUIDE_SELECT)
-        .eq("slug", slug.toLowerCase())
-        .eq("is_published", true)
-        .maybeSingle();
+    const { data, error } = await supabase
+      .from("guides")
+      .select(GUIDE_SELECT)
+      .eq("slug", slug.toLowerCase())
+      .eq("is_published", true)
+      .maybeSingle();
 
-      if (error) {
-        throw new Error(`Failed to fetch guide: ${error.message}`);
-      }
+    if (error) {
+      throw new Error(`Failed to fetch guide: ${error.message}`);
+    }
 
-      return data ? mapGuide(data) : null;
-    },
-    (slug) => [CACHE_TAGS.guides, guideTag(slug)],
-  ),
+    return data ? mapGuide(data) : null;
+  },
 );
 
 /** The photo of a guide item, whichever kind it is: a product link or a coupon. */
@@ -209,7 +207,7 @@ export function guideItemImageUrl(item: GuideItem): string | null {
     : item.coupon.imageUrl;
 }
 
-export const getPublishedGuides = cachedDaily(
+export const getPublishedGuides = cachedShared(
   "guides",
   async (): Promise<GuideSummary[]> => {
     const supabase = getPublicClient();
@@ -233,7 +231,7 @@ export const getPublishedGuides = cachedDaily(
       updatedAt: row.updated_at,
     }));
   },
-  () => [CACHE_TAGS.guides],
+  [CACHE_TAGS.guides],
 );
 
 /** Other guides: the same event first, then the rest, up to the limit. */

@@ -1,8 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron/keep-alive",
-      "schedule": "0 0 */4 * *"
+      "path": "/api/cron/day-change",
+      "schedule": "0 0 * * *"
     },
     {
       "path": "/api/cron/amazon-recheck",

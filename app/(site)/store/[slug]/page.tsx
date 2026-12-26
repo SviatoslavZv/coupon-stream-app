@@ -12,7 +12,7 @@ import FaqStructuredData from "@/components/seo/FaqStructuredData";
 import PlainText from "@/components/ui/PlainText";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
-import { isCouponExpired, pluralize } from "@/lib/utils";
+import { pluralize } from "@/lib/utils";
 import {
   buildPageSnippet,
   couponsHeading,
@@ -41,12 +41,10 @@ export async function generateMetadata({
     return notFoundMetadata("Store Not Found");
   }
 
-  const { store, coupons } = result;
-  // The loader already drops coupons that have not started; here we drop the expired ones
-  const liveCoupons = coupons.filter((c) => !isCouponExpired(c.expiresAt));
+  const { store, active } = result;
   const { title, description } = buildPageSnippet({
     name: store.name,
-    coupons: liveCoupons,
+    coupons: active,
     namesStores: false,
     ...snippetMonths(),
   });
@@ -57,9 +55,6 @@ export async function generateMetadata({
     path: `/store/${slug}`,
   });
 }
-
-// How many expired coupons to show: enough to prove the store is tracked, not a wall of dead codes
-const MAX_EXPIRED_SHOW = 5;
 
 export default async function StorePage({
   params,
@@ -74,17 +69,8 @@ export default async function StorePage({
     notFound();
   }
 
-  const { store, coupons } = result;
-
-  const activeCoupons = coupons.filter((c) => !isCouponExpired(c.expiresAt));
-  // The most recently expired first: the database returns them in no particular order
-  const expiredCoupons = coupons
-    .filter((c) => isCouponExpired(c.expiresAt))
-    .sort(
-      (a, b) =>
-        new Date(b.expiresAt).getTime() - new Date(a.expiresAt).getTime(),
-    )
-    .slice(0, MAX_EXPIRED_SHOW);
+  // Split by the loader: live ones best first, then the latest expired (lib/store-coupons.ts)
+  const { store, active: activeCoupons, expired: expiredCoupons } = result;
 
   // One answer to "is there a code?" for the heading, the FAQ and the page title
   const heading = couponsHeading(hasPromoCode(activeCoupons));
@@ -109,7 +95,7 @@ export default async function StorePage({
         ]}
       />
 
-      <StoreStructuredData store={store} coupons={coupons} />
+      <StoreStructuredData store={store} coupons={activeCoupons} />
 
       <FaqStructuredData items={faqItems} />
 
@@ -166,7 +152,12 @@ export default async function StorePage({
         <section className="flex flex-col gap-4">
           {activeCoupons.length > 0 ? (
             activeCoupons.map((coupon) => (
-              <CouponItem key={coupon.id} coupon={coupon} storeSlug={slug} />
+              <CouponItem
+                key={coupon.id}
+                coupon={coupon}
+                storeSlug={slug}
+                isExpired={false}
+              />
             ))
           ) : (
             <div className="rounded-2xl border border-line bg-paper p-6 text-center text-sm text-ink/60">
@@ -196,7 +187,12 @@ export default async function StorePage({
 
             <div className="flex flex-col gap-4">
               {expiredCoupons.map((coupon) => (
-                <CouponItem key={coupon.id} coupon={coupon} storeSlug={slug} />
+                <CouponItem
+                  key={coupon.id}
+                  coupon={coupon}
+                  storeSlug={slug}
+                  isExpired
+                />
               ))}
             </div>
           </section>

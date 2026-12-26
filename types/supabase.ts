@@ -570,10 +570,6 @@ export type Database = {
           verdict: string
         }[]
       }
-      delete_old_expired_coupons: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       increment_coupon_click: {
         Args: { coupon_id_input: string }
         Returns: undefined
@@ -581,6 +577,13 @@ export type Database = {
       move_guide_item: {
         Args: { p_delta?: number; p_item_id: string; p_position?: number }
         Returns: number
+      }
+      roll_day: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          key: string
+          kind: string
+        }[]
       }
       store_summaries: {
         Args: Record<PropertyKey, never>

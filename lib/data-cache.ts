@@ -1,20 +1,24 @@
 // lib/data-cache.ts
 //
-// The shared data cache for public pages. Results of database reads are kept
-// in Vercel's cache (unstable_cache), shared by every page and function, so
-// rebuilding the home page, /stores, the sitemap and the search index asks
-// Supabase once, not once per page.
+// The shared data cache, for reads that many pages share: the store, category
+// and brand summaries, the brand list and the guide list. One cached result
+// serves the home page, /stores, the sitemap and the search index, so
+// rebuilding them asks Supabase once, not once per page.
 //
-// Tags say what a result is made of. An admin save drops everything (SITE);
-// the network import (C4) will drop only what it changed (a store, a category,
-// a brand, plus the summaries).
+// Reads of a single store, category, brand or guide are not cached here: only
+// their own page uses them, and the page itself is cached (ISR). Caching the
+// data as well would write everything twice.
+//
+// Results live until something drops their tag (lib/revalidate.ts): an admin
+// save, the nightly day change, the network import. The lifetime below is only
+// a safety net. When the project moves to Cache Components, this file is the
+// one to change ("use cache" + cacheTag + cacheLife); callers stay the same.
 
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { todayUtc } from "@/lib/utils";
 
-/** How long a cached result lives without any save: the same hour as the pages */
-export const DATA_CACHE_SECONDS = 3600;
+/** A week, the same safety net as the pages (app/(site)/layout.tsx) */
+export const DATA_CACHE_SECONDS = 604800;
 
 export const CACHE_TAGS = {
   /** On every result: an admin save drops them all */
@@ -27,32 +31,20 @@ export const CACHE_TAGS = {
   guides: "guides",
 } as const;
 
-export const storeTag = (slug: string) => `store:${slug.toLowerCase()}`;
-export const categoryTag = (slug: string) => `category:${slug.toLowerCase()}`;
-export const brandTag = (label: string) => `brand:${label}`;
-export const guideTag = (slug: string) => `guide:${slug.toLowerCase()}`;
+export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
 
 /**
- * Wraps a read in the shared cache, keyed by its arguments and by today's UTC
- * date: coupons start and expire by that date, so a result never outlives
- * its day — after midnight UTC the next request reads fresh data.
- *
- * tagsFor gets the same arguments, so a result can carry the tag of the very
- * store or category it is about.
+ * Wraps a shared read in the data cache, keyed by its arguments.
+ * The result carries the SITE tag plus the given ones; dropping a tag also
+ * marks every cached page built from that result as stale.
  */
-export function cachedDaily<Args extends (string | number)[], Result>(
+export function cachedShared<Args extends (string | number)[], Result>(
   keyPrefix: string,
   read: (...args: Args) => Promise<Result>,
-  tagsFor: (...args: Args) => string[],
+  tags: readonly CacheTag[],
 ): (...args: Args) => Promise<Result> {
-  return (...args: Args) =>
-    unstable_cache(
-      // The date is part of the key only; the read itself works out "today"
-      (_day: string, ...readArgs: Args) => read(...readArgs),
-      [keyPrefix],
-      {
-        revalidate: DATA_CACHE_SECONDS,
-        tags: [CACHE_TAGS.site, ...tagsFor(...args)],
-      },
-    )(todayUtc(), ...args);
+  return unstable_cache(read, [keyPrefix], {
+    revalidate: DATA_CACHE_SECONDS,
+    tags: [CACHE_TAGS.site, ...tags],
+  });
 }

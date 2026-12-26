@@ -1,9 +1,9 @@
 "use client";
 import { sendGAEvent } from "@next/third-parties/google";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Coupon } from "@/types";
 import ShareButton from "@/components/ui/ShareButton";
-import { formatShortDate, isCouponExpired } from "@/lib/utils";
+import { formatShortDate } from "@/lib/utils";
 import { openInNewTab } from "@/lib/open-in-new-tab";
 import { couponClickPath } from "@/lib/click-target";
 import { buttonClass } from "@/components/ui/button-styles";
@@ -18,17 +18,27 @@ interface StatusLabel {
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const RECENT_DAYS = 3;
 
+/**
+ * now is null while the page is built and hydrated: the cached HTML may be
+ * days old, so it carries the plain date ("Verified Dec 24"), the same on the
+ * server and in the browser. Once the page is live, the browser's clock turns
+ * it into "Verified today" / "yesterday" / "N days ago".
+ */
 function formatVerifiedLabel(
-  isoDate?: string | null,
-  expiresAt?: string | null,
+  isoDate: string | null | undefined,
+  isExpired: boolean,
+  now: Date | null,
 ): StatusLabel | null {
-  if (isCouponExpired(expiresAt)) {
+  if (isExpired) {
     return { text: "Expired", isExpired: true };
   }
 
   if (!isoDate) return null;
+  if (!now) {
+    return { text: `Verified ${formatShortDate(isoDate)}`, isExpired: false };
+  }
 
-  const diffMs = Date.now() - new Date(isoDate).getTime();
+  const diffMs = now.getTime() - new Date(isoDate).getTime();
   const diffDays = Math.max(0, Math.floor(diffMs / MS_PER_DAY));
 
   if (diffDays === 0) return { text: "Verified today", isExpired: false };
@@ -40,13 +50,27 @@ function formatVerifiedLabel(
   return { text: `Verified ${formatShortDate(isoDate)}`, isExpired: false };
 }
 
+// True only in the browser after hydration: a store that never changes,
+// read differently on the server and on the client
+const subscribeNever = () => () => {};
+const useIsHydrated = () =>
+  useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+
 export default function CouponItem({
   coupon,
   storeSlug,
+  isExpired,
 }: {
   coupon: Coupon;
   storeSlug: string;
+  /** Decided by the loader (lib/store-coupons.ts), not by this card's clock */
+  isExpired: boolean;
 }) {
+  const isHydrated = useIsHydrated();
   const [isRevealed, setIsRevealed] = useState(false);
   const [justCopied, setJustCopied] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -122,8 +146,11 @@ export default function CouponItem({
     }
   };
 
-  const isExpired = isCouponExpired(coupon.expiresAt);
-  const status = formatVerifiedLabel(coupon.lastVerifiedAt, coupon.expiresAt);
+  const status = formatVerifiedLabel(
+    coupon.lastVerifiedAt,
+    isExpired,
+    isHydrated ? new Date() : null,
+  );
   const hasValidCode = Boolean(coupon.code && coupon.code.trim().length > 0);
 
   // A coupon counts as a code only if it has not expired and the code actually exists

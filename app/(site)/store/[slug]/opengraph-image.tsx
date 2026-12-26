@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getStoreWithCoupons } from "@/lib/coupons";
-import { isCouponExpired, pluralize } from "@/lib/utils";
+import { pluralize } from "@/lib/utils";
 import { bestDiscountLabel } from "@/lib/discount-rank";
 import { OG_COLORS, OG_FONT_FAMILY } from "@/lib/constants/og";
 import { loadOgFonts } from "@/lib/og-fonts";
@@ -24,11 +24,8 @@ export default async function Image({
   const result = await getStoreWithCoupons(slug);
 
   const storeName = result?.store.name ?? "Store";
-  // The store page also lists recently expired coupons; the share image counts only live ones
-  // (coupons that have not started yet never reach this list)
-  const liveCoupons = (result?.coupons ?? []).filter(
-    (coupon) => !isCouponExpired(coupon.expiresAt),
-  );
+  // Only the live coupons count: the loader keeps the expired ones apart
+  const liveCoupons = result?.active ?? [];
   const offerCount = liveCoupons.length;
   const bestOffer = bestDiscountLabel(
     liveCoupons.map((coupon) => coupon.discountLabel),

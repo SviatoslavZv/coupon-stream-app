@@ -5,9 +5,7 @@
 // because those may export only the actions themselves.
 
 import "server-only";
-import { STORE_INDEX_PATH } from "@/lib/store-index";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/data-cache";
+import { revalidateEverything } from "@/lib/revalidate";
 import { z } from "zod";
 
 /** The hidden "id" field of an admin form, or null when it is missing or not a UUID. */
@@ -29,17 +27,11 @@ export function requireFormId(formData: FormData, what: string): string {
 }
 
 /**
- * After any admin write: every page, public and admin, is rebuilt on its next
- * visit, from fresh data. Two caches hold the site: the pages themselves (up to
- * an hour, app/(site)/layout.tsx) and the shared data cache (lib/data-cache.ts).
- * Both are dropped at once; expire 0 means nobody gets the old version after
- * a save, the admin sees the change right away. Writes are rare, so dropping
- * everything is simplest; the import drops only what it changed.
+ * After any admin write: the whole site is rebuilt on its next visits, from
+ * fresh data (lib/revalidate.ts). The admin sees the change right away.
+ * Admin saves are rare, so dropping everything is simplest for now; the
+ * network import rebuilds only the pages it changed.
  */
 export function revalidateSite(): void {
-  revalidateTag(CACHE_TAGS.site, { expire: 0 });
-  revalidatePath("/", "layout");
-  // Routes of their own, outside the page layouts
-  revalidatePath("/sitemap.xml");
-  revalidatePath(STORE_INDEX_PATH);
+  revalidateEverything();
 }
