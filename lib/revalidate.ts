@@ -61,6 +61,13 @@ export function revalidateOfferPages(touched: readonly TouchedPage[]): void {
   revalidateGuides();
 }
 
+/** After an admin saves a page's editorial text: that page and the sitemap */
+export function revalidatePageText(path: string): void {
+  revalidateTag(CACHE_TAGS.pageTexts, NOW);
+  revalidatePath(path);
+  revalidatePath("/sitemap.xml");
+}
+
 /** The brand list behind the admin forms: a new brand shows nowhere public until a coupon uses it */
 export function revalidateBrandList(): void {
   revalidateTag(CACHE_TAGS.brands, NOW);

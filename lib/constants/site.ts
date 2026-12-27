@@ -17,8 +17,21 @@ export const SITE_URL = (readSiteUrlEnv() ?? PRODUCTION_URL).replace(
   "",
 );
 
-/** The public contact address: footer and legal pages. */
-export const CONTACT_EMAIL = "couponcreek@gmail.com";
+/**
+ * The public contact address: Contact page, footer and legal pages. An address
+ * on our own domain (forwarded by the registrar, Spaceship) also proves to
+ * affiliate networks that the site is ours.
+ */
+export const CONTACT_EMAIL = "hello@couponcreek.com";
+
+/** For stores, brands and affiliate networks: Contact page and network applications */
+export const PARTNERS_EMAIL = "partners@couponcreek.com";
+
+/**
+ * Our profiles on other sites, for the About page and the Organization markup
+ * (schema.org sameAs): they help search engines and networks tie the site to us.
+ */
+export const SOCIAL_PROFILES: readonly { name: string; url: string }[] = [];
 
 /** When the legal pages (privacy, terms, cookies, disclaimer) last changed. Year and month, as the pages show it. */
 export const LEGAL_PAGES_UPDATED = "2026-07";

@@ -34,7 +34,11 @@ export default function AdminHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Admin" className="flex flex-1 gap-1 overflow-x-auto">
+        <nav
+          aria-label="Admin"
+          // Phones: one row that scrolls sideways; wider screens: the row wraps, nothing is cut off
+          className="flex flex-1 gap-1 overflow-x-auto md:flex-wrap md:overflow-visible"
+        >
           {ADMIN_NAV.map((item) => {
             const active = isActive(pathname, item);
             return (

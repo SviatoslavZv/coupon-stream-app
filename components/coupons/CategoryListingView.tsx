@@ -22,6 +22,8 @@ export interface CategoryListingProps {
   stores: ShowcaseStore[];
   /** All live offers of the category */
   offerCount: number;
+  /** The category's own intro (/admin/pages), under the title; null when not written */
+  intro: string | null;
   options: {
     subcategories: FilterOption[];
     genders: FilterOption[];
@@ -43,6 +45,7 @@ export default function CategoryListingView({
   coupons,
   stores,
   offerCount,
+  intro,
   options,
   filters,
 }: CategoryListingProps & { filters: CategoryFilters }) {
@@ -68,6 +71,12 @@ export default function CategoryListingView({
         clearHref={hasActiveFilters ? basePath : null}
         clearLabel="Clear all filters"
       />
+
+      {intro && (
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink/80">
+          {intro}
+        </p>
+      )}
 
       <TopStores title={`Top stores in ${categoryLabel}`} stores={stores} />
 

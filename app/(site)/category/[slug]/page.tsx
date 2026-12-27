@@ -12,6 +12,11 @@ import CategoryListingView, {
   type CategoryListingProps,
 } from "@/components/coupons/CategoryListingView";
 import { buildPageSnippet, snippetMonths } from "@/lib/page-snippet";
+import { getPageText } from "@/lib/page-text-data";
+import { categoryTextKey } from "@/lib/page-texts";
+import PlainText from "@/components/ui/PlainText";
+import FaqSection from "@/components/ui/FaqSection";
+import FaqStructuredData from "@/components/seo/FaqStructuredData";
 
 /**
  * Every category page is built ahead and served from the CDN. Filters
@@ -68,9 +73,10 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const { coupons, stores, offerCount } = await getCouponsByCategory(
-    category.slug,
-  );
+  const [{ coupons, stores, offerCount }, text] = await Promise.all([
+    getCouponsByCategory(category.slug),
+    getPageText(categoryTextKey(category.slug)),
+  ]);
   const basePath = `/category/${category.slug}`;
   const listing: CategoryListingProps = {
     title: `${category.label} Deals`,
@@ -79,6 +85,7 @@ export default async function CategoryPage({
     coupons,
     stores,
     offerCount,
+    intro: text?.intro ?? null,
     options: extractFilterOptions(coupons),
   };
 
@@ -103,6 +110,22 @@ export default async function CategoryPage({
       <Suspense fallback={<CategoryListingView {...listing} filters={{}} />}>
         <CategoryListing {...listing} />
       </Suspense>
+
+      {/* Our own words about the category (/admin/pages): shown only when written */}
+      {text?.body && (
+        <section className="mt-12 rounded-2xl border border-line bg-white p-6 sm:p-8">
+          <PlainText text={text.body} />
+        </section>
+      )}
+      {text && text.faq.length > 0 && (
+        <>
+          <FaqSection
+            title={`${category.label} Deals: Frequently Asked Questions`}
+            items={text.faq}
+          />
+          <FaqStructuredData items={text.faq} />
+        </>
+      )}
     </SitePage>
   );
 }

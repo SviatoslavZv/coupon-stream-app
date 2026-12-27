@@ -5,6 +5,9 @@ import { getTopStores } from "@/lib/stores";
 import { buttonClass } from "@/components/ui/button-styles";
 import PageTitle, { PageLead } from "@/components/ui/PageTitle";
 import SitePage from "@/components/layout/SitePage";
+import JsonLd from "@/components/seo/JsonLd";
+import { ORGANIZATION_ID, organizationJsonLd } from "@/lib/organization";
+import { SITE_NAME, SITE_URL } from "@/lib/constants/site";
 
 export const metadata: Metadata = {
   title: "CouponCreek — Hand-Picked Promo Codes & Deals for Fashion Stores",
@@ -20,6 +23,22 @@ export default async function Home() {
 
   return (
     <SitePage width="grid">
+      {/* Who runs the site, once for the whole site: search engines read it from the home page */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              url: SITE_URL,
+              name: SITE_NAME,
+              publisher: { "@id": ORGANIZATION_ID },
+            },
+            organizationJsonLd(),
+          ],
+        }}
+      />
       <PageTitle>Top Stores</PageTitle>
       <PageLead>
         Hand-picked promo codes and deals from top fashion stores.

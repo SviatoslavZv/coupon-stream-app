@@ -363,6 +363,31 @@ export type Database = {
           },
         ]
       }
+      page_texts: {
+        Row: {
+          body: string | null
+          faq: NonNullable<Json>
+          intro: string | null
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          faq?: NonNullable<Json>
+          intro?: string | null
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          faq?: NonNullable<Json>
+          intro?: string | null
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shop_links: {
         Row: {
           asin: string | null

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CONTACT_EMAIL } from "@/lib/constants/site";
 
 const FOOTER_LINK_CLASS = "py-1 transition hover:text-ink";
 
@@ -14,6 +13,12 @@ export default function Footer() {
           </p>
 
           <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm text-ink/70 order-1 sm:order-2">
+            <Link href="/about" className={FOOTER_LINK_CLASS}>
+              About
+            </Link>
+            <Link href="/how-we-verify" className={FOOTER_LINK_CLASS}>
+              How We Verify
+            </Link>
             <Link href="/disclaimer" className={FOOTER_LINK_CLASS}>
               Disclaimer
             </Link>
@@ -26,12 +31,12 @@ export default function Footer() {
             <Link href="/cookie-policy" className={FOOTER_LINK_CLASS}>
               Cookie Policy
             </Link>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
+            <Link
+              href="/contact"
               className="font-medium text-ink/80 hover:text-coupon transition py-1"
             >
               Contact Us
-            </a>
+            </Link>
           </nav>
         </div>
 

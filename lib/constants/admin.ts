@@ -33,6 +33,10 @@ export const ADMIN_ROUTES = {
   guideNew: `${ADMIN_ROOT}/guides/new`,
   guideEdit: (id: string) => `${ADMIN_ROOT}/guides/${id}/edit`,
   pins: `${ADMIN_ROOT}/pins`,
+  /** Editorial texts of About, Contact, How we verify and the categories */
+  pages: `${ADMIN_ROOT}/pages`,
+  pageEdit: (key: string) =>
+    `${ADMIN_ROOT}/pages/edit?key=${encodeURIComponent(key)}`,
 } as const;
 export interface AdminNavItem {
   label: string;
@@ -48,6 +52,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Links", href: ADMIN_ROUTES.shopLinks },
   { label: "Guides", href: ADMIN_ROUTES.guides },
   { label: "Pins", href: ADMIN_ROUTES.pins },
+  { label: "Pages", href: ADMIN_ROUTES.pages },
   { label: "Amazon Import", href: ADMIN_ROUTES.amazonImport },
   { label: "Add from store", href: ADMIN_ROUTES.storeProductNew },
 ];

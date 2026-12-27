@@ -29,6 +29,8 @@ export const CACHE_TAGS = {
   offerSummaries: "offer-summaries",
   brands: "brands",
   guides: "guides",
+  /** Which pages have editorial text, and since when: the sitemap */
+  pageTexts: "page-texts",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

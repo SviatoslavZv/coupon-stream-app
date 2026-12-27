@@ -6,6 +6,7 @@ import { LEGAL_PAGES_UPDATED, SITE_URL } from "@/lib/constants/site";
 import { getStores } from "@/lib/stores";
 import { getCategoriesWithCoupons, getBrandsWithCoupons } from "@/lib/coupons";
 import { getPublishedGuides } from "@/lib/guides";
+import { getPageTextDates } from "@/lib/page-text-data";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -38,13 +39,17 @@ const LEGAL_PATHS = [
   "/disclaimer",
 ] as const;
 
+/** Pages that are noindex until their text is written (app/(site)/about, how-we-verify) */
+const EDITORIAL_PATHS = ["about", "how-we-verify"] as const;
+
 /** Every public page with its last change date. Used by sitemap.xml and by IndexNow. */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
-  const [stores, categories, brands, guides] = await Promise.all([
+  const [stores, categories, brands, guides, textDates] = await Promise.all([
     getStores(),
     getCategoriesWithCoupons(),
     getBrandsWithCoupons(),
     getPublishedGuides(),
+    getPageTextDates(),
   ]);
 
   const storesUpdated = latestDate(stores.map((store) => store.lastModified));
@@ -64,6 +69,11 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     // The calendar is edited by hand and has no recorded date, so it gets none
     entry("/sales-calendar", undefined),
     ...LEGAL_PATHS.map((path) => entry(path, LEGAL_PAGES_UPDATED)),
+    // Contact always has its two addresses; About and How we verify only once written
+    entry("/contact", textDates.contact),
+    ...EDITORIAL_PATHS.flatMap((key) =>
+      textDates[key] ? [entry(`/${key}`, textDates[key])] : [],
+    ),
 
     ...stores.map((store) =>
       entry(`/store/${store.slug.toLowerCase()}`, store.lastModified),
