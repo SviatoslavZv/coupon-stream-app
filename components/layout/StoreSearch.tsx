@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useStoreIndex } from "@/components/layout/useStoreIndex";
 import { popularStores, searchStores } from "@/lib/store-index";
+import { isFaviconUrl } from "@/lib/utils";
 
 interface StoreSearchProps {
   isMobileOverlay?: boolean;
@@ -74,7 +75,12 @@ export default function StoreSearch({
       <div className="relative flex items-center">
         <input
           ref={inputRef}
+          // "text", not "search": the browser's own clear button would double ours
           type="text"
+          name="store"
+          enterKeyHint="search"
+          aria-label="Search stores"
+          autoComplete="off"
           value={query}
           onChange={handleSearch}
           onFocus={load}
@@ -156,6 +162,7 @@ export default function StoreSearch({
                         alt={store.name}
                         width={32}
                         height={32}
+                        unoptimized={isFaviconUrl(store.logoUrl)}
                         className="h-8 w-8 rounded-lg object-contain border border-line/50 p-0.5"
                       />
                     ) : (

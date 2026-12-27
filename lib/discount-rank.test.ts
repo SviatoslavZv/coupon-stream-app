@@ -5,6 +5,8 @@ import {
   bestDiscountLabel,
   compareCoupons,
   compareDiscountLabels,
+  compareRankedCoupons,
+  couponTier,
 } from "@/lib/discount-rank";
 
 function sorted(labels: string[]): string[] {
@@ -114,5 +116,59 @@ describe("compareCoupons", () => {
       "30% OFF sale 2026-12-17",
       "30% OFF sale 2026-12-20",
     ]);
+  });
+});
+
+describe("couponTier", () => {
+  const now = new Date("2026-12-27T12:00:00Z");
+  const base = { expiresAt: "2027-01-31", lastVerifiedAt: null };
+
+  it("ranks checked, then codes, then sales, then offers without a figure", () => {
+    expect(
+      couponTier(
+        {
+          ...base,
+          type: "sale",
+          discountLabel: "FREE SHIPPING",
+          lastVerifiedAt: "2026-12-26T09:00:00Z",
+        },
+        now,
+      ),
+    ).toBe(0);
+    expect(
+      couponTier({ ...base, type: "code", discountLabel: "20% OFF" }, now),
+    ).toBe(1);
+    expect(
+      couponTier({ ...base, type: "sale", discountLabel: "$30 OFF" }, now),
+    ).toBe(2);
+    expect(
+      couponTier(
+        { ...base, type: "code", discountLabel: "FREE SHIPPING" },
+        now,
+      ),
+    ).toBe(3);
+  });
+
+  it("stops lifting a coupon 30 days after its check", () => {
+    const old = {
+      ...base,
+      type: "sale",
+      discountLabel: "20% OFF",
+      lastVerifiedAt: "2026-11-20T09:00:00Z",
+    };
+    expect(couponTier(old, now)).toBe(2);
+  });
+
+  it("orders by step first, then by discount within a step", () => {
+    const list = [
+      { ...base, type: "sale", discountLabel: "70% OFF" },
+      { ...base, type: "code", discountLabel: "15% OFF" },
+      { ...base, type: "code", discountLabel: "25% OFF" },
+    ];
+    expect(
+      [...list]
+        .sort((a, b) => compareRankedCoupons(a, b, now))
+        .map((c) => c.discountLabel),
+    ).toEqual(["25% OFF", "15% OFF", "70% OFF"]);
   });
 });

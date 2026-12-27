@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { isFaviconUrl } from "@/lib/utils";
 import type { Store } from "@/types";
 
 export default function StoreCard({ store }: { store: Store }) {
@@ -24,6 +25,7 @@ export default function StoreCard({ store }: { store: Store }) {
               alt={`${store.name} logo`}
               width={32}
               height={32}
+              unoptimized={isFaviconUrl(store.logoUrl)}
               className="h-8 w-8 object-contain"
               onError={() => setImgError(true)}
             />

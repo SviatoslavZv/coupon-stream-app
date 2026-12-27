@@ -30,6 +30,8 @@ type CouponRow = Pick<
   | "expires_at"
   | "last_verified_at"
   | "image_url"
+  | "created_at"
+  | "updated_at"
 >;
 
 function mapCoupon(row: CouponRow): DatedCoupon {
@@ -44,6 +46,7 @@ function mapCoupon(row: CouponRow): DatedCoupon {
     expiresAt: row.expires_at,
     lastVerifiedAt: row.last_verified_at,
     imageUrl: row.image_url,
+    changedAt: row.updated_at ?? row.created_at,
   };
 }
 
@@ -84,7 +87,7 @@ export const getStoreWithCoupons = cache(
     const { data, error } = await supabase
       .from("stores")
       .select(
-        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, about, faq, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url)",
+        "slug, name, logo_url, banner_url, banner_link, banner_width, banner_height, about, faq, coupons(id, type, discount_label, title, code, description, starts_at, expires_at, last_verified_at, image_url, created_at, updated_at)",
       )
       .eq("slug", slug.toLowerCase())
       .maybeSingle();

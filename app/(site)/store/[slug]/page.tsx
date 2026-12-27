@@ -10,9 +10,11 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import FaqSection from "@/components/ui/FaqSection";
 import FaqStructuredData from "@/components/seo/FaqStructuredData";
 import PlainText from "@/components/ui/PlainText";
+import ShowMore from "@/components/ui/ShowMore";
+import { FIRST_COUPONS_SHOWN } from "@/lib/store-coupons";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
-import { pluralize } from "@/lib/utils";
+import { formatShortDate, isFaviconUrl, pluralize } from "@/lib/utils";
 import {
   buildPageSnippet,
   couponsHeading,
@@ -70,7 +72,15 @@ export default async function StorePage({
   }
 
   // Split by the loader: live ones best first, then the latest expired (lib/store-coupons.ts)
-  const { store, active: activeCoupons, expired: expiredCoupons } = result;
+  const {
+    store,
+    active: activeCoupons,
+    expired: expiredCoupons,
+    updatedAt,
+  } = result;
+  // The best ones first, the rest one click away (still in the HTML)
+  const firstCoupons = activeCoupons.slice(0, FIRST_COUPONS_SHOWN);
+  const moreCoupons = activeCoupons.slice(FIRST_COUPONS_SHOWN);
 
   // One answer to "is there a code?" for the heading, the FAQ and the page title
   const heading = couponsHeading(hasPromoCode(activeCoupons));
@@ -109,6 +119,7 @@ export default async function StorePage({
               width={48}
               height={48}
               loading="eager"
+              unoptimized={isFaviconUrl(store.logoUrl)}
               className="h-10 w-10 object-contain"
             />
           </div>
@@ -120,6 +131,15 @@ export default async function StorePage({
               {activeCoupons.length > 0
                 ? `${pluralize(activeCoupons.length, "active offer", "active offers")} available`
                 : "No active offers currently"}
+              {/* The last real change to the offers, never a date that moves by itself */}
+              {updatedAt && (
+                <>
+                  {" · "}
+                  <time dateTime={updatedAt}>
+                    Updated {formatShortDate(updatedAt)}
+                  </time>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -151,14 +171,28 @@ export default async function StorePage({
         {/* 1. Active coupons */}
         <section className="flex flex-col gap-4">
           {activeCoupons.length > 0 ? (
-            activeCoupons.map((coupon) => (
-              <CouponItem
-                key={coupon.id}
-                coupon={coupon}
-                storeSlug={slug}
-                isExpired={false}
-              />
-            ))
+            <>
+              {firstCoupons.map((coupon) => (
+                <CouponItem
+                  key={coupon.id}
+                  coupon={coupon}
+                  storeSlug={slug}
+                  isExpired={false}
+                />
+              ))}
+              {moreCoupons.length > 0 && (
+                <ShowMore count={moreCoupons.length} label="offers">
+                  {moreCoupons.map((coupon) => (
+                    <CouponItem
+                      key={coupon.id}
+                      coupon={coupon}
+                      storeSlug={slug}
+                      isExpired={false}
+                    />
+                  ))}
+                </ShowMore>
+              )}
+            </>
           ) : (
             <div className="rounded-2xl border border-line bg-paper p-6 text-center text-sm text-ink/60">
               <p>No active coupons for {store.name} right now.</p>

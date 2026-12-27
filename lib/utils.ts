@@ -50,8 +50,21 @@ export function firstHttpsUrl(
   return candidates.find(isHttpsUrl) ?? null;
 }
 
+const FAVICON_BASE = "https://www.google.com/s2/favicons";
+
 export function faviconUrl(domain: string): string {
-  return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+  return `${FAVICON_BASE}?domain=${domain}&sz=128`;
+}
+
+/**
+ * A logo from Google's favicon service: a small ready-made PNG, already cached
+ * by Google. It goes to the browser as is (next/image unoptimized): resizing
+ * it on Vercel would gain a few bytes and spend the monthly image limit,
+ * thousands of stores times every size. Logos uploaded by hand still go
+ * through the optimizer: they can be large.
+ */
+export function isFaviconUrl(url: string): boolean {
+  return url.startsWith(`${FAVICON_BASE}?`);
 }
 
 export function isCouponExpired(

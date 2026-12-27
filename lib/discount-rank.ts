@@ -88,3 +88,44 @@ export function compareCoupons(a: CouponOrder, b: CouponOrder): number {
     a.expiresAt.localeCompare(b.expiresAt)
   );
 }
+
+/** A check older than this no longer lifts a coupon to the top */
+export const FRESH_VERIFICATION_DAYS = 30;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** What the store page orders by: the list order plus when the coupon was last checked */
+export interface RankedCouponOrder extends CouponOrder {
+  lastVerifiedAt?: string | null;
+}
+
+/** A label with a figure in it: "30% OFF", "$20 OFF", not "FREE SHIPPING" */
+export function hasDiscountFigure(label: string): boolean {
+  return discountRank(label).kind !== KIND.other;
+}
+
+/**
+ * The step of the store page a coupon stands on, best first. Shoppers decide
+ * on the first few cards, so the most trustworthy and most valuable come first:
+ * 0 checked by us in the last 30 days, 1 a code with a figure, 2 a sale with a
+ * figure, 3 everything without a figure (free shipping, new arrivals).
+ */
+export function couponTier(
+  coupon: RankedCouponOrder,
+  now: Date = new Date(),
+): 0 | 1 | 2 | 3 {
+  if (coupon.lastVerifiedAt) {
+    const age = now.getTime() - new Date(coupon.lastVerifiedAt).getTime();
+    if (age <= FRESH_VERIFICATION_DAYS * MS_PER_DAY) return 0;
+  }
+  if (!hasDiscountFigure(coupon.discountLabel)) return 3;
+  return coupon.type === "code" ? 1 : 2;
+}
+
+/** For Array.sort on the store page: by step, then by the list order within a step */
+export function compareRankedCoupons(
+  a: RankedCouponOrder,
+  b: RankedCouponOrder,
+  now: Date = new Date(),
+): number {
+  return couponTier(a, now) - couponTier(b, now) || compareCoupons(a, b);
+}
