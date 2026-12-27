@@ -186,3 +186,17 @@ describe("hasPromoCode and couponsHeading", () => {
     expect(couponsHeading(false)).toBe("Coupons & Deals");
   });
 });
+
+describe("buildPageSnippet with showcase totals", () => {
+  it("counts all offers and stores, not only the showcase", () => {
+    const { description } = buildPageSnippet({
+      name: "Shoes",
+      coupons: [sale("UP TO 60% OFF")],
+      namesStores: true,
+      totals: { offers: 120, storeNames: ["A", "B", "C"] },
+      ...MONTHS,
+    });
+    expect(description).toContain("120 active Shoes coupons");
+    expect(description).toContain("at 3 stores");
+  });
+});

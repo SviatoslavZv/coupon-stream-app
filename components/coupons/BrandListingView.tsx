@@ -1,45 +1,59 @@
 import FilterRow from "@/components/coupons/FilterRow";
 import ListingHeader from "@/components/coupons/ListingHeader";
-import CouponSummaryList from "@/components/coupons/CouponSummaryList";
+import StoreShowcaseList from "@/components/coupons/StoreShowcaseList";
+import TopStores from "@/components/coupons/TopStores";
 import { BRAND_FILTER_KEY, filterBrandCoupons } from "@/lib/coupon-filters";
 import { buildFilterHref } from "@/lib/filter-url";
-import { storesPhrase } from "@/lib/page-snippet";
+import { bestPerStore, type ShowcaseStore } from "@/lib/showcase";
 import { pluralize } from "@/lib/utils";
 import type { BrandCoupon, FilterOption } from "@/lib/coupons";
 
 export interface BrandListingProps {
   title: string;
+  /** "Nike": for "Stores with Nike deals" */
+  brandLabel: string;
   basePath: string;
-  /** Every live coupon of the brand: the category filter narrows it in the browser */
+  /** The showcase offers (lib/showcase.ts): the category filter narrows them in the browser */
   coupons: BrandCoupon[];
+  /** Every store with an offer on the brand, most offers first */
+  stores: ShowcaseStore[];
+  /** All live offers on the brand */
+  offerCount: number;
   categoryOptions: FilterOption[];
 }
 
 /**
- * The header, category filter and list of a brand page for a given filter.
- * Rendered on the server without a filter (the static page), and in the
- * browser with the filter from the address (BrandListing).
+ * The header, top stores, category filter and store showcase of a brand page
+ * for a given filter. Rendered on the server without a filter (the static
+ * page), and in the browser with the filter from the address (BrandListing).
  */
 export default function BrandListingView({
   title,
+  brandLabel,
   basePath,
   coupons,
+  stores,
+  offerCount,
   categoryOptions,
   category,
 }: BrandListingProps & { category: string | undefined }) {
-  const shown = filterBrandCoupons(coupons, category);
+  const cards = bestPerStore(filterBrandCoupons(coupons, category));
+  const offerCounts = new Map(stores.map((s) => [s.slug, s.offerCount]));
 
   return (
     <>
       <ListingHeader
         title={title}
-        lead={`${pluralize(shown.length, "offer")} ${storesPhrase(
-          shown.map((coupon) => coupon.storeName),
-          false,
-        )}`.trim()}
+        lead={
+          category
+            ? `${pluralize(cards.length, "store")} with matching offers`
+            : `${pluralize(offerCount, "offer")} at ${pluralize(stores.length, "store")}`
+        }
         clearHref={category ? basePath : null}
         clearLabel="Clear filter"
       />
+
+      <TopStores title={`Stores with ${brandLabel} deals`} stores={stores} />
 
       <div className="mt-6">
         <FilterRow
@@ -57,8 +71,9 @@ export default function BrandListingView({
         />
       </div>
 
-      <CouponSummaryList
-        coupons={shown}
+      <StoreShowcaseList
+        coupons={cards}
+        offerCounts={offerCounts}
         emptyText="No offers found for this category."
         clearHref={basePath}
       />

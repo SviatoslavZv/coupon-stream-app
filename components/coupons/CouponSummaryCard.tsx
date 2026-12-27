@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pluralize } from "@/lib/utils";
 
 /**
  * A short coupon card on category and brand pages: store, title, discount.
@@ -6,7 +7,10 @@ import Link from "next/link";
  */
 export default function CouponSummaryCard({
   coupon,
+  storeOfferCount,
 }: {
+  /** All live offers of the store here: more than one adds "See all N offers" */
+  storeOfferCount?: number;
   coupon: {
     discountLabel: string;
     title: string;
@@ -42,6 +46,15 @@ export default function CouponSummaryCard({
             {coupon.title}
           </h2>
         </Link>
+        {storeOfferCount !== undefined && storeOfferCount > 1 && (
+          <Link
+            href={`/store/${coupon.storeSlug}`}
+            className="mt-1 inline-block text-xs font-semibold text-coupon-dark hover:underline"
+          >
+            See all {pluralize(storeOfferCount, "offer")} at {coupon.storeName}{" "}
+            →
+          </Link>
+        )}
       </div>
       <span className="font-display text-lg font-black uppercase text-coupon-dark">
         {coupon.discountLabel}

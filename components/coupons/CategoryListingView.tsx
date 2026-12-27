@@ -1,19 +1,27 @@
 import FilterRow from "@/components/coupons/FilterRow";
 import ListingHeader from "@/components/coupons/ListingHeader";
-import CouponSummaryList from "@/components/coupons/CouponSummaryList";
+import StoreShowcaseList from "@/components/coupons/StoreShowcaseList";
+import TopStores from "@/components/coupons/TopStores";
 import {
   filterCategoryCoupons,
   type CategoryFilters,
 } from "@/lib/coupon-filters";
 import { buildFilterHref } from "@/lib/filter-url";
+import { bestPerStore, type ShowcaseStore } from "@/lib/showcase";
 import { pluralize } from "@/lib/utils";
 import type { CategoryCoupon, FilterOption } from "@/lib/coupons";
 
 export interface CategoryListingProps {
   title: string;
+  /** "Shoes": for "Top stores in Shoes" */
+  categoryLabel: string;
   basePath: string;
-  /** Every live coupon of the category: filters narrow it in the browser */
+  /** The showcase offers (lib/showcase.ts): filters narrow them in the browser */
   coupons: CategoryCoupon[];
+  /** Every store of the category, most offers first */
+  stores: ShowcaseStore[];
+  /** All live offers of the category */
+  offerCount: number;
   options: {
     subcategories: FilterOption[];
     genders: FilterOption[];
@@ -22,23 +30,29 @@ export interface CategoryListingProps {
 }
 
 /**
- * The header, filter buttons and list of a category page for given filters.
- * Rendered on the server without filters (the static page), and in the
- * browser with the filters from the address (CategoryListing).
+ * The header, top stores, filter buttons and store showcase of a category
+ * page for given filters. Rendered on the server without filters (the static
+ * page), and in the browser with the filters from the address (CategoryListing).
+ * Filters come first, then the best offer of each store is picked, so "Nike"
+ * shows each store's best Nike offer.
  */
 export default function CategoryListingView({
   title,
+  categoryLabel,
   basePath,
   coupons,
+  stores,
+  offerCount,
   options,
   filters,
 }: CategoryListingProps & { filters: CategoryFilters }) {
   const hasActiveFilters = Boolean(
     filters.subcategory || filters.gender || filters.brand,
   );
-  const shown = hasActiveFilters
-    ? filterCategoryCoupons(coupons, filters)
-    : coupons;
+  const cards = bestPerStore(
+    hasActiveFilters ? filterCategoryCoupons(coupons, filters) : coupons,
+  );
+  const offerCounts = new Map(stores.map((s) => [s.slug, s.offerCount]));
   const filterHref = (key: keyof CategoryFilters, value: string) =>
     buildFilterHref(basePath, { ...filters }, key, value);
 
@@ -46,10 +60,16 @@ export default function CategoryListingView({
     <>
       <ListingHeader
         title={title}
-        lead={`${pluralize(shown.length, "offer")} found`}
+        lead={
+          hasActiveFilters
+            ? `${pluralize(cards.length, "store")} with matching offers`
+            : `${pluralize(offerCount, "offer")} at ${pluralize(stores.length, "store")}`
+        }
         clearHref={hasActiveFilters ? basePath : null}
         clearLabel="Clear all filters"
       />
+
+      <TopStores title={`Top stores in ${categoryLabel}`} stores={stores} />
 
       <div className="mt-6 flex flex-col gap-3">
         <FilterRow
@@ -72,8 +92,9 @@ export default function CategoryListingView({
         />
       </div>
 
-      <CouponSummaryList
-        coupons={shown}
+      <StoreShowcaseList
+        coupons={cards}
+        offerCounts={offerCounts}
         emptyText="No offers found for this filter combination."
         clearHref={basePath}
       />

@@ -85,6 +85,7 @@ export function buildPageSnippet({
   month,
   shortMonth,
   namesStores,
+  totals,
 }: {
   /** Store, brand or category name, as shown on the page */
   name: string;
@@ -96,6 +97,11 @@ export function buildPageSnippet({
   shortMonth: string;
   /** Brand and category pages say which stores have the offers; a store page does not */
   namesStores: boolean;
+  /**
+   * The real totals when `coupons` is only a showcase (lib/showcase.ts): the
+   * best offers decide the discount, the totals decide the counts
+   */
+  totals?: { offers: number; storeNames: readonly string[] };
 }): PageSnippet {
   const discount = bestReadableDiscount(coupons.map((c) => c.discountLabel));
   // "Coupons" stays in every version: people search "<name> coupon"
@@ -113,7 +119,9 @@ export function buildPageSnippet({
     titles.find((candidate) => candidate.length <= TITLE_LIMIT) ??
     titles[titles.length - 1];
 
-  if (coupons.length === 0) {
+  const offerCount = totals?.offers ?? coupons.length;
+
+  if (offerCount === 0) {
     return {
       title,
       description: `Find the latest ${name} coupons and deals for ${month} on CouponCreek.`,
@@ -121,12 +129,15 @@ export function buildPageSnippet({
   }
 
   const count =
-    coupons.length === 1
+    offerCount === 1
       ? `1 active ${name} coupon`
-      : `${pluralize(coupons.length, `active ${name} coupon`)} and deals`;
-  const storeNames = namesStores
-    ? coupons.flatMap((coupon) => (coupon.storeName ? [coupon.storeName] : []))
-    : [];
+      : `${pluralize(offerCount, `active ${name} coupon`)} and deals`;
+  const storeNames = !namesStores
+    ? []
+    : (totals?.storeNames ??
+      coupons.flatMap((coupon) =>
+        coupon.storeName ? [coupon.storeName] : [],
+      ));
   const including = discount ? `, including ${discount.amount} off` : "";
   const sentence = (short: boolean) => {
     const stores = storesPhrase(storeNames, short);

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getBrandBySlug } from "@/lib/brands";
 import { extractCategoryOptions, getCouponsByBrand } from "@/lib/coupons";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import BrandStructuredData from "@/components/seo/BrandStructuredData";
+import ShowcaseStructuredData from "@/components/seo/ShowcaseStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import SitePage from "@/components/layout/SitePage";
 import BrandListing from "@/components/coupons/BrandListing";
@@ -33,10 +33,15 @@ export async function generateMetadata({
     return notFoundMetadata("Brand Not Found");
   }
 
+  const showcase = await getCouponsByBrand(brand.label);
   const { title, description } = buildPageSnippet({
     name: brand.label,
-    coupons: await getCouponsByBrand(brand.label),
+    coupons: showcase.coupons,
     namesStores: true,
+    totals: {
+      offers: showcase.offerCount,
+      storeNames: showcase.stores.map((store) => store.name),
+    },
     ...snippetMonths(),
   });
 
@@ -58,19 +63,24 @@ export default async function BrandPage({
     notFound();
   }
 
-  const coupons = await getCouponsByBrand(brand.label);
+  const { coupons, stores, offerCount } = await getCouponsByBrand(brand.label);
+  const basePath = `/brand/${brand.slug}`;
   const listing: BrandListingProps = {
     title: `${brand.label} Deals`,
-    basePath: `/brand/${brand.slug}`,
+    brandLabel: brand.label,
+    basePath,
     coupons,
+    stores,
+    offerCount,
     categoryOptions: extractCategoryOptions(coupons),
   };
 
   return (
     <SitePage width="wide">
-      <BrandStructuredData
-        brandName={brand.label}
-        brandSlug={brand.slug}
+      <ShowcaseStructuredData
+        name={`${brand.label} Promo Codes & Deals`}
+        description={`The best ${brand.label} promo codes and deals from ${stores.length} stores.`}
+        path={basePath}
         coupons={coupons}
       />
 
@@ -82,7 +92,7 @@ export default async function BrandPage({
         ]}
       />
 
-      {/* The static page shows the whole list; the browser then applies the address filter */}
+      {/* The static page shows the unfiltered showcase; the browser then applies the address filter */}
       <Suspense
         fallback={<BrandListingView {...listing} category={undefined} />}
       >

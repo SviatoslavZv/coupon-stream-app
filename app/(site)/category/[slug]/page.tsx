@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { CATEGORIES } from "@/lib/constants/taxonomy";
 import { extractFilterOptions, getCouponsByCategory } from "@/lib/coupons";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import CategoryStructuredData from "@/components/seo/CategoryStructuredData";
+import ShowcaseStructuredData from "@/components/seo/ShowcaseStructuredData";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
 import SitePage from "@/components/layout/SitePage";
 import CategoryListing from "@/components/coupons/CategoryListing";
@@ -38,10 +38,15 @@ export async function generateMetadata({
     return notFoundMetadata("Category Not Found");
   }
 
+  const showcase = await getCouponsByCategory(category.slug);
   const { title, description } = buildPageSnippet({
     name: category.label,
-    coupons: await getCouponsByCategory(category.slug),
+    coupons: showcase.coupons,
     namesStores: true,
+    totals: {
+      offers: showcase.offerCount,
+      storeNames: showcase.stores.map((store) => store.name),
+    },
     ...snippetMonths(),
   });
 
@@ -63,19 +68,26 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const coupons = await getCouponsByCategory(category.slug);
+  const { coupons, stores, offerCount } = await getCouponsByCategory(
+    category.slug,
+  );
+  const basePath = `/category/${category.slug}`;
   const listing: CategoryListingProps = {
     title: `${category.label} Deals`,
-    basePath: `/category/${category.slug}`,
+    categoryLabel: category.label,
+    basePath,
     coupons,
+    stores,
+    offerCount,
     options: extractFilterOptions(coupons),
   };
 
   return (
     <SitePage width="wide">
-      <CategoryStructuredData
-        categoryName={category.label}
-        categorySlug={category.slug}
+      <ShowcaseStructuredData
+        name={`${category.label} Promo Codes & Deals`}
+        description={`The best promo codes and deals on ${category.label.toLowerCase()} from ${stores.length} stores.`}
+        path={basePath}
         coupons={coupons}
       />
 
@@ -87,7 +99,7 @@ export default async function CategoryPage({
         ]}
       />
 
-      {/* The static page shows the whole list; the browser then applies the address filters */}
+      {/* The static page shows the unfiltered showcase; the browser then applies the address filters */}
       <Suspense fallback={<CategoryListingView {...listing} filters={{}} />}>
         <CategoryListing {...listing} />
       </Suspense>

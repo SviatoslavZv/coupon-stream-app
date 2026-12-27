@@ -6,7 +6,11 @@ import { CATEGORIES, taxonomyLabel } from "@/lib/constants/taxonomy";
 import { toCouponType, type CouponType } from "@/lib/constants/coupons";
 import { todayUtc } from "@/lib/utils";
 import { CACHE_TAGS, cachedShared } from "@/lib/data-cache";
-import { compareCoupons, type CouponOrder } from "@/lib/discount-rank";
+import {
+  compareRankedCoupons,
+  type RankedCouponOrder,
+} from "@/lib/discount-rank";
+import { buildShowcase, type Showcase } from "@/lib/showcase";
 import {
   splitStoreCoupons,
   type DatedCoupon,
@@ -117,17 +121,34 @@ export const getStoreWithCoupons = cache(
   },
 );
 
-/** A coupon row as the list order needs it (category and brand pages) */
+/** A coupon row as the store-page order needs it (category and brand pages rank the same way) */
 function rowOrder(row: {
   discount_label: string;
   type: string;
   expires_at: string;
-}): CouponOrder {
+  last_verified_at: string | null;
+}): RankedCouponOrder {
   return {
     discountLabel: row.discount_label,
     type: row.type,
     expiresAt: row.expires_at,
+    lastVerifiedAt: row.last_verified_at,
   };
+}
+
+/** Ranked best first by the store-page steps (lib/discount-rank.ts couponTier) */
+function rankRows<
+  Row extends {
+    discount_label: string;
+    type: string;
+    expires_at: string;
+    last_verified_at: string | null;
+  },
+>(rows: Row[]): Row[] {
+  const now = new Date();
+  return rows.sort((a, b) =>
+    compareRankedCoupons(rowOrder(a), rowOrder(b), now),
+  );
 }
 
 export interface CategoryCoupon {
@@ -137,6 +158,7 @@ export interface CategoryCoupon {
   title: string;
   storeName: string;
   storeSlug: string;
+  storeLogoUrl: string | null;
   subcategory: string | null;
   gender: string | null;
   brand: string | null;
@@ -144,17 +166,18 @@ export interface CategoryCoupon {
 }
 
 /**
- * Every live coupon of a category, best first. One query per category: the
- * page filters this list in memory (filterCategoryCoupons), so a filter click
- * does not ask the database again.
+ * A category's showcase (lib/showcase.ts): the best few offers of its best
+ * stores, ranked like the store page, plus its stores by offer count. One
+ * query per category: the page filters the kept offers in memory
+ * (filterCategoryCoupons), so a filter click does not ask the database again.
  */
 export const getCouponsByCategory = cache(
-  async (category: string): Promise<CategoryCoupon[]> => {
+  async (category: string): Promise<Showcase<CategoryCoupon>> => {
     const today = todayUtc();
     const { data, error } = await getPublicClient()
       .from("coupons")
       .select(
-        "id, type, discount_label, title, subcategory, gender, brand, expires_at, stores(name, slug), brands(slug)",
+        "id, type, discount_label, title, subcategory, gender, brand, expires_at, last_verified_at, stores(name, slug, logo_url), brands(slug)",
       )
       .eq("category", category.toLowerCase())
       .gte("expires_at", today)
@@ -164,21 +187,22 @@ export const getCouponsByCategory = cache(
       throw new Error(`Failed to fetch category coupons: ${error.message}`);
     }
 
-    return data
-      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
-      .map((row) => ({
+    return buildShowcase(
+      rankRows(data).map((row) => ({
         id: row.id,
         type: toCouponType(row.type),
         discountLabel: row.discount_label,
         title: row.title,
         storeName: row.stores?.name ?? "Unknown store",
         storeSlug: row.stores?.slug ?? "",
+        storeLogoUrl: row.stores?.logo_url ?? null,
         subcategory: row.subcategory,
         gender: row.gender,
         brand: row.brand,
         // coupons.brand points at brands.label, so the brand page address comes with the coupon
         brandSlug: row.brands?.slug ?? null,
-      }));
+      })),
+    );
   },
 );
 
@@ -187,28 +211,47 @@ export interface FilterOption {
   value: string;
   /** What the button says: "Sneakers & Athletic" */
   label: string;
+  /** Stores with an offer of this value */
   count: number;
 }
 
 /**
- * Counts how many coupons have each value, most common first; empty values are skipped.
+ * For each value, how many stores have an offer with it, most common first;
+ * empty values are skipped. Stores, not offers: the page shows one card per
+ * store, so the button count matches the cards it brings up.
  * Slugs get their readable name from the taxonomy; brand names are readable already.
  */
-function countOptions(values: readonly (string | null)[]): FilterOption[] {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+function countOptions(
+  items: readonly { value: string | null; storeSlug: string }[],
+): FilterOption[] {
+  const stores = new Map<string, Set<string>>();
+  for (const { value, storeSlug } of items) {
+    if (!value) continue;
+    const set = stores.get(value) ?? new Set<string>();
+    set.add(storeSlug);
+    stores.set(value, set);
   }
-  return [...counts.entries()]
-    .map(([value, count]) => ({ value, label: taxonomyLabel(value), count }))
+  return [...stores.entries()]
+    .map(([value, set]) => ({
+      value,
+      label: taxonomyLabel(value),
+      count: set.size,
+    }))
     .sort((a, b) => b.count - a.count);
 }
 
-export function extractFilterOptions(coupons: CategoryCoupon[]) {
+export function extractFilterOptions(coupons: readonly CategoryCoupon[]) {
+  const by = (pick: (coupon: CategoryCoupon) => string | null) =>
+    countOptions(
+      coupons.map((coupon) => ({
+        value: pick(coupon),
+        storeSlug: coupon.storeSlug,
+      })),
+    );
   return {
-    subcategories: countOptions(coupons.map((coupon) => coupon.subcategory)),
-    genders: countOptions(coupons.map((coupon) => coupon.gender)),
-    brands: countOptions(coupons.map((coupon) => coupon.brand)),
+    subcategories: by((coupon) => coupon.subcategory),
+    genders: by((coupon) => coupon.gender),
+    brands: by((coupon) => coupon.brand),
   };
 }
 
@@ -219,17 +262,18 @@ export interface BrandCoupon {
   title: string;
   storeName: string;
   storeSlug: string;
+  storeLogoUrl: string | null;
   category: string | null;
 }
 
-/** Every live coupon of a brand, best first; the page filters by category in memory */
+/** A brand's showcase (lib/showcase.ts), ranked like the store page; the page filters by category in memory */
 export const getCouponsByBrand = cache(
-  async (brand: string): Promise<BrandCoupon[]> => {
+  async (brand: string): Promise<Showcase<BrandCoupon>> => {
     const today = todayUtc();
     const { data, error } = await getPublicClient()
       .from("coupons")
       .select(
-        "id, type, discount_label, title, category, expires_at, stores(name, slug)",
+        "id, type, discount_label, title, category, expires_at, last_verified_at, stores(name, slug, logo_url)",
       )
       .eq("brand", brand)
       .gte("expires_at", today)
@@ -239,24 +283,30 @@ export const getCouponsByBrand = cache(
       throw new Error(`Failed to fetch brand coupons: ${error.message}`);
     }
 
-    return data
-      .sort((a, b) => compareCoupons(rowOrder(a), rowOrder(b)))
-      .map((row) => ({
+    return buildShowcase(
+      rankRows(data).map((row) => ({
         id: row.id,
         type: toCouponType(row.type),
         discountLabel: row.discount_label,
         title: row.title,
         storeName: row.stores?.name ?? "Unknown store",
         storeSlug: row.stores?.slug ?? "",
+        storeLogoUrl: row.stores?.logo_url ?? null,
         category: row.category,
-      }));
+      })),
+    );
   },
 );
 
 export function extractCategoryOptions(
-  coupons: { category: string | null }[],
+  coupons: readonly { category: string | null; storeSlug: string }[],
 ): FilterOption[] {
-  return countOptions(coupons.map((coupon) => coupon.category));
+  return countOptions(
+    coupons.map((coupon) => ({
+      value: coupon.category,
+      storeSlug: coupon.storeSlug,
+    })),
+  );
 }
 
 export interface BrandSummary {
