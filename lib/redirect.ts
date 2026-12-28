@@ -10,6 +10,11 @@ export interface RedirectTarget {
   url: string;
   /** The coupon the click counts for: null when the address named none or a wrong one */
   couponId: string | null;
+  /**
+   * The store's own site, with no affiliate link anywhere (no program with the
+   * store): the one case a sub-network may earn on (lib/subnetwork.ts)
+   */
+  isStoreSite: boolean;
 }
 
 /**
@@ -82,8 +87,13 @@ export async function getStoreRedirectUrl(
   }
 
   const url = firstHttpsUrl([ownLink, store.affiliate_link, store.website_url]);
+  if (!url) return null;
 
-  return url ? { url, couponId } : null;
+  const isStoreSite =
+    url === store.website_url &&
+    !isHttpsUrl(ownLink) &&
+    !isHttpsUrl(store.affiliate_link);
+  return { url, couponId, isStoreSite };
 }
 
 /**

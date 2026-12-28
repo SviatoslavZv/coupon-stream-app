@@ -25,6 +25,13 @@ const ServerEnvSchema = z.object({
   RAKUTEN_CLIENT_ID: optional(z.string()),
   RAKUTEN_CLIENT_SECRET: optional(z.string()),
   RAKUTEN_SID: optional(z.string().regex(/^\d+$/, "digits only")),
+  /** Sub-networks (lib/subnetwork.ts): clicks to stores with no program of ours */
+  SOVRN_API_KEY: optional(
+    z.string().regex(/^[A-Za-z0-9]+$/, "letters and digits only"),
+  ),
+  SKIMLINKS_PUBLISHER_ID: optional(
+    z.string().regex(/^\d+X\d+$/, "like 123456X1234567"),
+  ),
   /** Set by Vercel itself; not set when the site runs on your computer */
   VERCEL_ENV: optional(z.enum(["production", "preview", "development"])),
 });

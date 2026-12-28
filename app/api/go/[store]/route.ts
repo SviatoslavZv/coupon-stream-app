@@ -16,6 +16,8 @@ import { readClickTarget } from "@/lib/click-target";
 import { judgeClick, markOwnClick } from "@/lib/click-guard";
 import { hasAdminSessionCookie } from "@/lib/admin-session";
 import { getPublicEnv } from "@/lib/env";
+import { getServerEnv } from "@/lib/server-env";
+import { subnetworkUrl } from "@/lib/subnetwork";
 import { buildClickLogRow } from "@/lib/click-log-row";
 import { writeClickLog } from "@/lib/click-log";
 import {
@@ -104,7 +106,17 @@ export async function GET(
     after(() => recordClick(couponId));
   }
 
-  const response = redirectWithoutCache(redirectInfo.url);
+  // No program with this store: a sub-network may still earn on the click
+  const env = getServerEnv();
+  const destination =
+    (redirectInfo.isStoreSite &&
+      subnetworkUrl(redirectInfo.url, slug, {
+        sovrnKey: env.SOVRN_API_KEY,
+        skimlinksId: env.SKIMLINKS_PUBLISHER_ID,
+      })) ||
+    redirectInfo.url;
+
+  const response = redirectWithoutCache(destination);
   response.headers.set("Pragma", "no-cache");
   response.headers.set("Expires", "0");
   // A counted click is remembered for a few minutes, from the first press on
