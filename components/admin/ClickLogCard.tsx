@@ -6,6 +6,7 @@
 // link (lib/click-guard.ts). Data: lib/admin-clicks.ts.
 
 import type { ClickSummary, CountryCount } from "@/lib/click-summary";
+import { REPEAT_WINDOW_MINUTES } from "@/lib/click-repeat";
 
 const VERDICT_ROWS = [
   { key: "human", label: "People", hint: "sent to the network" },
@@ -106,6 +107,8 @@ export default function ClickLogCard({
         People clicked: {kinds}
         {summary.ownClicks > 0 &&
           ` · Your own clicks (signed in): ${summary.ownClicks}, not counted`}
+        {summary.repeatClicks > 0 &&
+          ` · Repeat clicks within ${REPEAT_WINDOW_MINUTES} min: ${summary.repeatClicks}, not counted`}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">

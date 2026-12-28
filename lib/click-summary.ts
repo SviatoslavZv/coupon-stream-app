@@ -25,6 +25,8 @@ export interface ClickSummary {
   byVerdict: Record<CountedVerdict, number>;
   /** Clicks from a browser signed in to the admin: our own checks */
   ownClicks: number;
+  /** A person's second click on the same thing within minutes (lib/click-repeat.ts) */
+  repeatClicks: number;
   /** Clicks that reached a network, by what was clicked */
   humanByKind: Record<ClickTarget["kind"], number>;
   /** Where the people come from, most first */
@@ -80,10 +82,15 @@ export function summarizeClicks(
   const human = new Map<string | null, number>();
   const stopped = new Map<string | null, number>();
   let ownClicks = 0;
+  let repeatClicks = 0;
 
   for (const row of rows) {
     if (row.verdict === "admin") {
       ownClicks += Number(row.clicks);
+      continue;
+    }
+    if (row.verdict === "repeat") {
+      repeatClicks += Number(row.clicks);
       continue;
     }
     if (!isVerdict(row.verdict)) continue;
@@ -102,6 +109,7 @@ export function summarizeClicks(
     total: VERDICTS.reduce((sum, verdict) => sum + byVerdict[verdict], 0),
     byVerdict,
     ownClicks,
+    repeatClicks,
     humanByKind,
     humanCountries: topCountries(human, limit),
     stoppedCountries: topCountries(stopped, limit),

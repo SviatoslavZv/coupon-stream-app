@@ -18,6 +18,9 @@
 //   admin          a "human" click from a browser signed in to the admin: our
 //                  own check, it goes to the network like any click but is not
 //                  counted as a visitor (markOwnClick)
+//   repeat         a "human" click on the same coupon, link or banner within a
+//                  few minutes: it goes to the network, but is counted once
+//                  (lib/click-repeat.ts)
 
 import { isBotUserAgent } from "@/lib/bot";
 
@@ -29,10 +32,10 @@ export interface ClickHeaders {
 }
 
 export type ClickVerdict =
-  "human" | "bot" | "not-from-page" | "no-fetch-site" | "admin";
+  "human" | "bot" | "not-from-page" | "no-fetch-site" | "admin" | "repeat";
 
-/** The verdicts of visitors and robots: what the click tile counts (not our own) */
-export type CountedVerdict = Exclude<ClickVerdict, "admin">;
+/** The verdicts of visitors and robots: what the click tile counts (not our own, not repeats) */
+export type CountedVerdict = Exclude<ClickVerdict, "admin" | "repeat">;
 
 const OUR_FETCH_SITES = new Set(["same-origin", "same-site"]);
 
