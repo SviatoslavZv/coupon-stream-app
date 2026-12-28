@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pluralize } from "@/lib/utils";
+import { formatShortDate, pluralize } from "@/lib/utils";
 
 /**
  * A short coupon card on category and brand pages: store, title, discount.
@@ -19,6 +19,8 @@ export default function CouponSummaryCard({
     /** Shown as a link to the brand page; leave out on the brand page itself. */
     brand?: string | null;
     brandSlug?: string | null;
+    /** When we last checked it by hand: the same "Verified" mark as the store page */
+    lastVerifiedAt?: string | null;
   };
 }) {
   return (
@@ -38,6 +40,12 @@ export default function CouponSummaryCard({
             </>
           )}
         </span>
+        {coupon.lastVerifiedAt && (
+          // A date, not "2 days ago": the page is cached, a date stays true
+          <span className="ml-2 inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+            ✓ Verified {formatShortDate(coupon.lastVerifiedAt)}
+          </span>
+        )}
         <Link
           href={`/store/${coupon.storeSlug}`}
           className="block hover:underline"

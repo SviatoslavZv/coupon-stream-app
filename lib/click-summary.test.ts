@@ -12,10 +12,13 @@ describe("summarizeClicks", () => {
       { verdict: "bot", kind: "banner", country: "SG", clicks: 40 },
       { verdict: "not-from-page", kind: "coupon", country: "SG", clicks: 5 },
       { verdict: "not-from-page", kind: "coupon", country: null, clicks: 1 },
+      { verdict: "admin", kind: "coupon", country: "UA", clicks: 7 },
     ]);
+    // admin: our own clicks, kept out of the total and the countries
     // no-fetch-site counts as stopped: it never reached the network
 
     expect(summary.total).toBe(52);
+    expect(summary.ownClicks).toBe(7);
     expect(summary.byVerdict).toEqual({
       human: 6,
       bot: 40,

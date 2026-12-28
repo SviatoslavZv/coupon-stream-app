@@ -159,6 +159,8 @@ export interface CategoryCoupon {
   storeName: string;
   storeSlug: string;
   storeLogoUrl: string | null;
+  /** When we last checked it by hand; null when never */
+  lastVerifiedAt: string | null;
   subcategory: string | null;
   gender: string | null;
   brand: string | null;
@@ -196,6 +198,7 @@ export const getCouponsByCategory = cache(
         storeName: row.stores?.name ?? "Unknown store",
         storeSlug: row.stores?.slug ?? "",
         storeLogoUrl: row.stores?.logo_url ?? null,
+        lastVerifiedAt: row.last_verified_at,
         subcategory: row.subcategory,
         gender: row.gender,
         brand: row.brand,
@@ -263,6 +266,8 @@ export interface BrandCoupon {
   storeName: string;
   storeSlug: string;
   storeLogoUrl: string | null;
+  /** When we last checked it by hand; null when never */
+  lastVerifiedAt: string | null;
   category: string | null;
 }
 
@@ -292,6 +297,7 @@ export const getCouponsByBrand = cache(
         storeName: row.stores?.name ?? "Unknown store",
         storeSlug: row.stores?.slug ?? "",
         storeLogoUrl: row.stores?.logo_url ?? null,
+        lastVerifiedAt: row.last_verified_at,
         category: row.category,
       })),
     );

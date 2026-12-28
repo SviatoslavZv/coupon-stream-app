@@ -13,7 +13,9 @@ import {
   recordClick,
 } from "@/lib/redirect";
 import { readClickTarget } from "@/lib/click-target";
-import { judgeClick } from "@/lib/click-guard";
+import { judgeClick, markOwnClick } from "@/lib/click-guard";
+import { hasAdminSessionCookie } from "@/lib/admin-session";
+import { getPublicEnv } from "@/lib/env";
 import { buildClickLogRow } from "@/lib/click-log-row";
 import { writeClickLog } from "@/lib/click-log";
 
@@ -39,7 +41,14 @@ export async function GET(
     referer: request.headers.get("referer"),
   };
   const target = readClickTarget(request.nextUrl.searchParams);
-  const verdict = judgeClick(clickHeaders, request.nextUrl.host);
+  // Our own clicks (signed in to the admin) are logged apart from the visitors
+  const verdict = markOwnClick(
+    judgeClick(clickHeaders, request.nextUrl.host),
+    hasAdminSessionCookie(
+      request.cookies.getAll().map((cookie) => cookie.name),
+      getPublicEnv().NEXT_PUBLIC_SUPABASE_URL,
+    ),
+  );
 
   // Every request is logged, robots included: the log is how we see what the
   // check stops (lib/click-log.ts). Written after the response, never awaited.
@@ -67,7 +76,7 @@ export async function GET(
 
   // Not a person clicking on our page: our store page, no network, no count.
   // No store lookup for these: only the small log write after the response.
-  if (verdict !== "human") {
+  if (verdict !== "human" && verdict !== "admin") {
     return redirectWithoutCache(ourStorePage);
   }
 
@@ -78,8 +87,9 @@ export async function GET(
   }
 
   // Counted after the visitor is on the way: the redirect does not wait for the database
+  // Our own clicks go to the store too, but never add to a coupon's use count
   const { couponId } = redirectInfo;
-  if (couponId) {
+  if (couponId && verdict === "human") {
     after(() => recordClick(couponId));
   }
 

@@ -3,7 +3,7 @@
 // The dashboard's "Outbound clicks" tile, built from click_log_summary() rows
 // (one row per verdict + kind + country with its count). Pure function.
 
-import type { ClickVerdict } from "@/lib/click-guard";
+import type { CountedVerdict } from "@/lib/click-guard";
 import type { ClickTarget } from "@/lib/click-target";
 
 export interface ClickSummaryRow {
@@ -20,8 +20,11 @@ export interface CountryCount {
 }
 
 export interface ClickSummary {
+  /** Visitors and robots; our own clicks are not in it */
   total: number;
-  byVerdict: Record<ClickVerdict, number>;
+  byVerdict: Record<CountedVerdict, number>;
+  /** Clicks from a browser signed in to the admin: our own checks */
+  ownClicks: number;
   /** Clicks that reached a network, by what was clicked */
   humanByKind: Record<ClickTarget["kind"], number>;
   /** Where the people come from, most first */
@@ -33,7 +36,7 @@ export interface ClickSummary {
 export const CLICK_SUMMARY_DAYS = 7;
 export const CLICK_SUMMARY_TOP_COUNTRIES = 5;
 
-const VERDICTS: readonly ClickVerdict[] = [
+const VERDICTS: readonly CountedVerdict[] = [
   "human",
   "bot",
   "not-from-page",
@@ -41,7 +44,7 @@ const VERDICTS: readonly ClickVerdict[] = [
 ];
 const KINDS: readonly ClickTarget["kind"][] = ["coupon", "link", "banner"];
 
-function isVerdict(value: string): value is ClickVerdict {
+function isVerdict(value: string): value is CountedVerdict {
   return (VERDICTS as readonly string[]).includes(value);
 }
 
@@ -63,7 +66,7 @@ export function summarizeClicks(
   rows: readonly ClickSummaryRow[],
   limit: number = CLICK_SUMMARY_TOP_COUNTRIES,
 ): ClickSummary {
-  const byVerdict: Record<ClickVerdict, number> = {
+  const byVerdict: Record<CountedVerdict, number> = {
     human: 0,
     bot: 0,
     "not-from-page": 0,
@@ -76,8 +79,13 @@ export function summarizeClicks(
   };
   const human = new Map<string | null, number>();
   const stopped = new Map<string | null, number>();
+  let ownClicks = 0;
 
   for (const row of rows) {
+    if (row.verdict === "admin") {
+      ownClicks += Number(row.clicks);
+      continue;
+    }
     if (!isVerdict(row.verdict)) continue;
     const clicks = Number(row.clicks);
     byVerdict[row.verdict] += clicks;
@@ -93,6 +101,7 @@ export function summarizeClicks(
   return {
     total: VERDICTS.reduce((sum, verdict) => sum + byVerdict[verdict], 0),
     byVerdict,
+    ownClicks,
     humanByKind,
     humanCountries: topCountries(human, limit),
     stoppedCountries: topCountries(stopped, limit),

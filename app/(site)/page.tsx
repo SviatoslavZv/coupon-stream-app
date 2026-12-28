@@ -46,7 +46,7 @@ export default async function Home() {
 
       <StoreGrid stores={stores} />
 
-      <div className="mt-6 text-center">
+      <div className="mt-5 text-center">
         <Link
           href="/stores"
           className={buttonClass("primary", "lg", "active:scale-95")}

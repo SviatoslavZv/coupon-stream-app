@@ -1,7 +1,7 @@
 // lib/click-guard.test.ts
 
 import { describe, expect, it } from "vitest";
-import { judgeClick } from "@/lib/click-guard";
+import { judgeClick, markOwnClick } from "@/lib/click-guard";
 
 const CHROME =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
@@ -87,5 +87,18 @@ describe("judgeClick", () => {
         HOST,
       ),
     ).toBe("bot");
+  });
+});
+
+describe("markOwnClick", () => {
+  it("marks a person's click from a signed-in browser as our own", () => {
+    expect(markOwnClick("human", true)).toBe("admin");
+    expect(markOwnClick("human", false)).toBe("human");
+  });
+
+  it("leaves robots and stopped clicks as they are, signed in or not", () => {
+    expect(markOwnClick("bot", true)).toBe("bot");
+    expect(markOwnClick("not-from-page", true)).toBe("not-from-page");
+    expect(markOwnClick("no-fetch-site", true)).toBe("no-fetch-site");
   });
 });

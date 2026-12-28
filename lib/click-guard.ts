@@ -15,6 +15,9 @@
 //                  never reaches the network
 //   not-from-page  anything else                     → our store page
 //   bot            a known robot User-Agent          → our store page
+//   admin          a "human" click from a browser signed in to the admin: our
+//                  own check, it goes to the network like any click but is not
+//                  counted as a visitor (markOwnClick)
 
 import { isBotUserAgent } from "@/lib/bot";
 
@@ -25,7 +28,11 @@ export interface ClickHeaders {
   referer: string | null;
 }
 
-export type ClickVerdict = "human" | "bot" | "not-from-page" | "no-fetch-site";
+export type ClickVerdict =
+  "human" | "bot" | "not-from-page" | "no-fetch-site" | "admin";
+
+/** The verdicts of visitors and robots: what the click tile counts (not our own) */
+export type CountedVerdict = Exclude<ClickVerdict, "admin">;
 
 const OUR_FETCH_SITES = new Set(["same-origin", "same-site"]);
 
@@ -46,7 +53,7 @@ function refererHost(referer: string | null): string | null {
 export function judgeClick(
   headers: ClickHeaders,
   siteHost: string,
-): ClickVerdict {
+): CountedVerdict {
   if (isBotUserAgent(headers.userAgent)) return "bot";
 
   if (headers.fetchSite !== null) {
@@ -59,4 +66,16 @@ export function judgeClick(
   return from !== null && bareHost(from) === bareHost(siteHost)
     ? "no-fetch-site"
     : "not-from-page";
+}
+
+/**
+ * A person's click from a browser signed in to our admin is our own check
+ * (C0.8 left ~27 of them in the log on 24.12): it still goes to the store
+ * through the network, but the log keeps it apart from the visitors.
+ */
+export function markOwnClick(
+  verdict: CountedVerdict,
+  signedIn: boolean,
+): ClickVerdict {
+  return signedIn && verdict === "human" ? "admin" : verdict;
 }

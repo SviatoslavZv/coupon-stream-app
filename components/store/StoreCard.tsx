@@ -17,8 +17,8 @@ export default function StoreCard({ store }: { store: Store }) {
       href={`/store/${store.slug}`}
       className="group block overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-md"
     >
-      <div className="flex items-center justify-between p-5">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-paper">
+      <div className="flex items-center justify-between px-5 py-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-paper">
           {store.logoUrl && !imgError ? (
             <Image
               src={store.logoUrl}
@@ -42,7 +42,7 @@ export default function StoreCard({ store }: { store: Store }) {
         </span>
       </div>
 
-      <div className="px-5 pb-4">
+      <div className="px-5 pb-3">
         <h2 className="font-display text-lg font-bold text-ink">
           {store.name}
         </h2>

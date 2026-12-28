@@ -31,7 +31,9 @@ export const PARTNERS_EMAIL = "partners@couponcreek.com";
  * Our profiles on other sites, for the About page and the Organization markup
  * (schema.org sameAs): they help search engines and networks tie the site to us.
  */
-export const SOCIAL_PROFILES: readonly { name: string; url: string }[] = [];
+export const SOCIAL_PROFILES: readonly { name: string; url: string }[] = [
+  { name: "Pinterest", url: "https://www.pinterest.com/couponcreek/" },
+];
 
 /** When the legal pages (privacy, terms, cookies, disclaimer) last changed. Year and month, as the pages show it. */
 export const LEGAL_PAGES_UPDATED = "2026-07";

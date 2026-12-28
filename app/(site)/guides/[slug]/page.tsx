@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import AffiliateNotice from "@/components/layout/AffiliateNotice";
 import type { Metadata } from "next";
 import {
   getPublishedGuide,
@@ -73,10 +74,7 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
 
       <GuideStructuredData guide={guide} />
 
-      <p className="mb-4 rounded-xl bg-paper px-4 py-2 text-xs text-ink/70">
-        We may earn a commission when you buy through links on this page. This
-        does not change the price you pay.
-      </p>
+      <AffiliateNotice className="mb-4" />
 
       <header className="mb-8">
         <PageTitle>{guide.title}</PageTitle>

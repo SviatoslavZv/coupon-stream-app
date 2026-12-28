@@ -19,6 +19,7 @@ const categoryCoupon = (
   storeName: "Store",
   storeSlug: "store",
   storeLogoUrl: null,
+  lastVerifiedAt: null,
   subcategory: null,
   gender: null,
   brand: null,
@@ -56,6 +57,7 @@ describe("filterBrandCoupons", () => {
       storeName: "Store",
       storeSlug: "store",
       storeLogoUrl: null,
+      lastVerifiedAt: null,
       category,
     }),
   );

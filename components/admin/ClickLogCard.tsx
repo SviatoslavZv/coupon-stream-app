@@ -102,7 +102,11 @@ export default function ClickLogCard({
         ))}
       </dl>
 
-      <p className="mb-4 text-xs text-ink/60">People clicked: {kinds}</p>
+      <p className="mb-4 text-xs text-ink/60">
+        People clicked: {kinds}
+        {summary.ownClicks > 0 &&
+          ` · Your own clicks (signed in): ${summary.ownClicks}, not counted`}
+      </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <CountryList

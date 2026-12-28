@@ -1,4 +1,5 @@
 import FilterRow from "@/components/coupons/FilterRow";
+import AffiliateNotice from "@/components/layout/AffiliateNotice";
 import ListingHeader from "@/components/coupons/ListingHeader";
 import StoreShowcaseList from "@/components/coupons/StoreShowcaseList";
 import TopStores from "@/components/coupons/TopStores";
@@ -52,6 +53,8 @@ export default function BrandListingView({
         clearHref={category ? basePath : null}
         clearLabel="Clear filter"
       />
+
+      <AffiliateNotice className="mt-4" />
 
       <TopStores title={`Stores with ${brandLabel} deals`} stores={stores} />
 

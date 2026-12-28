@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import AffiliateNotice from "@/components/layout/AffiliateNotice";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getStoreWithCoupons } from "@/lib/coupons";
@@ -154,6 +155,9 @@ export default async function StorePage({
           )}
         />
       </div>
+
+      {/* The disclosure sits above the banner and the coupons it is about */}
+      <AffiliateNotice className="mb-4" />
 
       {/* Store banner: desktop only, optional. The link itself stays on the server */}
       {store.bannerUrl && store.bannerLink && (
