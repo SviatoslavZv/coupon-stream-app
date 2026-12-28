@@ -24,6 +24,8 @@ import {
 } from "@/lib/page-snippet";
 import { buttonClass } from "@/components/ui/button-styles";
 import SitePage from "@/components/layout/SitePage";
+import StoreGrid from "@/components/store/StoreGrid";
+import { getSimilarStores } from "@/lib/stores";
 
 // No store pages are built ahead: each is built on its first visit, then cached
 // like the other public pages. Next.js caches the pages of a [slug] route only
@@ -82,6 +84,9 @@ export default async function StorePage({
   // The best ones first, the rest one click away (still in the HTML)
   const firstCoupons = activeCoupons.slice(0, FIRST_COUPONS_SHOWN);
   const moreCoupons = activeCoupons.slice(FIRST_COUPONS_SHOWN);
+  // No live offers: point to similar stores that have some, never an empty page
+  const similarStores =
+    activeCoupons.length === 0 ? await getSimilarStores(slug) : [];
 
   // One answer to "is there a code?" for the heading, the FAQ and the page title
   const heading = couponsHeading(hasPromoCode(activeCoupons));
@@ -209,6 +214,18 @@ export default async function StorePage({
             </div>
           )}
         </section>
+
+        {similarStores.length > 0 && (
+          <section aria-labelledby="similar-stores-heading" className="mt-2">
+            <h2
+              id="similar-stores-heading"
+              className="font-display text-lg font-bold text-ink"
+            >
+              Stores Like {store.name} with Offers Now
+            </h2>
+            <StoreGrid stores={similarStores} />
+          </section>
+        )}
 
         {/* 2. Expired coupons archive (SEO and trust) */}
         {expiredCoupons.length > 0 && (
