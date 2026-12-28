@@ -35,5 +35,16 @@ export const SOCIAL_PROFILES: readonly { name: string; url: string }[] = [
   { name: "Pinterest", url: "https://www.pinterest.com/couponcreek/" },
 ];
 
-/** When the legal pages (privacy, terms, cookies, disclaimer) last changed. Year and month, as the pages show it. */
-export const LEGAL_PAGES_UPDATED = "2026-07";
+/**
+ * When each legal page last changed: the "Last updated" line and the sitemap
+ * date. A full date is shown as "December 28, 2026", a month as "July 2026".
+ * Change the date together with the page's text.
+ */
+export const LEGAL_PAGES_UPDATED = {
+  "/privacy-policy": "2026-12-28",
+  "/cookie-policy": "2026-12-28",
+  "/terms-of-use": "2026-07",
+  "/disclaimer": "2026-07",
+} as const;
+
+export type LegalPath = keyof typeof LEGAL_PAGES_UPDATED;

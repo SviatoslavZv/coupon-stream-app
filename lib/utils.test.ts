@@ -2,9 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  faviconUrl,
   firstHttpsUrl,
-  isFaviconUrl,
   isCouponExpired,
   isCouponLive,
   isCouponStarted,
@@ -120,15 +118,5 @@ describe("looksLikeLink", () => {
   it("leaves real titles alone, even with a link inside", () => {
     expect(looksLikeLink("Leather Belt")).toBe(false);
     expect(looksLikeLink("Belt from https://example.com")).toBe(false);
-  });
-});
-
-describe("isFaviconUrl", () => {
-  it("recognizes logos from Google's favicon service", () => {
-    expect(isFaviconUrl(faviconUrl("dsw.com"))).toBe(true);
-    expect(
-      isFaviconUrl("https://abc.supabase.co/storage/v1/object/public/logo.png"),
-    ).toBe(false);
-    expect(isFaviconUrl("https://www.google.com/s2/favicons-evil")).toBe(false);
   });
 });

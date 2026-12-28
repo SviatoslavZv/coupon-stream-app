@@ -7,6 +7,7 @@ import {
 export default function DisclaimerPage() {
   return (
     <LegalPage
+      path="/disclaimer"
       title="Disclaimer"
       notice={
         <>

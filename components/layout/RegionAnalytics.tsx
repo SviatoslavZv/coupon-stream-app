@@ -4,16 +4,9 @@
 // (lib/analytics-region.ts): no consent banner is needed. The browser decides
 // after hydration, so the static page is the same for everyone.
 
-import { useSyncExternalStore } from "react";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { mayLoadCookieAnalytics } from "@/lib/analytics-region";
-
-// The time zone never changes while the page is open
-const subscribeNever = () => () => {};
-const clientSnapshot = () =>
-  mayLoadCookieAnalytics(Intl.DateTimeFormat().resolvedOptions().timeZone);
-const serverSnapshot = () => false;
+import { useTrackersAllowed } from "@/lib/use-trackers-allowed";
 
 export default function RegionAnalytics({
   gaId,
@@ -22,12 +15,7 @@ export default function RegionAnalytics({
   gaId?: string;
   clarityId?: string;
 }) {
-  const mayLoad = useSyncExternalStore(
-    subscribeNever,
-    clientSnapshot,
-    serverSnapshot,
-  );
-  if (!mayLoad) return null;
+  if (!useTrackersAllowed()) return null;
 
   return (
     <>

@@ -15,7 +15,7 @@ import ShowMore from "@/components/ui/ShowMore";
 import { FIRST_COUPONS_SHOWN } from "@/lib/store-coupons";
 import { getStoreFaq } from "@/lib/constants/faq";
 import { buildPageMetadata, notFoundMetadata } from "@/lib/metadata";
-import { formatShortDate, isFaviconUrl, pluralize } from "@/lib/utils";
+import { formatShortDate, pluralize } from "@/lib/utils";
 import {
   buildPageSnippet,
   couponsHeading,
@@ -125,7 +125,6 @@ export default async function StorePage({
               width={48}
               height={48}
               loading="eager"
-              unoptimized={isFaviconUrl(store.logoUrl)}
               className="h-10 w-10 object-contain"
             />
           </div>

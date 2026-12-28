@@ -40,7 +40,14 @@ const nextConfig: NextConfig = {
     // which can answer with SVG. SVG may carry a script, so Next.js asks for the
     // two settings below together with it: the browser gets the picture as a
     // download-type file in a sandbox where no script runs.
-    // Other pictures (products, banners) are plain <img> (components/ui/ExternalImage.tsx).
+    // They go through our optimizer, so the visitor's browser never asks Google
+    // (Privacy Policy). Other pictures (products, banners) are plain <img>
+    // (components/ui/ExternalImage.tsx).
+    // Hobby includes 5K transformations a month, each cache miss or stale copy is
+    // one. Logos hardly ever change: keep each optimized copy for 31 days. Fine
+    // for tens of stores; before the mass import (C4c) logos move to our own
+    // storage, served as they are, or thousands of stores would pass the limit.
+    minimumCacheTTL: 2678400,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

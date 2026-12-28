@@ -6,7 +6,7 @@ import {
 
 export default function TermsOfUsePage() {
   return (
-    <LegalPage title="Terms of Use">
+    <LegalPage path="/terms-of-use" title="Terms of Use">
       <LegalSection title="1. Acceptance of Terms">
         <p>
           By accessing or using CouponCreek, you agree to be bound by these

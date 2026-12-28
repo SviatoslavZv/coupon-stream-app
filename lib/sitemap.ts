@@ -32,13 +32,6 @@ function entry(path: string, lastModified: string | undefined): SitemapEntry {
   };
 }
 
-const LEGAL_PATHS = [
-  "/privacy-policy",
-  "/terms-of-use",
-  "/cookie-policy",
-  "/disclaimer",
-] as const;
-
 /** Pages that are noindex until their text is written (app/(site)/about, how-we-verify) */
 const EDITORIAL_PATHS = ["about", "how-we-verify"] as const;
 
@@ -68,7 +61,9 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     entry("/guides", guidesUpdated),
     // The calendar is edited by hand and has no recorded date, so it gets none
     entry("/sales-calendar", undefined),
-    ...LEGAL_PATHS.map((path) => entry(path, LEGAL_PAGES_UPDATED)),
+    ...Object.entries(LEGAL_PAGES_UPDATED).map(([path, updated]) =>
+      entry(path, updated),
+    ),
     // Contact always has its two addresses; About and How we verify only once written
     entry("/contact", textDates.contact),
     ...EDITORIAL_PATHS.flatMap((key) =>

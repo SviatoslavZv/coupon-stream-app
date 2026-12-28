@@ -14,7 +14,22 @@ describe("describeFromIntro", () => {
     );
   });
 
-  it("cuts a long intro at a word, within the limit", () => {
+  it("keeps whole sentences that fit together", () => {
+    const first = "A".repeat(70) + ".";
+    const second = "B".repeat(70) + "!";
+    const third = "C".repeat(70) + "?";
+    expect(describeFromIntro(`${first} ${second} ${third}`, "F")).toBe(
+      `${first} ${second}`,
+    );
+  });
+
+  it("stops before a second sentence that does not fit", () => {
+    const first = "We list offers from official sources only.";
+    const second = "x".repeat(DESCRIPTION_LIMIT) + ".";
+    expect(describeFromIntro(`${first} ${second}`, "F")).toBe(first);
+  });
+
+  it("cuts a first sentence that is too long at a word", () => {
     const long = "word ".repeat(60);
     const description = describeFromIntro(long, "F");
     expect(description.length).toBeLessThanOrEqual(DESCRIPTION_LIMIT);

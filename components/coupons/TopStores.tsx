@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SHOWCASE_LIMITS, type ShowcaseStore } from "@/lib/showcase";
-import { isFaviconUrl } from "@/lib/utils";
 
 /**
  * "Top stores in Shoes": the stores with the most offers on this page, as
@@ -40,7 +39,6 @@ export default function TopStores({
                   alt=""
                   width={20}
                   height={20}
-                  unoptimized={isFaviconUrl(store.logoUrl)}
                   className="h-5 w-5 object-contain"
                 />
               ) : null}
