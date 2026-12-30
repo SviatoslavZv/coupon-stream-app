@@ -41,8 +41,8 @@ export const SOCIAL_PROFILES: readonly { name: string; url: string }[] = [
  * Change the date together with the page's text.
  */
 export const LEGAL_PAGES_UPDATED = {
-  "/privacy-policy": "2026-12-28",
-  "/cookie-policy": "2026-12-28",
+  "/privacy-policy": "2026-12-30",
+  "/cookie-policy": "2026-12-30",
   "/terms-of-use": "2026-07",
   "/disclaimer": "2026-07",
 } as const;

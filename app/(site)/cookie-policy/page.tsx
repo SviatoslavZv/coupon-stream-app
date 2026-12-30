@@ -14,7 +14,6 @@ import {
 
 const GA_OPT_OUT_URL = "https://tools.google.com/dlpage/gaoptout";
 const MICROSOFT_PRIVACY_URL = "https://privacy.microsoft.com/privacystatement";
-const SOVRN_PRIVACY_URL = "https://www.sovrn.com/privacy-policy/";
 
 function OutsideLink({ href, children }: { href: string; children: string }) {
   return (
@@ -98,20 +97,15 @@ export default function CookiePolicyPage() {
       <LegalSection title="4. Cookies set by stores and affiliate networks">
         <p>
           When you click through to a store, you may pass through an affiliate
-          network, for example CJ, Rakuten Advertising or Impact, PartnerBoost
-          on CJ, or Sovrn Commerce. If your browser&apos;s time zone is outside
+          network, for example CJ, Rakuten Advertising or Impact, or
+          PartnerBoost on CJ. If your browser&apos;s time zone is outside
           Europe, some store banners on our pages are loaded from affiliate
           networks, which may count the view and set their own cookies on their
           own domains even if you do not click. In Europe these banners are not
           shown. These companies, and the store itself, may set their own
           cookies on their own domains to record the visit and any purchase, so
           the store can credit us with the sale. We do not control these
-          cookies; they are covered by those companies&apos; own policies. You
-          can read Sovrn&apos;s at{" "}
-          <OutsideLink href={SOVRN_PRIVACY_URL}>
-            sovrn.com/privacy-policy
-          </OutsideLink>
-          .
+          cookies; they are covered by those companies&apos; own policies.
         </p>
       </LegalSection>
 

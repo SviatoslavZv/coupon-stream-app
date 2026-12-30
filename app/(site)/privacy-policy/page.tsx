@@ -17,7 +17,6 @@ const GOOGLE_PARTNER_SITES_URL =
   "https://policies.google.com/technologies/partner-sites";
 const GA_OPT_OUT_URL = "https://tools.google.com/dlpage/gaoptout";
 const MICROSOFT_PRIVACY_URL = "https://privacy.microsoft.com/privacystatement";
-const SOVRN_PRIVACY_URL = "https://www.sovrn.com/privacy-policy/";
 
 function OutsideLink({ href, children }: { href: string; children: string }) {
   return (
@@ -186,16 +185,10 @@ export default function PrivacyPolicyPage() {
           When you click a link or button that takes you to a store, you may
           pass through the tracking link of an affiliate network, for example
           CJ, Rakuten Advertising or Impact, or PartnerBoost, a CJ program for
-          products sold on Amazon by participating sellers. When a store we link
-          to has no program with us, the link may pass through a service called
-          Sovrn Commerce. These companies may set their own cookies on their own
-          domains and record your click and any purchase, so the store can
-          credit us with the sale. They act under their own privacy policies.
-          You can read Sovrn&apos;s at{" "}
-          <OutsideLink href={SOVRN_PRIVACY_URL}>
-            sovrn.com/privacy-policy
-          </OutsideLink>
-          .
+          products sold on Amazon by participating sellers. These companies may
+          set their own cookies on their own domains and record your click and
+          any purchase, so the store can credit us with the sale. They act under
+          their own privacy policies.
         </p>
         <p className="mt-3">
           We do not receive your name, address or payment details from stores or
